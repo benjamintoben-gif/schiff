@@ -1,0 +1,1144 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Schiff Hinweise</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+ :root{color-scheme:dark}
+ body{font-family:sans-serif;background:#102030;color:#fff;margin:0;padding-block:16px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));text-align:center}
+ button{font-size:20px;padding:12px 18px;margin:6px;border-radius:10px;border:0}
+ a{color:#8fd0ff}
+ #hinweis{font-size:30px;font-weight:bold;margin:20px 0;min-height:70px;color:#ffd84a}
+ #kmanzeige{font-size:26px;font-weight:bold;margin-top:10px}
+ #status{font-size:17px;opacity:.9}
+ #schiffinfo{font-size:16px;opacity:.9;margin-top:8px}
+ #setup{text-align:left;max-width:480px;margin:0 auto}
+ #setup label{display:block;font-size:17px;margin-top:14px}
+ #setup input{width:100%;box-sizing:border-box;font-size:20px;padding:10px;border-radius:8px;border:0;margin-top:4px}
+ .kasten{background:#1d3a55;padding:10px;border-radius:8px;font-size:16px;text-align:left;margin:12px auto;max-width:520px}
+ .kasten h2,.kasten summary{font-size:18px;margin:0 0 6px;font-weight:bold;cursor:pointer}
+ .zeile{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #2c4c6c}
+ .bunker{padding:8px 0;border-bottom:1px solid #2c4c6c}
+ .gruen{color:#7ee08a}.orange{color:#ffb347}.rot{color:#ff6b6b;font-weight:bold}
+ .klein{font-size:13px;opacity:.75;margin-top:6px}
+ .kasten select,.kasten input{font-size:18px;padding:8px;border-radius:8px;border:0;width:100%;box-sizing:border-box;margin:4px 0}
+ .kasten label{display:block;margin-top:10px}
+ #r_ergebnis{margin-top:10px;font-size:17px;line-height:1.5}
+ .wechselkm{color:#ffd84a;font-weight:bold;white-space:nowrap}
+ #meldung{position:fixed;left:16px;right:16px;bottom:16px;background:#ffd84a;color:#102030;font-size:18px;font-weight:bold;padding:14px;border-radius:10px;white-space:pre-line;z-index:20}
+</style>
+
+<div id="meldung" hidden></div>
+
+<!-- ===== ERSTEINRICHTUNG: SCHIFFSDATEN ===== -->
+<div id="setup" style="display:none">
+  <h1>Schiffsdaten</h1>
+  <p class="kasten">Bitte alle Maße für das <b>leere Schiff</b> eintragen. Kommazahlen gehen mit Komma oder Punkt. Felder mit * sind Pflicht, alles andere kannst du später nachtragen.</p>
+  <label>Schiffsname<input id="f_name" type="text"></label>
+  <label>Schiffstyp (z. B. Tankschiff Typ C)<input id="f_typ" type="text"></label>
+  <label>ENI-Nummer (8 Ziffern)<input id="f_eni" type="text" inputmode="numeric"></label>
+  <label>MMSI (9 Ziffern)<input id="f_mmsi" type="text" inputmode="numeric"></label>
+  <label>ATIS-Kennung<input id="f_atis" type="text" inputmode="numeric"></label>
+  <label>Amtliches Kennzeichen<input id="f_kennz" type="text"></label>
+  <label>Länge (m) *<input id="f_laenge" type="text" inputmode="decimal"></label>
+  <label>Breite (m) *<input id="f_breite" type="text" inputmode="decimal"></label>
+  <label>Tiefgang leer (m) *<input id="f_tiefgang" type="text" inputmode="decimal"></label>
+  <label>Tiefgang maximal, abgeladen (m)<input id="f_tiefgangmax" type="text" inputmode="decimal"></label>
+  <label>Ladung bei maximalem Tiefgang (t)<input id="f_tragf" type="text" inputmode="decimal"></label>
+  <label>Mindestladung für sichere Fahrt (t)<input id="f_minlad" type="text" inputmode="decimal"></label>
+  <label>Tiefgang bei Mindestladung, Schiff gerade getrimmt (m) – falls bekannt<input id="f_tiefgangmin" type="text" inputmode="decimal"></label>
+  <label>Höhe über Wasser leer, höchster fester Punkt (m) – veränderlich, kann leer bleiben<input id="f_hoehe" type="text" inputmode="decimal"></label>
+  <div style="text-align:center"><button id="speichern">Speichern</button></div>
+</div>
+
+<!-- ===== HAUPTANSICHT ===== -->
+<div id="haupt" style="display:none">
+  <h1>Schiff – Rhein-Hinweise</h1>
+  <div id="schiffinfo"></div>
+  <button id="start">Start</button>
+  <button id="pos">Position anzeigen</button>
+  <button id="test">Hinweis testen</button>
+  <button id="daten">Schiffsdaten ändern</button>
+  <div id="kmanzeige"></div>
+  <div id="hinweis">Noch kein Hinweis</div>
+  <div id="status">Nicht gestartet</div>
+
+  <details class="kasten" id="kartenkasten" open><summary>Karte</summary>
+    <div id="karte" style="height:55vh;min-height:300px;border-radius:8px;background:#0c1824"></div>
+    <div style="text-align:center">
+      <button id="k_mit" style="font-size:16px;padding:8px 12px">Mitfahren: an</button>
+      <button id="k_route" style="font-size:16px;padding:8px 12px">Strecke zeigen</button>
+    </div>
+    <div class="klein">Blauer Punkt = dein Standort (erst nach „Start“). Gelb = Orte, grün = Bunkerstationen, orange Linie = berechnete Strecke. Karte: OpenStreetMap, Seezeichen: OpenSeaMap. Nur zur Übersicht – maßgeblich bleibt Inland-ECDIS.</div>
+  </details>
+
+  <div class="kasten"><h2>Pegel</h2><div id="pegelliste">Werden geladen…</div>
+    <button id="pegelneu" style="font-size:16px;padding:8px 12px">Pegel jetzt aktualisieren</button></div>
+
+  <!-- Brückenbereich ausgeblendet, bis die amtlichen Werte aus dem Periskal eingetragen sind -->
+  <div class="kasten" id="brueckenkasten" style="display:none"><h2>Brücken – Durchfahrtshöhe jetzt</h2><div id="brueckenliste"></div>
+    <div class="klein">Näherungswerte, ohne Sicherheitszuschlag. Maßgeblich bleiben ELWIS, Inland-ECDIS und die Brückenpegel.</div></div>
+
+  <details class="kasten" open><summary>Fahrt berechnen</summary>
+    <label>Von</label><select id="r_von"></select><input id="r_vonkm" inputmode="decimal" placeholder="oder Rhein-km eintippen">
+    <label>Nach</label><select id="r_nach"></select><input id="r_nachkm" inputmode="decimal" placeholder="oder Rhein-km eintippen">
+    <label>Sicherheitsabstand unter dem Kiel (m)</label><input id="r_kiel" inputmode="decimal" value="0,30">
+    <label>Geringste Fahrrinnentiefe Niederlande/Belgien (m) – von Hand, z. B. aus CoVadem oder vaarweginformatie.nl</label><input id="r_nltiefe" inputmode="decimal" placeholder="z. B. 3,10">
+    <details style="margin-top:10px"><summary style="font-size:16px">Erfahrungswerte (cm auf den Pegel = Abladetiefe)</summary>
+      <div id="erfliste"></div>
+      <div class="klein">Leer lassen = für diesen Abschnitt nach ELWIS rechnen (Fahrrinne minus Sicherheitsabstand). Änderungen werden auf dem Handy gemerkt.</div>
+      <div style="text-align:center"><button id="erfstandard" style="font-size:15px;padding:6px 10px">Auf Bens Standardwerte zurücksetzen</button></div>
+    </details>
+    <label>Tempo (km/h) – leer lassen = 10 zu Berg / 17,5 zu Tal</label><input id="r_tempo" inputmode="decimal">
+    <div style="text-align:center"><button id="r_los">Berechnen</button></div>
+    <div id="r_ergebnis"></div>
+    <div class="klein">Strecke entlang der Fahrwasser-Mittellinie (OpenStreetMap), Schleusen pauschal mit ca. 30 Min. je Schleuse. Abladetiefe nach deinen Erfahrungswerten (Pegel + cm), wo keiner eingetragen ist: Fahrrinnentiefe = Tiefe bei GlW + (Pegel – GlW) nach ELWIS minus Sicherheitsabstand, mit den aktuellen Pegeln, nicht mit der Vorhersage für deine Ankunft. Ladung linear zwischen Leer- und Maximaltiefgang geschätzt – maßgeblich ist der Eichschein. Abladetiefe und Sicherheitsabstand bleiben Entscheidung der Schiffsführung.</div>
+  </details>
+
+  <details class="kasten" id="funkkasten"><summary id="funktitel">Funkkanäle Dormagen – Antwerpen</summary><div id="funkliste"></div>
+    <div class="klein">Quelle: Handbuch Binnenschifffahrtsfunk, Regionaler Teil Rhein, Ausgabe 2025. Schiff-Schiff: Kanal 10. Rufnamen bleiben im Original, so wie sie im Funk gerufen werden; in Klammern die deutsche Bedeutung. Wechselpunkte in Holland und Belgien ohne eigene km-Angabe sind ungefähr eingeordnet.</div></details>
+
+  <details class="kasten"><summary>Bunkerstationen</summary><div id="bunkerliste"></div>
+    <div class="klein">Stand 27.11.2026, aus den Webseiten der Anbieter. Zeiten ändern sich – vor dem Bunkern anrufen.</div></details>
+
+  <div class="klein" id="kminfo"></div>
+</div>
+
+<script>
+// ===== MELDUNGEN IN DER SEITE (statt Browser-Fenster) =====
+let meldungTimer = null;
+function meldung(text){
+  const el = document.getElementById('meldung');
+  el.textContent = text; el.hidden = false;
+  clearTimeout(meldungTimer);
+  meldungTimer = setTimeout(()=>{ el.hidden = true; }, 6000);
+}
+window.alert = meldung;
+
+// ===== HIER DIE PUNKTE PFLEGEN =====
+// km = Rheinkilometer, lat/lon = Koordinaten, text = Hinweis
+const PUNKTE = [
+  {km: 0.0, lat: 51.0000, lon: 6.0000, text: "PLATZHALTER – ersetzen"},
+  {km: 0.0, lat: 51.0100, lon: 6.0100, text: "PLATZHALTER – ersetzen"}
+];
+const ABSTAND_METER = 300;   // ab wie nah gewarnt wird
+const RESET_METER = 1000;    // ab wie weit ein Punkt wieder scharf wird
+const ANSAGE_AN = false;     // Sprachansage: aus (false) – stört beim Funken
+const TON_AN = false;        // Piepton: aus (false), auf true setzen falls gewünscht
+
+// ===== FAHRZEIT =====
+// Tempo misst die App per GPS. Nur ohne GPS-Tempo gelten diese Ersatzwerte:
+const ERSATZ_KMH_BERG = 10;    // laut Ben
+const ERSATZ_KMH_TAL  = 17.5;  // laut Ben 15–20 km/h
+
+// ===== RHEINKILOMETER (Kilometertafeln aus OpenStreetMap) =====
+const KM_VON = 640, KM_BIS = 1000;
+const KM_GEBIET = '50.85,4.2,52.0,6.95';   // Süd, West, Nord, Ost
+const KM_MAX_ABSTAND = 3000;
+
+// ===== FAHRWASSER-MITTELLINIE bis Antwerpen (OpenStreetMap) =====
+const NETZ_GEBIET = '50.85,3.9,52.0,6.95';
+const NETZ_URSPRUNG = {lat: 50.94, lon: 6.97};   // Nullpunkt der Routen-Kilometer (Köln)
+const NETZ_MAX_ABSTAND = 5000;
+const OVERPASS = 'https://overpass-api.de/api/interpreter?data=';
+
+// ===== PEGEL (Bezugspegel je Streckenabschnitt) =====
+// hsw = Höchster Schifffahrtswasserstand in cm (laut ELWIS)
+const PEGEL = [
+  {name:'KÖLN',             anzeige:'Köln',             hsw:830,  von:660, bis:710},
+  {name:'DÜSSELDORF',       anzeige:'Düsseldorf',       hsw:880,  von:710, bis:763},
+  {name:'DUISBURG-RUHRORT', anzeige:'Duisburg-Ruhrort', hsw:1130, von:763, bis:794},
+  {name:'WESEL',            anzeige:'Wesel',            hsw:1060, von:794, bis:837},  // Abschnitt angenommen, prüfen
+  {name:'EMMERICH',         anzeige:'Emmerich',         hsw:870,  von:837, bis:866}   // Abschnitt angenommen, prüfen
+];
+const PEGEL_INTERVALL_MIN = 60;
+
+// ===== ERFAHRUNGSWERTE (laut Ben): Abladetiefe = Pegel + Wert in cm, Reserve schon drin =====
+// Werden in der App unter „Fahrt berechnen → Erfahrungswerte“ geändert und auf dem Handy gemerkt.
+const ERFAHRUNG_STANDARD = {'KÖLN': 80, 'DÜSSELDORF': 135, 'DUISBURG-RUHRORT': 20, 'WESEL': 76, 'EMMERICH': 176};   // Köln laut Ben 80–90, vorsichtig 80; Wesel/Emmerich aus ELWIS minus 30 cm abgeleitet (Abschnitte noch prüfen)
+let erfahrung = Object.assign({}, ERFAHRUNG_STANDARD);
+
+// ===== SCHLEUSEN (Zeit, die pro Schleuse eingerechnet wird) =====
+// km = Strecken-km wie bei Antwerpen (Dordrecht 977, Antwerpen 1070) – ungefähre Lage
+const SCHLEUSE_MIN = 30;   // laut Ben ca. 30 Min. pro Schleuse
+const SCHLEUSEN = [
+  {name:'Volkerak', km:1005},
+  {name:'Kreekrak', km:1045}
+];
+
+// ===== NIEDERLÄNDISCHE PEGEL (Rijkswaterstaat, Werte in cm NAP) =====
+const RWS_URL = 'https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenLaatsteWaarnemingen';
+const RWS_RELAIS = '';   // falls der Browser den direkten Abruf blockiert: Adresse des Relais hier eintragen
+const RWS_ORTE = [
+  {code:'lobith.bovenrijn.tolkamer', anzeige:'Lobith', po:'LOBITH'},
+  {code:'', anzeige:'Pannerdense Kop', po:'PANNERDENSE KOP'},
+  {code:'nijmegen.waal',             anzeige:'Nijmegen'},
+  {code:'tiel.waal',                 anzeige:'Tiel'},
+  {code:'zaltbommel',                anzeige:'Zaltbommel'},   // Code prüfen
+  {code:'dordrecht',                 anzeige:'Dordrecht', po:'6c6f84c2-b7ea-4720-8ecd-a83c100c6291'}
+];
+// po = dieselbe Messstelle bei PEGELONLINE (dort klappt der Abruf ohne Relais)
+
+// ===== BRÜCKEN (ausgeblendet, bis amtliche Werte aus dem Periskal da sind) =====
+// dhHSW = Durchfahrtshöhe in m bei HSW, null = fehlt; bestaetigt = true nur bei amtlichem Wert
+const BRUECKEN = [
+  {name:'Rodenkirchener Brücke (A4)',      km:683.37, dhHSW:null},
+  {name:'Severinsbrücke',                  km:687.28, dhHSW:null},
+  {name:'Deutzer Brücke',                  km:687.93, dhHSW:null},
+  {name:'Hohenzollernbrücke (Bahn)',       km:688.48, dhHSW:null},
+  {name:'Zoobrücke',                       km:690.16, dhHSW:null},
+  {name:'Mülheimer Brücke',                km:691.95, dhHSW:null},
+  {name:'Leverkusener Brücke (A1)',        km:701.45, dhHSW:null},
+  {name:'Fleher Brücke (A46)',             km:732.45, dhHSW:null},
+  {name:'Josef-Kardinal-Frings-Brücke',    km:737.10, dhHSW:8.60, bestaetigt:false},  // Wikipedia/RheIndex, nicht amtlich
+  {name:'Hamm-Neusser Brücke (Bahn)',      km:738.19, dhHSW:null},
+  {name:'Rheinkniebrücke',                 km:743,    dhHSW:null},
+  {name:'Oberkasseler Brücke',             km:744.84, dhHSW:null},
+  {name:'Theodor-Heuss-Brücke',            km:746.70, dhHSW:null},
+  {name:'Rheinbrücke Meerbusch',           km:752,    dhHSW:null},
+  {name:'Hochfelder Brücke (Bahn)',        km:774.38, dhHSW:null},
+  {name:'Rheinhauser Brücke',              km:775.29, dhHSW:null},
+  {name:'Neuenkamper Brücke (A40)',        km:778.36, dhHSW:null},
+  {name:'Friedrich-Ebert-Brücke',          km:780.70, dhHSW:null},
+  {name:'Haus-Knipper Brücke (Bahn)',      km:785.02, dhHSW:null}
+];
+
+// ===== FAHRRINNENTIEFEN (ELWIS) =====
+// ftGlw = Fahrrinnentiefe in m bei Gleichwertigem Wasserstand, glw = GlW am Bezugspegel in cm
+const FAHRRINNE = [
+  {von:660, bis:710,    pegel:'KÖLN',             glw:139, ftGlw:2.50},
+  {von:710, bis:763,    pegel:'DÜSSELDORF',       glw:91,  ftGlw:2.50},
+  {von:763, bis:794,    pegel:'DUISBURG-RUHRORT', glw:227, ftGlw:2.80},
+  {von:794, bis:837,    pegel:'WESEL',            glw:174, ftGlw:2.80},   // Abschnitt angenommen, prüfen
+  {von:837, bis:857.67, pegel:'EMMERICH',         glw:74,  ftGlw:2.80}    // Abschnitt angenommen, prüfen
+];
+
+// ===== ORTE FÜR „FAHRT BERECHNEN“ =====
+// km = Rheinkilometer; lat/lon = genaue Lage; adresse = wird einmal über OpenStreetMap gesucht
+const ORTE = [
+  // strecke:true = kein echter Rhein-km, sondern Strecken-km (Dordrecht km 977 + ca. 85 km über Volkerak/Schelde-Rijn + ca. 8 km im Hafen) – Schätzwert, mit echter Fahrt abgleichen
+  {name:'Antwerpen – Noord Natie, Liegeplatz 253 (Heimatliegeplatz)', km:1070, strecke:true, adresse:'Blauwe Weg 44, 2030 Antwerpen'},
+  {name:'Dormagen Chempark (ca. km 710)',  km:710.0},   // ungefähr, genaue Anlegestelle prüfen
+  {name:'Krefeld-Uerdingen (ca. km 765)',  km:765.0},   // ungefähr, genaue Anlegestelle prüfen
+  {name:'Köln (Pegel)',                    km:688.0},
+  {name:'Neuss Hafen',                     km:740.0},
+  {name:'Düsseldorf (Pegel)',              km:744.2},
+  {name:'Duisburg-Ruhrort (Pegel)',        km:780.2},
+  {name:'Emmerich Hafen',                  km:853.6},
+  {name:'Lobith',                          km:865.0},
+  {name:'Nijmegen',                        km:884.0},
+  {name:'Tiel',                            km:913.4},
+  {name:'Gorinchem',                       km:957.0},
+  {name:'Dordrecht (Bunkerstation Delta)', km:977.0, lat:51.81557, lon:4.65981}
+];
+
+// ===== FUNKKANÄLE STRECKE (Handbuch Binnenschifffahrtsfunk 2025) =====
+// [Abschnitt, Bereich wie im Handbuch, Rufname, Kanal, von-km, bis-km]
+// von/bis = Strecken-km wie bei „Fahrt berechnen“ (Rhein/Waal-km, ab Dordrecht Strecken-km bis Antwerpen 1070).
+// Bei Einträgen ohne km im Handbuch ist von/bis geschätzt – damit sie bei der richtigen Strecke auftauchen.
+const FUNK = [
+  ['Rhein', 'km 636,5–753,5', 'Duisburg Revierzentrale', '21', 636.5, 753.5],
+  ['Rhein', 'km 699,2–758,3', 'Duisburg Revierzentrale', '23', 699.2, 758.3],
+  ['Rhein', 'km 740,0', 'Neuss Hafen', '71', 740.0, 740.0],
+  ['Rhein', 'km 749,3–812,6', 'Duisburg Revierzentrale', '18', 749.3, 812.6],
+  ['Rhein', 'km 779,1–850,0', 'Duisburg Revierzentrale', '22', 779.1, 850.0],
+  ['Rhein', 'km 780,0', 'Duisburg Hafen', '14', 780.0, 780.0],
+  ['Rhein', 'km 830,0–865,0', 'Duisburg Revierzentrale', '80', 830.0, 865.0],
+  ['Rhein', 'km 853,6', 'Emmerich Hafen', '71', 853.6, 853.6],
+  ['Boven-Rijn/Waal', 'km 864,2–867,4', 'Sector Millingen', '5', 864.2, 867.4],
+  ['Boven-Rijn', 'km 865', 'CBS Lobith', '19', 865.0, 865.0],
+  ['Waal', 'km 858,4 und 867,4', 'Post Millingen', '64', 858.4, 867.4],
+  ['Waal', 'km 881,5–890,5', 'Sector Nijmegen', '4', 881.5, 890.5],
+  ['Waal', 'km 883–884', 'Nijmegen havendienst (Hafendienst)', '12', 883.0, 884.0],
+  ['Waal', 'km 887', 'Post Nijmegen', '64', 887.0, 887.0],
+  ['Waal', 'km 905–917', 'Sector Tiel', '69', 905.0, 917.0],
+  ['Waal', 'km 913,4', 'Post Tiel', '64', 913.4, 913.4],
+  ['Waal', 'km 921–931', 'Sector St. Andries', '68', 921.0, 931.0],
+  ['Boven-Merwede', 'km 957', 'Verkeersbrug Gorinchem (Straßenbrücke, über Post Dordrecht)', '71', 957.0, 957.0],
+  ['Boven-Merwede', 'km 961,3', 'Werkendam infopost (Infostelle, über Post Dordrecht)', '71', 961.3, 961.3],
+  ['Beneden-Merwede', 'km 971,3', 'Baanhoekspoorbrug (Eisenbahnbrücke, über Post Dordrecht)', '71', 971.3, 971.3],
+  ['Beneden-Merwede', 'km 972,0–976,2', 'Sector Dordrecht', '79', 972.0, 976.2],
+  ['Beneden-Merwede', 'km 973,7', 'Papendrechtsebrug', '22, 71', 973.7, 973.7],
+  ['Dordrecht', '–', 'Post Dordrecht', '71', 971.0, 985.0],              // Bereich geschätzt
+  ['Dordrecht', '–', 'Dordrecht (Hafenbetrieb Rotterdam)', '14', 976.0, 978.0],   // Bereich geschätzt
+  ['Dordtsche Kil', 'km 980,6–982,6', 'Sector Heerjansdam', '4', 980.6, 982.6],
+  ['Dordtsche Kil', 'km 984,4', 'Vluchthaven Dordtsche Kil (Schutzhafen)', '71', 984.4, 984.4],
+  ['Volkerak', '–', 'Volkeraksluizen (Volkerak-Schleusen)', '18 (Karte nennt auch 69)', 1005, 1005],
+  ['Schelde-Rijnverbinding', 'km 24,1', 'Kreekraksluis (Kreekrak-Schleuse)', '20', 1045, 1045],
+  ['Antwerpen', 'Mündung Schelde-Rijnkanaal bis Lillobrug', 'Sector Polder', '02', 1052, 1058],   // Bereich geschätzt
+  ['Antwerpen', '–', 'Brugwachter Lillo (Brückenwärter)', '02', 1058, 1058],
+  ['Antwerpen', 'Lillobrug bis Liegeplatz 240–415', 'Sector Donk', '22', 1058, 1064],
+  ['Antwerpen', '–', 'Boudewijn-/Van Cauwelaertsluis (Schleuse)', '71', 1062, 1062],
+  ['Antwerpen', 'Liegeplatz 240–415 bis Straatsburgdok', 'Sector Weel', '62', 1064, 1070],
+  ['Antwerpen', '–', 'Zandvliet-/Berendrechtsluis (Schleuse)', '79', 1060, 1060],
+  ['Antwerpen', 'Hafeneinfahrt', 'Meldpunt dokken (Meldestelle Hafenbecken)', '60', 1052, 1052]
+];
+
+// ===== BUNKERSTATIONEN =====
+// km = Rheinkilometer, lat/lon = Lage (für Strecke auf dem Wasser), null = fehlt noch
+const BUNKER = [
+  {name:'Slurink Bunkerstation Lobith', ort:'Tolkamer, Europakade 1 (Boven-Rijn)', tel:'+31316541574', kanal:'', zeiten:'Am Bunkerstation rund um die Uhr, Bunkerboot nicht 0–6 Uhr', km:null},
+  {name:'Neptun Heijmen Bunkerstation', ort:'Nijmegen, Havenweg 18 (Waal)', tel:'+31243774852', kanal:'', zeiten:'Mo–Fr 8–18 Uhr, Sa 7–17 Uhr', km:null},
+  {name:'Kieboom Bunkerstation', ort:'Werkendam (Raum Gorinchem–Dordrecht–Moerdijk)', tel:'', kanal:'', zeiten:'Bunkerservice 24/6 auf Anfrage', km:null},
+  {name:'Slurink Bunkerstation Dordrecht', ort:'Dordrecht, Merwedestraat 48S', tel:'+31786133177', kanal:'', zeiten:'Am Bunkerstation rund um die Uhr, Bunkerboot nicht 0–6 Uhr', km:null},
+  {name:'Bunkerstation Delta', ort:'Dordrecht, Hooikade 3', tel:'+31786135544', kanal:'82', zeiten:'Mo–Fr rund um die Uhr, Sa 0–22 Uhr', km:977, lat:51.81557, lon:4.65981},
+  {name:'Oliehandel Terlouw', ort:'Puttershoek (Raum Dordrecht / Hollandsch Diep)', tel:'', kanal:'', zeiten:'Mo–Fr 7:30–21 Uhr, Sa 8:30–16:30 Uhr, So geschlossen', km:null},
+  {name:'De Wit Bunkering', ort:'Antwerpen, Asiadok-Oostkaai 28D (Bunkerboote)', tel:'+3232313636', kanal:'', zeiten:'Täglich 5–24 Uhr', km:null},
+  {name:'Vans Bunkers', ort:'Antwerpen, Vosseschijnstraat 140D (Bunkerboote)', tel:'+3236416313', kanal:'', zeiten:'Büro Mo–Fr 8–17 Uhr, Bunkerzeiten erfragen', km:null}
+];
+// ====================================
+
+const $ = id => document.getElementById(id);
+const kmText = k => k.toLocaleString('de-DE', {minimumFractionDigits:1, maximumFractionDigits:1});
+const ls = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } }
+};
+function zahl(t){ return parseFloat(String(t).replace(',', '.')); }
+const m = v => v.toLocaleString('de-DE', {maximumFractionDigits:2}) + ' m';
+
+// ----- Schiffsdaten (werden auf dem Handy gespeichert) -----
+const FELDER = ['name','typ','eni','mmsi','atis','kennz','laenge','breite','tiefgang','tiefgangmax','tragf','minlad','tiefgangmin','hoehe'];
+const PFLICHT = ['laenge','breite','tiefgang'];
+const NAMEN = {name:'Schiffsname', typ:'Schiffstyp', eni:'ENI-Nummer', mmsi:'MMSI', atis:'ATIS-Kennung', kennz:'Amtliches Kennzeichen', laenge:'Länge', breite:'Breite', tiefgang:'Tiefgang leer', tiefgangmax:'Tiefgang maximal', tragf:'Ladung bei max. Tiefgang', minlad:'Mindestladung', tiefgangmin:'Tiefgang bei Mindestladung', hoehe:'Höhe leer'};
+let schiff = null;
+
+function zeigeSetup(){
+  FELDER.forEach(f=>{ $('f_'+f).value = (schiff && schiff[f] !== '' && schiff[f] != null) ? String(schiff[f]).replace('.', ',') : ''; });
+  $('haupt').style.display = 'none';
+  $('setup').style.display = 'block';
+}
+function zeigeHaupt(){
+  const s = schiff;
+  let html = '<b>' + (s.name || 'Schiff') + '</b>' + (s.typ ? ' – ' + s.typ : '') + '<br>' +
+    'L ' + m(s.laenge) + ' · B ' + m(s.breite) + ' · Tiefgang leer ' + m(s.tiefgang) +
+    (s.tiefgangmax ? ' · Tiefgang max ' + m(s.tiefgangmax) + (s.tragf ? ' bei ' + s.tragf.toLocaleString('de-DE') + ' t' : '') : '') +
+    ' · Höhe leer ' + (s.hoehe ? m(s.hoehe) : '<span class="rot">❗ fehlt</span>') +
+    (s.eni ? '<br>ENI ' + s.eni : '');
+  const fehlt = FELDER.filter(f => !s[f]).map(f => '❗ ' + NAMEN[f]);
+  if (fehlt.length) html += '<div class="orange" style="margin-top:6px">Noch fehlende Daten: ' + fehlt.join(', ') +
+    '<br>Nachtragen über „Schiffsdaten ändern“.</div>';
+  $('schiffinfo').innerHTML = html;
+  $('setup').style.display = 'none';
+  $('haupt').style.display = 'block';
+  zeigePegel(); zeigeFunk(); zeigeBunker(); fuelleOrte();
+  if (karte) setTimeout(()=> karte.invalidateSize(), 50);
+}
+$('speichern').onclick = ()=>{
+  const d = {};
+  FELDER.forEach(f=>{ d[f] = $('f_'+f).value.trim(); });
+  for (const f of PFLICHT){
+    const z = zahl(d[f]);
+    if (isNaN(z) || z <= 0){ alert('Pflichtfeld: Bitte eine gültige Zahl eintragen bei ' + NAMEN[f] + '.'); return; }
+    d[f] = z;
+  }
+  for (const f of ['hoehe','tiefgangmax','tragf','minlad','tiefgangmin']){
+    if (!d[f]) continue;
+    const z = zahl(d[f]);
+    if (isNaN(z) || z <= 0){ alert(NAMEN[f] + ' ist keine gültige Zahl. Feld leer lassen oder korrigieren.'); return; }
+    d[f] = z;
+  }
+  if (d.eni && !/^\d{8}$/.test(d.eni)){ alert('Die ENI-Nummer hat 8 Ziffern.'); return; }
+  if (d.mmsi && !/^\d{9}$/.test(d.mmsi)){ alert('Die MMSI hat 9 Ziffern.'); return; }
+  if (!ls.set('schiffsdaten', d)) alert('Speichern auf dem Handy hat nicht geklappt (privater Modus?). Die Daten gelten nur bis zum Schließen.');
+  schiff = d; zeigeHaupt();
+};
+$('daten').onclick = zeigeSetup;
+
+// ----- Abstand zwischen zwei GPS-Punkten in Metern -----
+function distanz(a1,o1,a2,o2){
+  const R=6371000, r=Math.PI/180;
+  const dA=(a2-a1)*r, dO=(o2-o1)*r;
+  const x=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+
+// ----- Kilometertafeln laden, 30 Tage merken -----
+let kmTafeln = [];
+async function ladeKmTafeln(){
+  const g = ls.get('kmtafeln');
+  if (g && g.liste && g.liste.length > 50 && Date.now() - g.zeit < 30*864e5){ kmTafeln = g.liste; zeigeKmInfo(); return; }
+  if (!navigator.onLine){ zeigeKmInfo(); return; }
+  const q = '[out:json][timeout:90];(' +
+    'node["waterway"="milestone"](' + KM_GEBIET + ');' +
+    'node["seamark:type"="distance_mark"](' + KM_GEBIET + ');' +
+    'node["waterway"="kilometer_marker"](' + KM_GEBIET + ');' +
+    ');out;';
+  try {
+    const j = await (await fetch(OVERPASS + encodeURIComponent(q))).json();
+    const liste = [];
+    j.elements.forEach(e=>{
+      const t = e.tags || {};
+      const km = parseFloat(String(t.distance || t['seamark:distance_mark:distance'] || t.pk || '').replace(',', '.'));
+      if (!isNaN(km) && km >= KM_VON && km <= KM_BIS) liste.push({km, lat:e.lat, lon:e.lon});
+    });
+    if (liste.length > 50){ kmTafeln = liste; ls.set('kmtafeln', {zeit: Date.now(), liste}); }
+  } catch(e) {}
+  zeigeKmInfo();
+}
+// Aktueller Rheinkilometer: zwischen den zwei nächsten Tafeln mit verschiedenem Wert eingerechnet
+function rheinKm(la, lo){
+  if (kmTafeln.length < 2) return null;
+  let a = null, b = null;
+  for (const t of kmTafeln){
+    const d = distanz(la, lo, t.lat, t.lon);
+    if (!a || d < a.d){ if (a && a.t.km !== t.km) b = a; a = {t, d}; }
+    else if ((!b || d < b.d) && t.km !== a.t.km) b = {t, d};
+  }
+  if (!a || a.d > KM_MAX_ABSTAND) return null;
+  if (!b) return a.t.km;
+  return a.t.km + (b.t.km - a.t.km) * a.d / (a.d + b.d);
+}
+// Lage zu einem Rheinkilometer (nächste Tafel)
+function lageZuKm(k){
+  if (!kmTafeln.length) return {km:k};
+  let best = kmTafeln[0];
+  for (const t of kmTafeln) if (Math.abs(t.km - k) < Math.abs(best.km - k)) best = t;
+  return Math.abs(best.km - k) < 1.5 ? {lat:best.lat, lon:best.lon, km:k} : {km:k};
+}
+
+// ----- Fahrwasser-Netz laden und Routen-Kilometer berechnen -----
+let netz = null;
+async function ladeNetz(){
+  const g = ls.get('fahrnetz');
+  if (g && g.lat && g.lat.length > 100 && Date.now() - g.zeit < 30*864e5){ baueNetz(g.lat, g.lon, g.kanten); zeigeKmInfo(); return; }
+  if (!navigator.onLine){ zeigeKmInfo(); return; }
+  $('kminfo').textContent = 'Fahrwasser-Linie wird geladen (einmalig, kann 1–2 Minuten dauern)…';
+  const namen = '^(Rhein|Rijn|Boven-Rijn|Bovenrijn|Bijlands Kanaal|Pannerdensch Kanaal|Waal|Boven-Merwede|Beneden-Merwede|Merwede|Dordtsche Kil|Hollandsch Diep|Volkerak|Schelde-Rijnkanaal|Schelde-Rijnverbinding|Kanaaldok)';
+  const q = '[out:json][timeout:180];(' +
+    'way["waterway"~"^(river|canal|fairway)$"]["CEMT"](' + NETZ_GEBIET + ');' +
+    'way["waterway"~"^(river|canal|fairway)$"]["name"~"' + namen + '"](' + NETZ_GEBIET + ');' +
+    ');out geom;';
+  try {
+    const j = await (await fetch(OVERPASS + encodeURIComponent(q))).json();
+    const idx = new Map(), lat = [], lon = [], kanten = [];
+    const knoten = (a, o)=>{
+      const k = a.toFixed(4) + ',' + o.toFixed(4);
+      let i = idx.get(k);
+      if (i === undefined){ i = lat.length; idx.set(k, i); lat.push(+a.toFixed(4)); lon.push(+o.toFixed(4)); }
+      return i;
+    };
+    j.elements.forEach(w=>{
+      if (!w.geometry) return;
+      let vor = null;
+      w.geometry.forEach(p=>{ const i = knoten(p.lat, p.lon); if (vor !== null && vor !== i) kanten.push(vor, i); vor = i; });
+    });
+    // Lücken schließen: lose Enden mit dem nächsten Punkt (bis 400 m) verbinden
+    const grad = new Array(lat.length).fill(0);
+    for (let k = 0; k < kanten.length; k++) grad[kanten[k]]++;
+    const raster = new Map();
+    lat.forEach((a,i)=>{ const z = Math.floor(a/0.005) + ':' + Math.floor(lon[i]/0.005); if (!raster.has(z)) raster.set(z, []); raster.get(z).push(i); });
+    lat.forEach((a,i)=>{
+      if (grad[i] !== 1) return;
+      let best = null;
+      const za = Math.floor(a/0.005), zo = Math.floor(lon[i]/0.005);
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++){
+        (raster.get((za+x) + ':' + (zo+y)) || []).forEach(j2=>{
+          if (j2 === i) return;
+          const d = distanz(a, lon[i], lat[j2], lon[j2]);
+          if (d > 1 && d < 400 && (!best || d < best.d)) best = {j: j2, d};
+        });
+      }
+      if (best) kanten.push(i, best.j);
+    });
+    if (lat.length > 100){ ls.set('fahrnetz', {zeit: Date.now(), lat, lon, kanten}); baueNetz(lat, lon, kanten); }
+  } catch(e) {}
+  zeigeKmInfo();
+}
+function baueNetz(lat, lon, kanten){
+  const adj = Array.from({length: lat.length}, () => []);
+  for (let k = 0; k < kanten.length; k += 2){
+    const a = kanten[k], b = kanten[k+1], d = distanz(lat[a], lon[a], lat[b], lon[b]);
+    adj[a].push(b, d); adj[b].push(a, d);
+  }
+  netz = {lat, lon, adj};
+  netz.routenM = dijkstra(naechsterKnoten(NETZ_URSPRUNG.lat, NETZ_URSPRUNG.lon).i);
+}
+function naechsterKnoten(la, lo){
+  const c = Math.cos(la * Math.PI / 180);
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < netz.lat.length; i++){
+    if (netz.routenM && !isFinite(netz.routenM[i])) continue;
+    const dy = netz.lat[i] - la, dx = (netz.lon[i] - lo) * c, d = dy*dy + dx*dx;
+    if (d < bd){ bd = d; best = i; }
+  }
+  return {i: best, d: distanz(la, lo, netz.lat[best], netz.lon[best])};
+}
+function dijkstra(start){
+  const n = netz.lat.length, dist = new Float64Array(n).fill(Infinity), heap = [];
+  const push = (d, u)=>{ heap.push([d,u]); let i = heap.length-1; while (i > 0){ const p = (i-1)>>1; if (heap[p][0] <= heap[i][0]) break; [heap[p],heap[i]] = [heap[i],heap[p]]; i = p; } };
+  const pop = ()=>{ const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let i = 0; for(;;){ const l = 2*i+1, r = l+1; let s = i; if (l < heap.length && heap[l][0] < heap[s][0]) s = l; if (r < heap.length && heap[r][0] < heap[s][0]) s = r; if (s === i) break; [heap[s],heap[i]] = [heap[i],heap[s]]; i = s; } } return top; };
+  dist[start] = 0; push(0, start);
+  while (heap.length){
+    const [d, u] = pop();
+    if (d > dist[u]) continue;
+    const a = netz.adj[u];
+    for (let k = 0; k < a.length; k += 2){ const v = a[k], nd = d + a[k+1]; if (nd < dist[v]){ dist[v] = nd; push(nd, v); } }
+  }
+  return dist;
+}
+// Routen-Kilometer: Strecke entlang der Fahrwasser-Linie ab Köln (steigt Richtung Antwerpen)
+function routenKm(la, lo){
+  if (!netz || !netz.routenM) return null;
+  const k = naechsterKnoten(la, lo);
+  if (k.d > NETZ_MAX_ABSTAND || !isFinite(netz.routenM[k.i])) return null;
+  return (netz.routenM[k.i] + k.d) / 1000;
+}
+function zeigeKmInfo(){
+  const teile = [];
+  teile.push(kmTafeln.length ? kmTafeln.length + ' Kilometertafeln' : '❗ Kilometertafeln fehlen');
+  teile.push(netz ? 'Fahrwasser-Linie bis Antwerpen geladen' : '❗ Fahrwasser-Linie fehlt – Strecken nur nach Rhein-km');
+  $('kminfo').textContent = teile.join(' · ') + ' – Quelle: OpenStreetMap.';
+}
+
+// ----- Tempo und Fahrtrichtung -----
+let aktuelleKmh = null;      // gemessenes Tempo, null = noch keine Messung, 0 = Schiff steht
+const tempoListe = [];
+let vorherPos = null;
+let aktKm = null, aktRoutenKm = null, richtung = null;   // 'Tal' (Richtung Meer/Antwerpen) oder 'Berg'
+const verlauf = [];
+let letzteRoutenRechnung = 0;
+
+function fahrzeit(meter){
+  if (aktuelleKmh === 0) return 'Schiff steht';
+  const ersatz = richtung === 'Tal' ? ERSATZ_KMH_TAL : ERSATZ_KMH_BERG;
+  const kmh = aktuelleKmh || ersatz;
+  const min = Math.round(meter / 1000 / kmh * 60);
+  const text = min < 60 ? 'ca. ' + min + ' Min.' : 'ca. ' + Math.floor(min/60) + ' Std. ' + (min % 60) + ' Min.';
+  return text + (aktuelleKmh ? '' : ' (Schätzwert ' + String(ersatz).replace('.', ',') + ' km/h)');
+}
+// Strecke auf dem Wasser zu einem Ziel {lat, lon, km}, mit Angabe ob voraus
+function streckeZu(ziel){
+  const voraus = diff => richtung ? (richtung === 'Tal' ? diff > 0 : diff < 0) : null;
+  if (aktRoutenKm != null && ziel.lat != null){
+    const z = routenKm(ziel.lat, ziel.lon);
+    if (z != null){ const diff = z - aktRoutenKm; return {meter: Math.abs(diff)*1000, voraus: voraus(diff)}; }
+  }
+  if (aktKm == null || ziel.km == null) return null;
+  const diff = ziel.km - aktKm;
+  return {meter: Math.abs(diff)*1000, voraus: voraus(diff)};
+}
+
+// ----- Pegel von PEGELONLINE holen -----
+const pegelWerte = {};
+let letzterAbruf = null;
+async function holePegel(){
+  if (!navigator.onLine){ zeigePegel(); return; }
+  let pegelOk = 0;
+  for (const p of PEGEL){
+    try {
+      const url = 'https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/' + encodeURIComponent(p.name) + '/W/currentmeasurement.json';
+      const r = await fetch(url, {cache:'no-store'});
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      pegelWerte[p.name] = {w: j.value, zeit: new Date(j.timestamp), trend: j.trend};
+      pegelOk++;
+    } catch(e) { /* alter Wert bleibt */ }
+  }
+  liveGesperrt = (pegelOk === 0);
+  await holeRWS();
+  letzterAbruf = new Date();
+  zeigePegel();
+}
+
+// ----- Rijkswaterstaat abfragen -----
+const rwsWerte = {};
+let rwsFehler = false;
+let liveGesperrt = false;
+async function rwsAbruf(url, code){
+  const body = {
+    LocatieLijst: [{Code: code}],
+    AquoPlusWaarnemingMetadataLijst: [{AquoMetadata: {Compartiment:{Code:'OW'}, Grootheid:{Code:'WATHTE'}, Hoedanigheid:{Code:'NAP'}, ProcesType:'meting'}}]
+  };
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), cache:'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  const liste = j?.WaarnemingenLijst?.[0]?.MetingenLijst || [];
+  const letzte = liste[liste.length - 1];
+  if (!letzte) throw new Error('leer');
+  return {w: Math.round(letzte.Meetwaarde.Waarde_Numeriek), zeit: new Date(letzte.Tijdstip)};
+}
+let poListe = null;
+async function poId(name){
+  // Name oder UUID -> UUID bei PEGELONLINE suchen (Liste wird einmal geladen)
+  if (/^[0-9a-f-]{36}$/.test(name)) return name;
+  if (!poListe){
+    const r = await fetch('https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json', {cache:'no-store'});
+    poListe = await r.json();
+  }
+  const t = poListe.find(x => (x.shortname || '').toUpperCase().replace(/\s*\(NL\)/, '') === name);
+  if (!t) throw new Error('nicht gefunden');
+  return t.uuid;
+}
+async function poAbruf(name){
+  const id = await poId(name);
+  const r = await fetch('https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/' + id + '/W/currentmeasurement.json', {cache:'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  return {w: Math.round(j.value), zeit: new Date(j.timestamp), quelle: 'po'};
+}
+async function holeRWS(){
+  let ok = 0;
+  for (const o of RWS_ORTE){
+    const key = o.code || o.po;
+    if (o.po){ try { rwsWerte[key] = await poAbruf(o.po); ok++; continue; } catch(e) {} }
+    if (!o.code) continue;
+    try { rwsWerte[key] = await rwsAbruf(RWS_URL, o.code); ok++; }
+    catch(e) { if (RWS_RELAIS){ try { rwsWerte[key] = await rwsAbruf(RWS_RELAIS, o.code); ok++; } catch(e2) {} } }
+  }
+  rwsFehler = (ok === 0);
+}
+function zeigePegel(){
+  const uhr = d => d.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  const pfeil = t => t > 0 ? ' ↑' : t < 0 ? ' ↓' : ' →';
+  let html = navigator.onLine ? '' : '<div class="orange">Kein Internet – letzte Werte bleiben stehen.</div>';
+  if (liveGesperrt) html += '<div class="orange">Live-Pegel kommen gerade nicht durch (kein Netz oder Seite gesperrt). Werte bis dahin von Hand eintragen – z. B. aus ELWIS oder PEGELONLINE.</div>';
+  PEGEL.forEach(p=>{
+    const v = pegelWerte[p.name];
+    let rechts;
+    if (v && !v.manuell) rechts = v.w + ' cm' + pfeil(v.trend) + ' (' + uhr(v.zeit) + ')';
+    else rechts = '<input class="pegelein" data-p="' + p.name + '" inputmode="numeric" placeholder="cm" value="' + (v ? v.w : '') + '" style="width:90px;font-size:18px;padding:6px;border-radius:6px;border:0;margin:0"> cm' + (v ? '<br><span class="klein">von Hand, ' + uhr(v.zeit) + '</span>' : '');
+    html += '<div class="zeile" style="align-items:center"><span>' + p.anzeige + '</span><span style="text-align:right">' + rechts + '</span></div>';
+  });
+  html += '<div style="margin-top:8px;font-weight:bold">Niederlande</div><div class="klein" style="margin-top:0">Lobith, Pannerdense Kop und Dordrecht kommen über PEGELONLINE, Werte so wie dort angezeigt. Nicht mit deutschen Pegeln vergleichbar.</div>';
+  if (rwsFehler) html += '<div class="orange">❗ Keine niederländischen Werte erreichbar</div>';
+  html += '<div class="klein" style="margin-top:2px">Fehlende Werte kannst du von Hand eintragen (z. B. aus Waterinfo oder vaarweginformatie.nl).</div>';
+  RWS_ORTE.forEach(o=>{
+    const key = o.code || o.po;
+    const v = rwsWerte[key];
+    let rechts;
+    if (v && !v.manuell) rechts = v.w + (v.quelle === 'po' ? ' cm' : ' cm NAP') + ' (' + uhr(v.zeit) + ')';
+    else rechts = '<input class="nlein" data-k="' + key + '" inputmode="numeric" placeholder="cm" value="' + (v ? v.w : '') + '" style="width:90px;font-size:18px;padding:6px;border-radius:6px;border:0;margin:0"> cm' + (v ? '<br><span class="klein">von Hand, ' + uhr(v.zeit) + '</span>' : '');
+    html += '<div class="zeile" style="align-items:center"><span>' + o.anzeige + '</span><span style="text-align:right">' + rechts + '</span></div>';
+  });
+  if (letzterAbruf) html += '<div class="klein">Zuletzt abgerufen ' + uhr(letzterAbruf) + ' Uhr, nächster Abruf in ca. ' + PEGEL_INTERVALL_MIN + ' Min.</div>';
+  $('pegelliste').innerHTML = html;
+  zeigeBruecken();
+}
+function zeigeBruecken(){
+  const hoehe = schiff && schiff.hoehe ? schiff.hoehe : null;
+  let html = hoehe ? '' : '<div class="orange">❗ Schiffshöhe fehlt – kein Abgleich mit deinem Schiff möglich.</div>';
+  BRUECKEN.forEach(b=>{
+    const p = PEGEL.find(x => b.km >= x.von && b.km < x.bis);
+    const v = p ? pegelWerte[p.name] : null;
+    let rechts;
+    if (b.dhHSW == null) rechts = '<span class="orange">❗ Höhe bei HSW fehlt</span>';
+    else if (!v) rechts = 'kein Pegelwert';
+    else {
+      const dh = b.dhHSW + (p.hsw - v.w) / 100;   // Näherung
+      rechts = m(dh) + (b.bestaetigt ? '' : ' <span class="orange">(nicht amtlich)</span>');
+      if (v.w > p.hsw) rechts += ' <span class="rot">über HSW!</span>';
+      if (hoehe){
+        const luft = dh - hoehe;
+        const klasse = luft < 0.5 ? 'rot' : luft < 1.0 ? 'orange' : 'gruen';
+        rechts += '<br><span class="' + klasse + '">Luft ' + m(luft) + '</span>';
+      }
+    }
+    const s = streckeZu({km: b.km});
+    const weg = (s && s.voraus) ? '<br><span class="klein">in ' + kmText(s.meter/1000) + ' km, ' + fahrzeit(s.meter) + '</span>' : '';
+    html += '<div class="zeile"><span>km ' + b.km + ' ' + b.name + weg + '</span><span style="text-align:right">' + rechts + '</span></div>';
+  });
+  $('brueckenliste').innerHTML = html;
+}
+$('pegelneu').onclick = holePegel;
+// Pegel von Hand eintragen (werden auf dem Handy gemerkt)
+$('pegelliste').addEventListener('change', e=>{
+  const el = e.target;
+  if (!el.classList || !el.classList.contains('pegelein')) return;
+  const w = parseInt(el.value, 10);
+  if (isNaN(w)){ delete pegelWerte[el.dataset.p]; }
+  else pegelWerte[el.dataset.p] = {w, zeit: new Date(), trend: 0, manuell: true};
+  const merk = {}; Object.keys(pegelWerte).forEach(k=>{ if (pegelWerte[k].manuell) merk[k] = {w: pegelWerte[k].w, zeit: pegelWerte[k].zeit.getTime()}; });
+  ls.set('pegelhand', merk);
+  zeigePegel();
+});
+$('pegelliste').addEventListener('change', e=>{
+  const el = e.target;
+  if (!el.classList || !el.classList.contains('nlein')) return;
+  const w = parseInt(el.value, 10);
+  if (isNaN(w)) delete rwsWerte[el.dataset.k];
+  else rwsWerte[el.dataset.k] = {w, zeit: new Date(), manuell: true};
+  const merk = {}; Object.keys(rwsWerte).forEach(k=>{ if (rwsWerte[k].manuell) merk[k] = {w: rwsWerte[k].w, zeit: rwsWerte[k].zeit.getTime()}; });
+  ls.set('nlhand', merk);
+  zeigePegel();
+});
+(function(){
+  const g = ls.get('nlhand') || {};
+  Object.keys(g).forEach(k=>{ if (Date.now() - g[k].zeit < 2*864e5) rwsWerte[k] = {w: g[k].w, zeit: new Date(g[k].zeit), manuell: true}; });
+})();
+(function(){
+  const g = ls.get('pegelhand') || {};
+  Object.keys(g).forEach(k=>{ if (Date.now() - g[k].zeit < 2*864e5) pegelWerte[k] = {w: g[k].w, zeit: new Date(g[k].zeit), trend: 0, manuell: true}; });
+})();
+window.addEventListener('online', ()=>{ holePegel(); if (!kmTafeln.length) ladeKmTafeln(); if (!netz) ladeNetz(); });
+setInterval(holePegel, PEGEL_INTERVALL_MIN * 60 * 1000);
+
+// ----- Fahrt berechnen: Zeit und maximale Ladung -----
+function fuelleOrte(){
+  ['r_von','r_nach'].forEach(id=>{
+    const s = $(id), feld = $(id + 'km');
+    if (s.options.length) return;
+    s.innerHTML = '<option value="">– Ort wählen –</option><option value="pos">Aktuelle Position</option>' +
+      ORTE.map((o,i) => '<option value="' + i + '">' + o.name +
+        (o.km != null && !o.strecke && !/km/.test(o.name) ? ' (km ' + kmText(o.km) + ')' : (o.km != null || o.lat != null || o.adresse) ? '' : ' ❗ km fehlt') + '</option>').join('');
+    s.onchange = ()=>{
+      if (s.value === 'pos'){
+        feld.value = aktKm != null ? kmText(aktKm) : '';
+        if (!letztePos) alert('Deine Position ist noch nicht bekannt. Erst „Start“ drücken und kurz warten.');
+      } else if (s.value !== ''){
+        const o = ORTE[+s.value];
+        feld.value = (o.km != null && !o.strecke) ? kmText(o.km) : '';
+        if (o.km == null && o.lat == null && !o.adresse) alert('Für ' + o.name + ' fehlt noch der Rheinkilometer. Bitte selbst eintippen.');
+      }
+    };
+    feld.oninput = ()=>{ s.value = ''; };   // selbst eingetippter km hat Vorrang
+  });
+}
+async function sucheAdresse(adresse){
+  const gemerkt = ls.get('geo:' + adresse);
+  if (gemerkt) return gemerkt;
+  try {
+    const j = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(adresse))).json();
+    if (j[0]){ const p = {lat: +j[0].lat, lon: +j[0].lon}; ls.set('geo:' + adresse, p); return p; }
+  } catch(e) {}
+  return null;
+}
+async function ortLage(id){
+  const s = $(id), feld = $(id + 'km');
+  if (s.value === 'pos') return letztePos ? {lat: letztePos.latitude, lon: letztePos.longitude, km: aktKm} : null;
+  if (s.value !== ''){
+    const o = ORTE[+s.value];
+    if (o.lat != null) return {lat: o.lat, lon: o.lon, km: o.km};
+    if (o.km != null) return lageZuKm(o.km);
+    if (o.adresse){ const p = await sucheAdresse(o.adresse); return p ? {lat: p.lat, lon: p.lon, km: null} : null; }
+    return null;
+  }
+  const k = zahl(feld.value);
+  return isNaN(k) ? null : lageZuKm(k);
+}
+// Kurzer Ortsname für Überschriften (z. B. „Dormagen Chempark“)
+function ortName(id){
+  const s = $(id);
+  if (s.value === 'pos') return 'Aktuelle Position';
+  if (s.value !== '') return ORTE[+s.value].name.split(/ \(| –/)[0];
+  return 'km ' + $(id + 'km').value;
+}
+async function berechneFahrt(){
+  $('r_ergebnis').textContent = 'Rechne…';
+  const a = await ortLage('r_von'), b = await ortLage('r_nach');
+  if (!a || !b){ $('r_ergebnis').textContent = ''; alert('Bitte bei „Von“ und „Nach“ einen Ort wählen oder einen Rheinkilometer eintippen.'); return; }
+  let kiel = zahl($('r_kiel').value); if (isNaN(kiel) || kiel < 0) kiel = 0.30;
+
+  // Strecke: entlang der Fahrwasser-Linie, sonst nach Rhein-km
+  let strecke = null, wie = '', ri = null;
+  if (netz && a.lat != null && b.lat != null){
+    const ra = routenKm(a.lat, a.lon), rb = routenKm(b.lat, b.lon);
+    if (ra != null && rb != null){ strecke = Math.abs(rb - ra); ri = rb > ra ? 'Tal' : 'Berg'; wie = 'entlang der Fahrwasser-Linie'; }
+  }
+  if (strecke == null && a.km != null && b.km != null){ strecke = Math.abs(b.km - a.km); ri = b.km > a.km ? 'Tal' : 'Berg'; wie = 'nach Rhein-km'; }
+  if (strecke == null){ $('r_ergebnis').innerHTML = '<span class="orange">❗ Strecke nicht berechenbar – die Fahrwasser-Linie fehlt noch. Die App einmal mit Internet öffnen und kurz warten.</span>'; return; }
+
+  let kmh = zahl($('r_tempo').value);
+  const geschaetzt = isNaN(kmh) || kmh <= 0;
+  if (geschaetzt) kmh = ri === 'Tal' ? ERSATZ_KMH_TAL : ERSATZ_KMH_BERG;
+  const fahrMin = Math.round(strecke / kmh * 60);
+  // Schleusen auf der Strecke zählen
+  const kA = a.km ?? (a.lat != null ? rheinKm(a.lat, a.lon) : null), kB = b.km ?? (b.lat != null ? rheinKm(b.lat, b.lon) : null);
+  const schl = (kA != null && kB != null) ? SCHLEUSEN.filter(x => x.km > Math.min(kA,kB) && x.km < Math.max(kA,kB)) : [];
+
+  // Funkkanäle nur für diese Strecke
+  if (kA != null && kB != null){
+    funkStrecke = {start: kA, ziel: kB, titel: ortName('r_von') + ' – ' + ortName('r_nach')};
+  } else funkStrecke = null;
+  zeigeFunk();
+  if (funkStrecke) $('funkkasten').open = true;
+  zeigeRouteAufKarte(a, b);
+
+  const min = fahrMin + schl.length * SCHLEUSE_MIN;
+  const dauer = min < 60 ? min + ' Min.' : Math.floor(min/60) + ' Std. ' + (min % 60) + ' Min.';
+  const ankunft = new Date(Date.now() + min * 60000).toLocaleString('de-DE', {weekday:'short', hour:'2-digit', minute:'2-digit'});
+  const istSchaetz = (+$('r_von').value >= 0 && $('r_von').value !== '' && ORTE[+$('r_von').value]?.strecke) || ($('r_nach').value !== '' && ORTE[+$('r_nach').value]?.strecke);
+  if (istSchaetz && wie === 'nach Rhein-km') wie = 'Antwerpen-Strecke geschätzt';
+  let html = '<b>Strecke:</b> ' + kmText(strecke) + ' km ' + (ri === 'Tal' ? 'zu Tal / Richtung Antwerpen' : 'zu Berg') + ' <span class="klein">(' + wie + ')</span><br>' +
+    '<b>Fahrzeit:</b> ca. ' + dauer + ' bei ' + String(kmh).replace('.', ',') + ' km/h' + (geschaetzt ? ' (Durchschnitt)' : '') + '<br>' +
+    '<b>Ankunft bei Abfahrt jetzt:</b> ca. ' + ankunft + ' Uhr<br>' +
+    (schl.length ? '<span class="klein">Davon ' + schl.length * SCHLEUSE_MIN + ' Min. für Schleusen (' + schl.map(x => x.name).join(', ') + ', je ca. ' + SCHLEUSE_MIN + ' Min.) – reine Fahrt ' + Math.floor(fahrMin/60) + ' Std. ' + (fahrMin % 60) + ' Min.</span>' : '<span class="klein">Keine Schleuse auf dieser Strecke.</span>') +
+    (funkStrecke ? '<br><span class="klein">Funkkanäle für diese Strecke: siehe unten bei „Funkkanäle“.</span>' : '');
+
+  // Engste Stelle der Fahrrinne (deutsche Strecke)
+  const kmA = a.km ?? (a.lat != null ? rheinKm(a.lat, a.lon) : null) ?? 999;   // 999 = außerhalb Rhein-km (NL/Belgien)
+  const kmB = b.km ?? (b.lat != null ? rheinKm(b.lat, b.lon) : null) ?? 999;
+  const von = Math.min(kmA, kmB), bis = Math.max(kmA, kmB);
+  let engste = null; const ohnePegel = [];
+  FAHRRINNE.forEach(f=>{
+    if (f.bis <= von || f.von >= bis) return;
+    const v = pegelWerte[f.pegel];
+    const name = (PEGEL.find(p => p.name === f.pegel) || {}).anzeige || f.pegel;
+    if (!v){ ohnePegel.push(name); return; }
+    const ft = f.ftGlw + (v.w - f.glw) / 100;
+    const erf = erfahrung[f.pegel];
+    const elwisAbl = ft - kiel;
+    const abl = (erf != null && !isNaN(erf)) ? (v.w + erf) / 100 : elwisAbl;
+    if (!engste || abl < engste.abl) engste = {abl, ft, name, w: v.w, erf: (erf != null && !isNaN(erf)) ? erf : null, elwisAbl};
+  });
+  // Tiefe Niederlande/Belgien von Hand
+  const nlFeld = $('r_nltiefe').value.trim();
+  ls.set('nltiefe', nlFeld);
+  const nlT = zahl(nlFeld);
+  const nlGilt = bis > 857.67 && !isNaN(nlT) && nlT > 0;
+  if (nlGilt && (!engste || nlT - kiel < engste.abl)) engste = {abl: nlT - kiel, ft: nlT, name: 'Niederlande/Belgien', w: null, erf: null};
+  html += '<hr style="border-color:#2c4c6c">';
+  if (engste){
+    const ablade = engste.abl;
+    if (engste.w == null){
+      html += '<b>Engste Stelle:</b> Niederlande/Belgien (von Hand eingetragen), Fahrrinne ' + m(engste.ft) + '<br>' +
+        '<b>Max. Abladetiefe:</b> ' + m(ablade) + ' (mit ' + m(kiel) + ' Sicherheitsabstand)<br>';
+    } else if (engste.erf != null){
+      html += '<b>Engste Stelle:</b> Abschnitt Pegel ' + engste.name + ' (' + engste.w + ' cm)<br>' +
+        '<b>Max. Abladetiefe:</b> ' + m(ablade) + ' <span class="klein">(nach deiner Erfahrung: Pegel + ' + engste.erf + ' cm)</span><br>' +
+        '<span class="klein">Zum Vergleich nach ELWIS: Fahrrinne ' + m(engste.ft) + ', minus ' + m(kiel) + ' = ' + m(engste.elwisAbl) + '</span><br>';
+    } else {
+      html += '<b>Engste Stelle:</b> Abschnitt Pegel ' + engste.name + ' (' + engste.w + ' cm), Fahrrinne ca. ' + m(engste.ft) + '<br>' +
+        '<b>Max. Abladetiefe:</b> ' + m(ablade) + ' (nach ELWIS, mit ' + m(kiel) + ' Sicherheitsabstand – kein Erfahrungswert eingetragen)<br>';
+    }
+    const s = schiff || {};
+    if (s.tiefgangmax && s.tragf && s.tiefgang){
+      const minlad = s.minlad || 0;
+      const tg = Math.min(ablade, s.tiefgangmax);
+      let t;
+      if (s.tiefgangmin && minlad && s.tiefgangmax > s.tiefgangmin){
+        // gerade getrimmt: linear zwischen Mindestladung und Vollabladung
+        t = tg < s.tiefgangmin ? 0 : minlad + (tg - s.tiefgangmin) / (s.tiefgangmax - s.tiefgangmin) * (s.tragf - minlad);
+      } else {
+        t = (tg - s.tiefgang) / (s.tiefgangmax - s.tiefgang) * s.tragf;
+      }
+      t = Math.max(0, Math.min(s.tragf, Math.floor(t / 10) * 10));
+      const zuWenig = minlad && t < minlad;
+      const klasse = (t <= 0 || zuWenig) ? 'rot' : t < s.tragf ? 'orange' : 'gruen';
+      html += '<b>Max. Ladung:</b> <span class="' + klasse + '" style="font-size:22px">ca. ' + t.toLocaleString('de-DE') + ' t</span>' +
+        (ablade >= s.tiefgangmax ? ' (volle Abladung möglich)' : '') +
+        (zuWenig ? '<br><span class="rot">❗ Unter der Mindestladung von ' + minlad.toLocaleString('de-DE') + ' t – navigatorische Sicherheit nicht gegeben. Fahrt so nicht möglich.</span>' :
+          (ablade < s.tiefgang ? '<br><span class="rot">Nicht einmal leer genug Wasser!</span>' : ''));
+      if (minlad && !s.tiefgangmin) html += '<br><span class="klein">Tipp: „Tiefgang bei Mindestladung“ in den Schiffsdaten eintragen, dann wird die Rechnung genauer (Schiff gerade getrimmt).</span>';
+    } else {
+      html += '<span class="orange">❗ Für die Ladung fehlen Tiefgang maximal und Ladung bei max. Tiefgang in den Schiffsdaten.</span>';
+    }
+  } else if (bis > 660 && von < 857.67){
+    html += '<span class="orange">❗ Keine Fahrrinnentiefe berechenbar.</span>';
+  }
+  if (ohnePegel.length) html += '<br><span class="orange">❗ Ohne aktuellen Pegel: ' + ohnePegel.join(', ') + ' – diese Abschnitte fehlen in der Rechnung.</span>';
+  if (bis > 857.67 && !nlGilt) html += '<br><span class="orange">❗ Niederlande und Belgien: Fahrrinnentiefe nicht eingerechnet – oben bei „Geringste Fahrrinnentiefe Niederlande/Belgien“ eintragen.</span>';
+  if (nlGilt) html += '<br><span class="klein">Niederlande/Belgien mit deinem Wert ' + m(nlT) + ' gerechnet.</span>';
+  if (von < 660) html += '<br><span class="orange">❗ Oberhalb von km 660 ist die Fahrrinne noch nicht eingerechnet.</span>';
+  $('r_ergebnis').innerHTML = html;
+}
+$('r_los').onclick = berechneFahrt;
+
+// ----- Erfahrungswerte bearbeiten -----
+function zeigeErfahrung(){
+  $('erfliste').innerHTML = PEGEL.map(p =>
+    '<div class="zeile" style="align-items:center"><span>' + p.anzeige + '</span><span>+ <input class="erfein" data-p="' + p.name + '" inputmode="numeric" placeholder="ELWIS" value="' + (erfahrung[p.name] != null ? erfahrung[p.name] : '') + '" style="width:90px;font-size:18px;padding:6px;border-radius:6px;border:0;margin:0"> cm</span></div>').join('');
+}
+function speichereErfahrung(){ ls.set('erfahrung', erfahrung); }
+$('erfliste').addEventListener('change', e=>{
+  const el = e.target;
+  if (!el.classList || !el.classList.contains('erfein')) return;
+  const w = parseInt(el.value, 10);
+  if (isNaN(w)) delete erfahrung[el.dataset.p]; else erfahrung[el.dataset.p] = w;
+  speichereErfahrung();
+});
+$('erfstandard').onclick = ()=>{ erfahrung = Object.assign({}, ERFAHRUNG_STANDARD); speichereErfahrung(); zeigeErfahrung(); meldung('Erfahrungswerte zurückgesetzt.'); };
+(function(){
+  const g = ls.get('erfahrung');
+  if (g && typeof g === 'object'){
+    erfahrung = g;
+    if (!ls.get('erf_v2')){ ['WESEL','EMMERICH'].forEach(k=>{ if (erfahrung[k] == null) erfahrung[k] = ERFAHRUNG_STANDARD[k]; }); speichereErfahrung(); }
+  }
+  ls.set('erf_v2', true);
+  zeigeErfahrung();
+})();
+
+// ----- Funkkanäle anzeigen -----
+// Ohne berechnete Fahrt: alle Kanäle. Nach „Berechnen“: nur die Kanäle der Strecke,
+// in Fahrtrichtung sortiert, mit dem km, an dem gewechselt wird.
+let funkStrecke = null;   // {start, ziel, titel}
+function zeigeFunk(){
+  let html = '';
+  if (!funkStrecke){
+    $('funktitel').textContent = 'Funkkanäle Dormagen – Antwerpen (alle)';
+    let abschnitt = '';
+    FUNK.forEach(([a, bereich, ruf, kanal])=>{
+      if (a !== abschnitt){ html += '<div style="margin-top:8px;font-weight:bold">' + a + '</div>'; abschnitt = a; }
+      html += '<div class="zeile"><span>' + ruf + '<br><span class="klein">' + bereich + '</span></span><span><b>Kanal ' + kanal + '</b></span></div>';
+    });
+    $('funkliste').innerHTML = html;
+    return;
+  }
+  const {start, ziel} = funkStrecke;
+  const tal = ziel > start;
+  const lo = Math.min(start, ziel), hi = Math.max(start, ziel);
+  // Kanäle, deren Bereich die Strecke berührt
+  const liste = FUNK.filter(e => e[5] >= lo && e[4] <= hi).map(e => {
+    // Wechselpunkt: wo der Kanal in Fahrtrichtung beginnt (zu Tal: von-km, zu Berg: bis-km)
+    let wechsel = tal ? e[4] : e[5];
+    const abStart = tal ? wechsel <= start : wechsel >= start;
+    if (abStart) wechsel = start;
+    // Ende in Fahrtrichtung (nur bei Bereichen, nicht bei einzelnen Punkten)
+    const ende = tal ? e[5] : e[4];
+    const endeAufStrecke = e[4] !== e[5] && (tal ? ende < ziel : ende > ziel);
+    return {e, wechsel, abStart, ende, endeAufStrecke};
+  });
+  liste.sort((x, y) => tal ? x.wechsel - y.wechsel : y.wechsel - x.wechsel);
+  $('funktitel').textContent = 'Funkkanäle ' + funkStrecke.titel + (tal ? ' (zu Tal)' : ' (zu Berg)');
+  if (!liste.length) html = '<div class="orange">Für diese Strecke ist kein Kanal hinterlegt.</div>';
+  const abS = liste.filter(x => x.abStart), unterwegs = liste.filter(x => !x.abStart);
+  if (abS.length){
+    html += '<div style="margin-top:8px;font-weight:bold">Beim Ablegen</div>';
+    abS.forEach(x => { html += funkZeile(x, 'Start'); });
+  }
+  if (unterwegs.length){
+    html += '<div style="margin-top:8px;font-weight:bold">Kanalwechsel unterwegs</div>';
+    unterwegs.forEach(x => { html += funkZeile(x, 'km ' + kmText(x.wechsel)); });
+  }
+  html += '<div style="text-align:center"><button id="funkalle" style="font-size:16px;padding:8px 12px">Alle Kanäle zeigen</button></div>';
+  $('funkliste').innerHTML = html;
+  $('funkalle').onclick = ()=>{ funkStrecke = null; zeigeFunk(); };
+}
+function funkZeile(x, wann){
+  const [a, bereich, ruf, kanal] = x.e;
+  const ende = x.endeAufStrecke ? ' · gilt bis km ' + kmText(x.ende) : '';
+  return '<div class="zeile"><span><span class="wechselkm">' + wann + '</span> ' + ruf +
+    '<br><span class="klein">' + a + ', ' + bereich + ende + '</span></span><span style="white-space:nowrap"><b>Kanal ' + kanal + '</b></span></div>';
+}
+
+// ----- Bunkerstationen anzeigen (voraus liegende zuerst) -----
+function zeigeBunker(){
+  const liste = BUNKER.map(b => ({...b, s: streckeZu(b)}));
+  liste.sort((a,b) => {
+    const wert = x => !x.s ? 3e9 : (x.s.voraus === false ? 2e9 + x.s.meter : x.s.meter);
+    return wert(a) - wert(b);
+  });
+  let html = '<div class="orange">❗ Bunkerstationen am deutschen Rhein (Dormagen–Emmerich) noch nachtragen. Lage fehlt noch bei den meisten Stationen.</div>';
+  liste.forEach(b=>{
+    let weg = '';
+    if (b.s) weg = ' – ' + kmText(b.s.meter/1000) + ' km auf dem Wasser' + (b.s.voraus === false ? ' (schon vorbei)' : ', ' + fahrzeit(b.s.meter));
+    html += '<div class="bunker"><b>' + b.name + '</b>' + weg +
+      '<br>' + b.ort + (b.km ? ' (km ' + b.km + ')' : '') + '<br>' + b.zeiten +
+      (b.kanal ? '<br>Funk: Kanal ' + b.kanal : '') +
+      '<br>' + (b.tel ? '<a href="tel:' + b.tel + '">📞 ' + b.tel + '</a>' : '<span class="orange">❗ Telefonnummer fehlt</span>') + '</div>';
+  });
+  $('bunkerliste').innerHTML = html;
+}
+
+// ----- Karte (Leaflet + OpenStreetMap + OpenSeaMap) -----
+let karte = null, posMarker = null, posKreis = null, routeLinie = null, ortSchicht = null, mitfahren = true, ersteFix = true;
+function ladeLeaflet(){
+  return new Promise((ok, fehler)=>{
+    if (window.L) return ok();
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = ()=> ok(); js.onerror = ()=> fehler();
+    document.head.appendChild(js);
+  });
+}
+async function baueKarte(){
+  try { await ladeLeaflet(); }
+  catch(e){ $('karte').innerHTML = '<div class="orange" style="padding:12px">Karte konnte nicht geladen werden (kein Internet?). Mit Internet die Seite neu laden.</div>'; return; }
+  karte = L.map('karte').setView([51.30, 6.70], 10);   // Start: Raum Dormagen–Uerdingen
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(karte);
+  L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {maxZoom: 18, attribution: 'OpenSeaMap'}).addTo(karte);
+  ortSchicht = L.layerGroup().addTo(karte);
+  karte.on('dragstart', ()=> setzeMitfahren(false));
+  zeichneOrte();
+  if (letztePos) karteStandort(letztePos.latitude, letztePos.longitude, letztePos.accuracy);
+}
+function zeichneOrte(){
+  if (!karte) return;
+  ortSchicht.clearLayers();
+  ORTE.forEach(o=>{
+    let p = o.lat != null ? {lat: o.lat, lon: o.lon} : (o.km != null && !o.strecke ? lageZuKm(o.km) : null);
+    if ((!p || p.lat == null) && o.adresse) p = ls.get('geo:' + o.adresse);
+    if (!p || p.lat == null) return;
+    L.circleMarker([p.lat, p.lon], {radius: 7, color: '#102030', weight: 2, fillColor: '#ffd84a', fillOpacity: 1})
+      .bindPopup('<b>' + o.name + '</b>').addTo(ortSchicht);
+  });
+  BUNKER.forEach(b=>{
+    if (b.lat == null) return;
+    L.circleMarker([b.lat, b.lon], {radius: 7, color: '#102030', weight: 2, fillColor: '#7ee08a', fillOpacity: 1})
+      .bindPopup('<b>' + b.name + '</b><br>' + b.zeiten + (b.kanal ? '<br>Kanal ' + b.kanal : '') + (b.tel ? '<br><a href="tel:' + b.tel + '">📞 ' + b.tel + '</a>' : ''))
+      .addTo(ortSchicht);
+  });
+}
+function karteStandort(la, lo, genau){
+  if (!karte) return;
+  if (!posMarker){
+    posKreis = L.circle([la, lo], {radius: genau || 20, color: '#4aa3ff', weight: 1, fillOpacity: 0.15}).addTo(karte);
+    posMarker = L.circleMarker([la, lo], {radius: 9, color: '#ffffff', weight: 3, fillColor: '#1e88ff', fillOpacity: 1}).addTo(karte).bindPopup('Dein Schiff');
+  } else {
+    posMarker.setLatLng([la, lo]); posKreis.setLatLng([la, lo]); posKreis.setRadius(genau || 20);
+  }
+  if (mitfahren){
+    if (ersteFix){ karte.setView([la, lo], 14); ersteFix = false; }
+    else karte.panTo([la, lo], {animate: true});
+  }
+}
+function setzeMitfahren(an){
+  mitfahren = an;
+  $('k_mit').textContent = 'Mitfahren: ' + (an ? 'an' : 'aus');
+  if (an && karte && letztePos) karte.setView([letztePos.latitude, letztePos.longitude], Math.max(karte.getZoom(), 13));
+}
+$('k_mit').onclick = ()=>{
+  if (!letztePos && !mitfahren){ setzeMitfahren(true); alert('Dein Standort ist noch nicht bekannt. Erst „Start“ drücken und kurz warten.'); return; }
+  if (!letztePos){ alert('Dein Standort ist noch nicht bekannt. Erst „Start“ drücken und kurz warten.'); return; }
+  setzeMitfahren(!mitfahren);
+};
+$('k_route').onclick = ()=>{
+  if (routeLinie && karte){ setzeMitfahren(false); karte.fitBounds(routeLinie.getBounds(), {padding: [20, 20]}); }
+  else alert('Erst bei „Fahrt berechnen“ eine Strecke berechnen.');
+};
+$('kartenkasten').addEventListener('toggle', ()=>{ if (karte) setTimeout(()=> karte.invalidateSize(), 50); });
+
+// Weg entlang der Fahrwasser-Linie zwischen zwei Punkten (für die Karte)
+function routePfad(a, b){
+  if (!netz) return null;
+  const s = naechsterKnoten(a.lat, a.lon).i, z = naechsterKnoten(b.lat, b.lon).i;
+  const n = netz.lat.length, dist = new Float64Array(n).fill(Infinity), vor = new Int32Array(n).fill(-1), heap = [];
+  const push = (d, u)=>{ heap.push([d,u]); let i = heap.length-1; while (i > 0){ const p = (i-1)>>1; if (heap[p][0] <= heap[i][0]) break; [heap[p],heap[i]] = [heap[i],heap[p]]; i = p; } };
+  const pop = ()=>{ const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let i = 0; for(;;){ const l = 2*i+1, r = l+1; let k = i; if (l < heap.length && heap[l][0] < heap[k][0]) k = l; if (r < heap.length && heap[r][0] < heap[k][0]) k = r; if (k === i) break; [heap[k],heap[i]] = [heap[i],heap[k]]; i = k; } } return top; };
+  dist[s] = 0; push(0, s);
+  while (heap.length){
+    const [d, u] = pop();
+    if (u === z) break;
+    if (d > dist[u]) continue;
+    const adj = netz.adj[u];
+    for (let k = 0; k < adj.length; k += 2){ const v = adj[k], nd = d + adj[k+1]; if (nd < dist[v]){ dist[v] = nd; vor[v] = u; push(nd, v); } }
+  }
+  if (!isFinite(dist[z])) return null;
+  const pfad = [];
+  for (let u = z; u !== -1; u = vor[u]) pfad.push([netz.lat[u], netz.lon[u]]);
+  return pfad.reverse();
+}
+function zeigeRouteAufKarte(a, b){
+  if (!karte) return;
+  if (routeLinie){ karte.removeLayer(routeLinie); routeLinie = null; }
+  let pfad = (a.lat != null && b.lat != null) ? routePfad(a, b) : null;
+  if (!pfad && a.lat != null && b.lat != null) pfad = [[a.lat, a.lon], [b.lat, b.lon]];   // Notlösung: gerade Linie
+  if (!pfad) return;
+  routeLinie = L.polyline(pfad, {color: '#ff9f1a', weight: 5, opacity: 0.9}).addTo(karte);
+  setzeMitfahren(false);
+  karte.fitBounds(routeLinie.getBounds(), {padding: [20, 20]});
+}
+
+// ----- Hinweise per GPS -----
+const erledigt = new Set();
+let letztePos = null;
+function sprich(text){
+  if (!ANSAGE_AN || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e) {}
+}
+function ton(){
+  if (!TON_AN) return;
+  try { const ctx = new AudioContext(); const o = ctx.createOscillator(); o.frequency.value = 880; o.connect(ctx.destination); o.start(); setTimeout(()=>o.stop(), 500); } catch(e) {}
+}
+function alarm(p){
+  const km = p.km.toLocaleString('de-DE');
+  $('hinweis').textContent = 'km ' + km + ': ' + p.text;
+  if (navigator.vibrate) navigator.vibrate([600,250,600,250,600]);
+  ton();
+  sprich('Rheinkilometer ' + km + '. ' + p.text);
+}
+
+let letzteListenAnzeige = 0;
+function pruefe(pos){
+  const {latitude:la, longitude:lo, accuracy} = pos.coords;
+  letztePos = pos.coords;
+  karteStandort(la, lo, accuracy);
+
+  // Alarm bei Annäherung an einen Hinweis-Punkt
+  PUNKTE.forEach((p,i)=>{
+    const d = distanz(la,lo,p.lat,p.lon);
+    if (d < ABSTAND_METER && !erledigt.has(i)){erledigt.add(i); alarm(p);}
+    if (d > RESET_METER) erledigt.delete(i);
+  });
+
+  // Tempo messen (GPS-Wert oder aus zwei Positionen), geglättet
+  let v = (pos.coords.speed != null && pos.coords.speed >= 0) ? pos.coords.speed * 3.6 : null;
+  if (v == null && vorherPos){
+    const std = (pos.timestamp - vorherPos.t) / 3600000;
+    if (std > 0) v = distanz(vorherPos.la, vorherPos.lo, la, lo) / 1000 / std;
+  }
+  vorherPos = {la, lo, t: pos.timestamp};
+  if (v != null && v < 40){ tempoListe.push(v); if (tempoListe.length > 6) tempoListe.shift(); }
+  if (tempoListe.length){
+    const schnitt = tempoListe.reduce((a,b)=>a+b, 0) / tempoListe.length;
+    aktuelleKmh = schnitt < 1 ? 0 : schnitt;
+  }
+
+  // Rheinkilometer, Routen-Kilometer (höchstens alle 15 s) und Fahrtrichtung
+  aktKm = rheinKm(la, lo);
+  if (netz && Date.now() - letzteRoutenRechnung > 15000){ letzteRoutenRechnung = Date.now(); aktRoutenKm = routenKm(la, lo); }
+  const wert = aktRoutenKm ?? aktKm;
+  if (wert != null){
+    verlauf.push({w: wert, t: pos.timestamp});
+    while (verlauf.length && pos.timestamp - verlauf[0].t > 120000) verlauf.shift();
+    const aenderung = wert - verlauf[0].w;
+    if (aenderung > 0.05) richtung = 'Tal'; else if (aenderung < -0.05) richtung = 'Berg';
+  }
+  $('kmanzeige').textContent = aktKm != null
+    ? 'Rhein-km ' + kmText(aktKm) + (richtung ? ' · zu ' + richtung : '')
+    : (aktRoutenKm != null ? 'Richtung ' + (richtung === 'Tal' ? 'Antwerpen' : richtung === 'Berg' ? 'Rhein' : '…') : '');
+
+  // Nächster Hinweis voraus, Strecke auf dem Wasser
+  const tempoText = aktuelleKmh ? aktuelleKmh.toFixed(1).replace('.', ',') + ' km/h' : (aktuelleKmh === 0 ? 'Schiff steht' : 'Tempo wird gemessen');
+  let naechsterText = '';
+  if (richtung){
+    let best = null;
+    PUNKTE.forEach(p=>{ const s = streckeZu(p); if (s && s.voraus && (!best || s.meter < best.s.meter)) best = {p, s}; });
+    naechsterText = best ? '<br>Nächster Hinweis km ' + kmText(best.p.km) + ': ' + kmText(best.s.meter/1000) + ' km auf dem Wasser, ' + fahrzeit(best.s.meter) : '<br>Kein weiterer Hinweis voraus.';
+  } else if (wert != null){
+    naechsterText = '<br>Fahrtrichtung wird erkannt…';
+  }
+  $('status').innerHTML = 'GPS-Genauigkeit ' + Math.round(accuracy) + ' m · ' + tempoText + naechsterText;
+
+  if (Date.now() - letzteListenAnzeige > 60000){ letzteListenAnzeige = Date.now(); zeigeBunker(); zeigeBruecken(); }
+}
+
+$('start').onclick = ()=>{
+  if (!navigator.geolocation){ alert('Kein GPS verfügbar.'); return; }
+  navigator.geolocation.watchPosition(pruefe,
+    e=>{
+      let t;
+      if (/permissions policy/i.test(e.message || '')) t = 'GPS ist in der Claude-App gesperrt – das liegt nicht an deinem Handy. Claude erlaubt in seinen Vorschau-Seiten kein GPS. Für GPS muss die App als eigene Internetseite laufen.';
+      else if (e.code === 1) t = 'GPS nicht erlaubt. Bitte in den Handy-Einstellungen den Standort für den Browser erlauben.';
+      else if (e.code === 2) t = 'Kein GPS-Empfang. Kurz warten oder nach draußen gehen.';
+      else if (e.code === 3) t = 'GPS antwortet nicht rechtzeitig. Gleich noch einmal „Start“ drücken.';
+      else t = 'GPS nicht verfügbar.';
+      $('status').textContent = t;
+    },
+    {enableHighAccuracy:true, maximumAge:5000});
+  if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(()=>{});
+  $('status').textContent = 'Läuft – warte auf GPS…';
+  holePegel();
+  if (!kmTafeln.length) ladeKmTafeln();
+  if (!netz) ladeNetz();
+};
+$('test').onclick = ()=>{ alarm({km: 754, text: 'Test – Kanal 18'}); };
+$('pos').onclick = ()=>{
+  if (!letztePos){ alert('Erst „Start“ drücken und kurz warten.'); return; }
+  alert('Breite: ' + letztePos.latitude.toFixed(5) + '\nLänge: ' + letztePos.longitude.toFixed(5) +
+    (aktKm != null ? '\nRhein-km: ' + kmText(aktKm) : ''));
+};
+
+// ----- Beim Öffnen -----
+try { const t = ls.get('nltiefe'); if (t) $('r_nltiefe').value = t; } catch(e) {}
+schiff = ls.get('schiffsdaten');
+if (schiff && !schiff.minlad){ schiff.minlad = 500; ls.set('schiffsdaten', schiff); }   // laut Ben: unter 500 t keine sichere Fahrt
+if (schiff && !schiff.tiefgangmin){ schiff.tiefgangmin = 1.5; ls.set('schiffsdaten', schiff); }   // laut Ben: mit 500 t gerade getrimmt vorne und hinten ca. 1,50 m
+if (schiff && schiff.laenge) zeigeHaupt(); else zeigeSetup();
+holePegel();
+baueKarte();
+ladeKmTafeln().then(()=>{ zeichneOrte(); return ladeNetz(); });
+</script>
+
+</body></html>
