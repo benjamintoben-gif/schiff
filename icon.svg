@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#102030"/>
+  <circle cx="256" cy="256" r="200" fill="#1d3a55"/>
+  <!-- Steuerhaus -->
+  <rect x="318" y="170" width="62" height="70" rx="6" fill="#ffffff"/>
+  <rect x="328" y="182" width="42" height="18" rx="3" fill="#1d3a55"/>
+  <rect x="336" y="140" width="14" height="32" fill="#ffd84a"/>
+  <!-- Rumpf (Tankschiff) -->
+  <path d="M108 240 H404 L384 300 H128 Z" fill="#ffffff"/>
+  <rect x="140" y="222" width="160" height="18" rx="4" fill="#ffd84a"/>
+  <rect x="150" y="206" width="16" height="16" fill="#ffffff"/>
+  <rect x="200" y="206" width="16" height="16" fill="#ffffff"/>
+  <rect x="250" y="206" width="16" height="16" fill="#ffffff"/>
+  <!-- Wellen -->
+  <path d="M96 330 q20 -16 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#8fd0ff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M136 366 q20 -16 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#8fd0ff" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+</svg>
