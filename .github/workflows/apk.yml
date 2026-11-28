@@ -1,0 +1,77 @@
+name: Android-App bauen
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/apk.yml']
+permissions:
+  contents: write
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - name: Projekt anlegen
+        run: |
+          P=/tmp/app; R=$P/app/src/main; mkdir -p $R/res/values $R/res/mipmap-xxxhdpi
+          cp icon-512.png $R/res/mipmap-xxxhdpi/ic_launcher.png || convert -size 512x512 xc:"#1e5a8c" $R/res/mipmap-xxxhdpi/ic_launcher.png
+          cat > $P/settings.gradle <<'E'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'RheinPlaner'
+          include ':app'
+          E
+          echo "plugins { id 'com.android.application' version '8.5.2' apply false }" > $P/build.gradle
+          echo "android.useAndroidX=true" > $P/gradle.properties
+          cat > $P/app/build.gradle <<'E'
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'de.bentoben.rheinplaner'
+            compileSdk 34
+            defaultConfig { applicationId 'de.bentoben.rheinplaner'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          dependencies {
+            implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+          }
+          E
+          cat > $R/res/values/styles.xml <<'E'
+          <resources>
+            <color name="blau">#102030</color>
+            <style name="Start" parent="Theme.AppCompat.NoActionBar">
+              <item name="android:windowIsTranslucent">true</item>
+              <item name="android:windowBackground">@android:color/transparent</item>
+            </style>
+          </resources>
+          E
+          cat > $R/AndroidManifest.xml <<'E'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="Rhein-Planer" android:icon="@mipmap/ic_launcher" android:theme="@style/Start">
+              <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
+                <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://benjamintoben-gif.github.io/schiff/"/>
+                <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/blau"/>
+                <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/blau"/>
+                <meta-data android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY" android:value="webview"/>
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          E
+      - name: APK bauen
+        run: cd /tmp/app && gradle assembleDebug --no-daemon
+      - name: APK speichern
+        run: |
+          cp /tmp/app/app/build/outputs/apk/debug/app-debug.apk rhein-planer.apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add rhein-planer.apk
+          git commit -m "Android-App gebaut"
+          git pull --rebase
+          git push
