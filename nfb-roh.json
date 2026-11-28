@@ -1,0 +1,61 @@
+{
+ "zeit": "2026-11-28T00:55:40.971Z",
+ "alle": 2000,
+ "passend": 38,
+ "beispiel": {
+  "headerID": "ba473e57-9cac-42cc-8b9c-b40d20bb545d",
+  "sectionId": "972157b1-12c8-4886-891c-9ed089f80ef1",
+  "internalId": "a5e9cd31-2faf-492f-bbe2-e34ba8da5782",
+  "organisation": "Port of Antwerp-Bruges",
+  "dateIssue": "2026-11-27T16:38:54+01:00",
+  "dateStart": "2026-12-02T00:00:00+01:00",
+  "dateEnd": "2026-12-02T00:00:00+01:00",
+  "state": 80,
+  "messageType": 1,
+  "title": "Special caution, no wash of waves - Hansadok noord, from km 0.8 to km 1.7 (Antwerpen)",
+  "number": "2026/1325/1",
+  "countryCode": "BE",
+  "country": "Belgium",
+  "relatedFairways": [
+   "Hansadok"
+  ],
+  "targetaudiences": [
+   "___|empty|___"
+  ],
+  "modificationTimeInVisuRIS": "2026-11-27T15:50:54.2793456+01:00",
+  "multilanguageTitles": "{\"nl\":\"bijzondere voorzichtigheid, hinderlijke waterbeweging vermijden - Hansadok noord, van km 0.8 tot km 1.7 (Antwerpen)\",\"fr\":\"Vigilance particulière, Eviter les remous - Hansadok noord, du km 0.8 à km 1.7 (Antwerpen)\",\"en\":\"Special caution, no wash of waves - Hansadok noord, from km 0.8 to km 1.7 (Antwerpen)\",\"bg\":\"Особено внимание, Забранено създаване на вълни - Hansadok noord, от km 0.8 до km 1.7 (Antwerpen)\",\"cs\":\"zvýšená opatrnost, zákaz vytvářet vlnobití a sání - Hansadok noord, od km 0.8 do km 1.7 (Antwerpen)\",\"de\":\"besondere Vorsicht, Sog und Wellenschlag vermeiden - Hansadok noord, vom km 0.8 bis km 1.7 (Antwerpen)\",\"hr\":\"Poseban oprez, Zabranjeno pravljenje valova - Hansadok noord, iz km 0.8 prema km 1.7 (Antwerpen)\",\"hu\":\"kiemelt óvatosság, hullámkeltést elkerülni - Hansadok noord, ettől: km 0.8 eddig: km 1.7 (Antwerpen)\",\"ro\":\"vigilență mărită, formarea valurilor interzisă - Hansadok noord, de la km 0.8 spre km 1.7 (Antwerpen)\",\"sk\":\"zvýšená opatrnosť, zákaz vlnobitia a sania - Hansadok noord, od km 0.8 do km 1.7 (Antwerpen)\",\"sr\":\"Посебан опрез, Забрањено прављење таласа - Hansadok noord, из km 0.8 до km 1.7 (Antwerpen)\"}",
+  "multilanguageTooltips": "{\"nl\":\"bijzondere voorzichtigheid, hinderlijke waterbeweging vermijden\",\"fr\":\"Vigilance particulière, Eviter les remous\",\"en\":\"Special caution, no wash of waves\",\"bg\":\"Особено внимание, Забранено създаване на вълни\",\"cs\":\"zvýšená opatrnost, zákaz vytvářet vlnobití a sání\",\"de\":\"besondere Vorsicht, Sog und Wellenschlag vermeiden\",\"hr\":\"Poseban oprez, Zabranjeno pravljenje valova\",\"hu\":\"kiemelt óvatosság, hullámkeltést elkerülni\",\"ro\":\"vigilență mărită, formarea valurilor interzisă\",\"sk\":\"zvýšená opatrnosť, zákaz vlnobitia a sania\",\"sr\":\"Посебан опрез, Забрањено прављење таласа\"}",
+  "limitations": [
+   "CAUTIO",
+   "WAVWAS"
+  ],
+  "hindranceState": 0,
+  "stateMessage": "Published",
+  "messageTypeMessage": "fairway message",
+  "hindranceStateMessage": "Undetermined",
+  "year": "2026",
+  "versionId": "b2125220-2465-4af4-9708-be0fef98b573",
+  "originator": "Port of Antwerp-Bruges",
+  "missingData": false
+ },
+ "details": [
+  {
+   "mit": null,
+   "felder": null,
+   "laenge": 0,
+   "xml": ""
+  },
+  {
+   "mit": null,
+   "felder": null,
+   "laenge": 0,
+   "xml": ""
+  },
+  {
+   "mit": null,
+   "felder": null,
+   "laenge": 0,
+   "xml": ""
+  }
+ ]
+}
