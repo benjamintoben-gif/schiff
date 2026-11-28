@@ -1,0 +1,73 @@
+name: NfB holen
+# Holt alle 15 Minuten die Meldungen für die Binnenschifffahrt von EuRIS
+# und legt sie als nfb.json neben die App. Token liegt als Secret EURIS_TOKEN.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/nfb.yml']
+permissions:
+  contents: write
+concurrency: nfb
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Meldungen holen
+        env:
+          EURIS_TOKEN: ${{ secrets.EURIS_TOKEN }}
+        run: |
+          cat > /tmp/holen.mjs <<'EOF'
+          import fs from 'fs';
+          const API = 'https://www.eurisportal.eu/visuris/api/NtSV2/';
+          const WASSER = /Rhein|Rhine|Rijn|Waal|Merwede|Dordtsche|Hollandsch|Volkerak|Schelde|Kreekrak|Antwerpen|Kanaaldok|Noord/i;
+          const hol = async p => {
+            const r = await fetch(API + p, {headers: {Authorization: 'Bearer ' + process.env.EURIS_TOKEN, Accept: 'application/json'}});
+            if (!r.ok) throw new Error('EuRIS ' + r.status + ' bei ' + p.split('?')[0]);
+            return r.json();
+          };
+          const liste = x => Array.isArray(x) ? x : (x && (x.items || x.value)) || [];
+          let alt = {};
+          try { for (const e of JSON.parse(fs.readFileSync('nfb.json', 'utf8')).meldungen || []) alt[e.id] = e; } catch (e) {}
+          const jetzt = Date.now();
+          const alle = liste(await hol('GetMostRecentNtSMessages?amount=500'));
+          const passend = alle.filter(m => {
+            const text = [m.title || '', ...(m.relatedFairways || [])].join(' ');
+            const ende = m.dateEnd ? Date.parse(m.dateEnd) : Infinity;
+            return /^(DE|NL|BE)$/i.test(m.countryCode || '') && WASSER.test(text) && !(ende < jetzt);
+          });
+          const meldungen = [];
+          for (const m of passend) {
+            const e = {id: m.internalId || m.headerID, nr: m.number ? m.year + '/' + m.number : '', titel: m.title || '',
+              wasser: (m.relatedFairways || []).join(', '), land: m.countryCode, start: m.dateStart, ende: m.dateEnd,
+              einschr: m.limitations || [], version: m.versionId || m.modificationTimeInVisuRIS || '', km: [], text: ''};
+            const a = alt[e.id];
+            if (a && a.version === e.version) { e.km = a.km; e.text = a.text; }
+            else {
+              try {
+                const xml = (await hol('GetNtSMessage?identifier=' + encodeURIComponent(e.id))).xml || '';
+                const seen = new Set();
+                for (const t of xml.matchAll(/\b[A-Z]{2}[A-Z0-9]{13}(\d{5})\b/g)) { const k = +t[1] / 10; if (k > 0 && !seen.has(k)) { seen.add(k); e.km.push(k); } }
+                const c = xml.match(/<contents>([\s\S]*?)<\/contents>/);
+                if (c) e.text = c[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500);
+              } catch (err) { console.log('Detail fehlt:', e.id, err.message); }
+            }
+            meldungen.push(e);
+          }
+          meldungen.sort((x, y) => String(x.id).localeCompare(String(y.id)));
+          const vorher = JSON.stringify(Object.values(alt).sort((x, y) => String(x.id).localeCompare(String(y.id))));
+          if (JSON.stringify(meldungen) === vorher) { console.log('Keine Änderung'); process.exit(0); }
+          fs.writeFileSync('nfb.json', JSON.stringify({stand: new Date().toISOString(), anzahl: meldungen.length, meldungen}));
+          console.log(meldungen.length + ' Meldungen gespeichert');
+          EOF
+          node /tmp/holen.mjs
+      - name: Speichern
+        run: |
+          git config user.name "nfb-bot"
+          git config user.email "nfb-bot@users.noreply.github.com"
+          git add nfb.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "NfB aktualisiert"
+          git push
