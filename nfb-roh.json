@@ -1,7 +1,7 @@
 {
- "zeit": "2026-11-28T22:47:04.108Z",
+ "zeit": "2026-11-29T03:25:52.507Z",
  "alle": 2000,
- "passend": 36,
+ "passend": 34,
  "beispiel": {
   "headerID": "f38b92a6-723d-483c-8914-a6ba0e3e9b09",
   "sectionId": "c3494def-0f9f-4d23-9462-6d2e61b5516f",
@@ -37,42 +37,5 @@
   "originator": "De Vlaamse Waterweg nv",
   "missingData": false
  },
- "details": [
-  {
-   "mit": "GetNtSMessageByNumber",
-   "felder": [
-    "headerID",
-    "sectionId",
-    "internalId",
-    "organisation",
-    "dateIssue",
-    "dateStart",
-    "dateEnd",
-    "state",
-    "messageType",
-    "title",
-    "number",
-    "countryCode",
-    "country",
-    "relatedFairways",
-    "targetaudiences",
-    "modificationTimeInVisuRIS",
-    "multilanguageTitles",
-    "multilanguageTooltips",
-    "limitations",
-    "hindranceState",
-    "stateMessage",
-    "messageTypeMessage",
-    "hindranceStateMessage",
-    "year",
-    "versionId",
-    "originator",
-    "missingData"
-   ],
-   "laenge": 3028,
-   "xml": "{\"headerID\":\"f38b92a6-723d-483c-8914-a6ba0e3e9b09\",\"sectionId\":\"c3494def-0f9f-4d23-9462-6d2e61b5516f\",\"internalId\":\"2026-9-148\",\"organisation\":\"De Vlaamse Waterweg nv\",\"dateIssue\":\"2026-11-28T21:46:53.1523584+01:00\",\"dateStart\":\"2026-11-21T00:00:00+01:00\",\"dateEnd\":\"2026-12-06T00:00:00+01:00\",\"state\":80,\"messageType\":1,\"title\":\"blockage - Albert Canal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\",\"number\":\"2026/2440/03\",\"countryCode\":\"BE\",\"country\":\"Belgium\",\"relatedFairways\":[\"Albertkanaal\"],\"targetaudiences\":[\"___|empty|___\"],\"modificationTimeInVisuRIS\":\"2026-11-28T20:55:46.9702063+01:00\",\"multilanguageTitles\":\"{\\\"nl\\\":\\\"stremming - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"fr\\\":\\\"Navigation interrompue - Canal Albert, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"en\\\":\\\"blockage - Albert Canal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"bg\\\":\\\"Препятствие - Канал Алберт, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"cs\\\":\\\"uzávěra - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"de\\\":\\\"Sperre - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"hr\\\":\\\"Prepreka - Albert Kanal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"hu\\\":\\\"zárlat - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"ro\\\":\\\"blocaj - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"sk\\\":\\\"blokáda - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\",\\\"sr\\\":\\\"Препрека - Алберт канал, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\\\"}\",\"multilanguageTooltips\":\"{\\\"nl\\\":\\\"stremming\\\",\\\"fr\\\":\\\"Navigation interrompue\\\",\\\"en\\\":\\\"blockage\\\",\\\"bg\\\":\\\"Препятствие\\\",\\\"cs\\\":\\\"uzávěra\\\",\\\"de\\\":\\\"Sperre\\\",\\\"hr\\\":\\\"Prepreka\\\",\\\"hu\\\":\\\"zárlat\\\",\\\"ro\\\":\\\"blocaj\\\",\\\"sk\\\":\\\"blokáda\\\",\\\"sr\\\":\\\"Препрека\\\"}\",\"limitations\":[\"OBSTRU\"],\"hindranceState\":0,\"stateMessage\":\"Published\",\"messageTypeMessage\":\"fairway message\",\"hindranceStateMessage\":\"Undetermined\",\"year\":\"2026\",\"versionId\":\"b37adeaa-1081-4045-a170-43038198c44b\",\"originator\":\"De Vlaamse Waterweg nv\",\"missingData\":false}",
-   "titelDe": "Sperre - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)",
-   "mlt": "{\"nl\":\"stremming - Albertkanaal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\",\"fr\":\"Navigation interrompue - Canal Albert, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\",\"en\":\"blockage - Albert Canal, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of Antwerp-Bruges: Albertkanaal - dokken (Antwerpen)\",\"bg\":\"Препятствие - Канал Алберт, Fiets- en voetgangersbrug Antwerpen Ijzerlaan (Antwerpen) Splitsing Port of "
-  }
- ]
+ "details": []
 }
