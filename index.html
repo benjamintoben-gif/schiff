@@ -127,9 +127,11 @@
       <div style="text-align:center"><button id="erfstandard" style="font-size:15px;padding:6px 10px">Auf Bens Standardwerte zurücksetzen</button></div>
     </details>
     <label>Tempo (km/h) – leer lassen = 10 zu Berg / 17,5 zu Tal</label><input id="r_tempo" inputmode="decimal">
+    <label>Abfahrt (Datum und Uhrzeit) – leer lassen = jetzt. Bis zu 3 Tage voraus: dann wird mit der Pegel-<b>Vorhersage</b> für die Uhrzeit deiner Vorbeifahrt gerechnet.</label>
+    <div style="display:flex;gap:8px;align-items:center"><input id="r_abfahrt" type="datetime-local" style="flex:1"><button id="r_jetzt" style="font-size:15px;padding:8px 10px;margin:4px 0 0">Jetzt</button></div>
     <div style="text-align:center"><button id="r_los">Berechnen</button></div>
     <div id="r_ergebnis"></div>
-    <div class="klein">Strecke entlang der Fahrwasser-Mittellinie (OpenStreetMap), Schleusen pauschal mit ca. 30 Min. je Schleuse. Abladetiefe nach deinen Erfahrungswerten (Pegel + cm), wo keiner eingetragen ist: Fahrrinnentiefe = Tiefe bei GlW + (Pegel – GlW) nach ELWIS minus Sicherheitsabstand, mit den aktuellen Pegeln, nicht mit der Vorhersage für deine Ankunft. Ladung linear zwischen Leer- und Maximaltiefgang geschätzt – maßgeblich ist der Eichschein. Abladetiefe und Sicherheitsabstand bleiben Entscheidung der Schiffsführung.</div>
+    <div class="klein">Ganzer Rhein von Rheinfelden/Basel bis Antwerpen. Strecke entlang der Fahrwasser-Mittellinie (OpenStreetMap), Schleusen pauschal mit ca. 30 Min. je Schleuse (am Oberrhein 10 Staustufen Kembs – Iffezheim). Staustrecke Basel – Iffezheim mit fester Mindesttiefe 3,00 m. Abladetiefe nach deinen Erfahrungswerten (Pegel + cm), wo keiner eingetragen ist: Fahrrinnentiefe = Tiefe bei GlW + (Pegel – GlW) nach ELWIS minus Sicherheitsabstand, bei Abfahrt jetzt mit den aktuellen Pegeln. Bei späterer Abfahrt mit der stündlichen Pegel-Vorhersage (PEGELONLINE/BfG) für die Uhrzeit, zu der du am jeweiligen Abschnitt bist – je Abschnitt der niedrigste vorhergesagte Wert während der Durchfahrt. Vorhersagen sind unsicher, besonders ab dem 3. Tag. Ladung linear zwischen Leer- und Maximaltiefgang geschätzt – maßgeblich ist der Eichschein. Abladetiefe und Sicherheitsabstand bleiben Entscheidung der Schiffsführung.</div>
   </details>
 
   <details class="kasten" id="nfbkasten" open><summary id="nfbtitel">Meldungen für die Binnenschifffahrt (NfB)</summary><div id="nfbliste">Werden geladen…</div>
@@ -153,7 +155,7 @@
       </div></details>
     <div id="funkedit" hidden>
       <div class="klein" style="margin:8px 0">Hier kannst du Kanäle ändern, löschen oder neue eintragen. Die Änderungen bleiben auf diesem Handy gespeichert.<br>
-      <b>km:</b> Rhein und Waal mit Rheinkilometer. Rhein ab Mannheim (km 424). Ab Dordrecht weiter gezählt: Volkerak ca. 1005, Tholen ca. 1028, Kreekrak ca. 1045, Antwerpen ca. 1052–1070.<br>
+      <b>km:</b> Rhein und Waal mit Rheinkilometer. Rhein ab Rheinfelden (km 149), Basel km 166. Ab Dordrecht weiter gezählt: Volkerak ca. 1005, Tholen ca. 1028, Kreekrak ca. 1045, Antwerpen ca. 1052–1070.<br>
       Gilt ein Kanal nur an einer Stelle, „von“ und „bis“ gleich lassen. <b>Ansage</b> = Wechsel auf diesen Kanal wird unterwegs angesagt (nur bei Bereich von–bis).</div>
       <div style="text-align:center;margin-top:8px">
         <button id="fe_neu" style="font-size:16px;padding:8px 12px">➕ Neuer Kanal</button>
@@ -258,9 +260,10 @@ const ERSATZ_KMH_BERG = 10;    // laut Ben
 const ERSATZ_KMH_TAL  = 17.5;  // laut Ben 15–20 km/h
 
 // ===== RHEINKILOMETER (Kilometertafeln aus OpenStreetMap) =====
-const KM_VON = 405, KM_BIS = 1000;   // ab Mannheim (km ~424)
+const KM_VON = 145, KM_BIS = 1000;   // ab Rheinfelden (km 149,1)
 const KM_GEBIET = '50.85,4.2,52.0,6.95';        // Köln – Antwerpen
 const KM_GEBIET_SUED = '49.35,6.5,50.95,8.65';   // Mannheim – Köln   // Süd, West, Nord, Ost
+const KM_GEBIET_OBER = '47.50,7.45,49.40,8.55';   // Rheinfelden/Basel – Mannheim
 const KM_MAX_ABSTAND = 3000;
 
 // ===== FAHRWASSER-MITTELLINIE bis Antwerpen (OpenStreetMap) =====
@@ -268,6 +271,9 @@ const NETZ_GEBIET = '50.85,3.9,52.0,6.95';
 const NETZ_SUED = '49.35,6.9,50.95,8.65';   // Rhein Mannheim – Köln (nur Wege mit Namen „Rhein“)
 const NETZ_URSPRUNG = {lat: 49.4870, lon: 8.4540};   // Nullpunkt der Routen-Kilometer (Mannheim, ca. Rhein-km 424)
 const NETZ_URSPRUNG_KM = 424;
+const NETZ_OBER = '47.50,7.45,49.40,8.55';   // Rhein Rheinfelden/Basel – Mannheim (mit Grand Canal d'Alsace)
+const NETZ_URSPRUNG_OBER = {lat: 47.5590, lon: 7.7940};   // Nullpunkt bei ganzer Linie: Rheinfelden, Rhein-km 149,1
+const NETZ_URSPRUNG_OBER_KM = 149.1;
 const NETZ_MAX_ABSTAND = 5000;
 const OVERPASS_SERVER = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 // Fragt die Kartendaten ab; ist ein Server überlastet, wird der nächste versucht
@@ -305,6 +311,8 @@ async function holeOverpassEinmal(q){
 // ===== PEGEL (Bezugspegel je Streckenabschnitt) =====
 // hsw = Höchster Schifffahrtswasserstand in cm (laut ELWIS)
 const PEGEL = [
+  {name:'MAXAU',            anzeige:'Maxau',            hsw:null, von:334,   bis:384},     // GlW 2022 laut ELWIS/PZI; HSW noch nachtragen
+  {name:'SPEYER',           anzeige:'Speyer',           hsw:null, von:384,   bis:410.5},
   {name:'MANNHEIM',         anzeige:'Mannheim',         hsw:760,  von:410.5, bis:431.5},
   {name:'WORMS',            anzeige:'Worms',            hsw:650,  von:431.5, bis:462},
   {name:'MAINZ',            anzeige:'Mainz',            hsw:630,  von:462, bis:508},
@@ -330,6 +338,10 @@ let erfahrung = Object.assign({}, ERFAHRUNG_STANDARD);
 // km = Strecken-km wie bei Antwerpen (Dordrecht 977, Antwerpen 1070) – ungefähre Lage
 const SCHLEUSE_MIN = 30;   // laut Ben ca. 30 Min. pro Schleuse
 const SCHLEUSEN = [
+  {name:'Augst', km:155.6}, {name:'Birsfelden', km:163.8},   // Hochrhein (Birsfelden ca.)
+  {name:'Kembs', km:179.28}, {name:'Ottmarsheim', km:193.83}, {name:'Fessenheim', km:210.69}, {name:'Vogelgrün', km:224.73},
+  {name:'Marckolsheim', km:240.06}, {name:'Rhinau', km:256.33}, {name:'Gerstheim', km:272.42}, {name:'Straßburg', km:287.55},
+  {name:'Gambsheim', km:309.0}, {name:'Iffezheim', km:334.0},   // Lage laut WSA Oberrhein
   {name:'Volkerak', km:1005},
   {name:'Kreekrak', km:1045}
 ];
@@ -374,6 +386,8 @@ const BRUECKEN = [
 // ===== FAHRRINNENTIEFEN (ELWIS) =====
 // ftGlw = Fahrrinnentiefe in m bei Gleichwertigem Wasserstand, glw = GlW am Bezugspegel in cm
 const FAHRRINNE = [
+  {von:334,   bis:384,   pegel:'MAXAU',     glw:372, ftGlw:2.10},   // GlW 2022 (ELWIS NfB, Platform Zero Incidents)
+  {von:384,   bis:410.5, pegel:'SPEYER',    glw:237, ftGlw:2.10},
   {von:410.5, bis:431.5, pegel:'MANNHEIM',  glw:155, ftGlw:2.10},   // GlW 2022
   {von:431.5, bis:462,   pegel:'WORMS',     glw:68,  ftGlw:2.10},
   {von:462,   bis:508,   pegel:'MAINZ',     glw:171, ftGlw:2.10},
@@ -392,11 +406,37 @@ const FAHRRINNE = [
 
 // ===== ORTE FÜR „FAHRT BERECHNEN“ =====
 // km = Rheinkilometer; lat/lon = genaue Lage; lat0/lon0 = ungefähre Ersatzlage (nur wenn die Kilometertafeln fehlen); adresse = wird einmal über OpenStreetMap gesucht
+// ===== STAUGEREGELTER OBERRHEIN (Basel km 166,53 – Schleuse Iffezheim km 334) =====
+// Tiefe hängt nicht vom Pegel ab: Fahrrinne mind. 3,00 m unter Stau (BAW, „Der frei fließende Rhein“)
+const STAUSTRECKE = {von: 166.53, bis: 334.0, tiefe: 3.00};
+const HOCHRHEIN_BIS = 166.53;   // Rheinfelden – Basel: Fahrrinne nicht eingerechnet
+
+// ===== RISIKOSTRECKEN (Rheinschiffspersonalverordnung: zusätzliche Befähigung) =====
+const RISIKOSTRECKEN = [
+  {von: 335.66, bis: 425.00, name: 'Risikostrecke Wintersdorf – Mannheim', kurz: 'Risikostrecke Wintersdorf–Mannheim',
+   text: 'Zusätzliche Befähigung (Streckenkunde) nötig. Viele Gefahrenstellen, Notliegeplätze und Wendestellen kennen.'},
+  {von: 498.00, bis: 592.00, name: 'Risikostrecke Mainz – Koblenz', kurz: 'Risikostrecke Mainz–Koblenz',
+   text: 'Zusätzliche Befähigung (Streckenkunde) nötig. Gebirgsstrecke; Bingen – St. Goar besondere Regeln für die Nachtfahrt.'},
+  {von: 548.50, bis: 555.43, name: 'Lichtwahrschau Oberwesel – St. Goar', kurz: 'Wahrschau Oberwesel–St. Goar',
+   text: 'Lichtsignale der Wahrschau beachten, Kanal 18.'}
+];
+const RISIKO_VORLAUF_KM = 1;
+
 const ORTE = [
   // strecke:true = kein echter Rhein-km, sondern Strecken-km (Dordrecht km 977 + ca. 85 km über Volkerak/Schelde-Rijn + ca. 8 km im Hafen) – Schätzwert, mit echter Fahrt abgleichen
   {name:'Antwerpen – Noord Natie, Liegeplatz 253 (Heimatliegeplatz)', km:1070, strecke:true, adresse:'Blauwe Weg 44, 2030 Antwerpen', lat0:51.2700, lon0:4.3800},   // lat0/lon0 = ungefähr Hafen Antwerpen, genaue Lage Liegeplatz 253 prüfen
   {name:'Dormagen Chempark (ca. km 710)',  km:710.0, lat0:51.0880, lon0:6.8520},   // ungefähr, genaue Anlegestelle prüfen
   {name:'Krefeld-Uerdingen (ca. km 765)',  km:765.0, lat0:51.3550, lon0:6.6680},   // ungefähr, genaue Anlegestelle prüfen
+  {name:'Rheinfelden (Hochrhein)',         km:149.1, lat0:47.5590, lon0:7.7940},   // ungefähr
+  {name:'Basel Rheinhafen Kleinhüningen',  km:168.0, lat0:47.5880, lon0:7.5920},   // ungefähr
+  {name:'Breisach',                        km:226.0, lat0:48.0310, lon0:7.5780},
+  {name:'Straßburg Hafen',                 km:290.0, lat0:48.5700, lon0:7.7980},
+  {name:'Kehl Hafen',                      km:293.0, lat0:48.5900, lon0:7.8130},
+  {name:'Iffezheim Schleuse',              km:334.0, lat0:48.8290, lon0:8.1110},
+  {name:'Karlsruhe Rheinhafen',            km:359.8, lat0:49.0170, lon0:8.3160},
+  {name:'Maxau (Pegel)',                   km:362.3, lat0:49.0390, lon0:8.3060},
+  {name:'Germersheim',                     km:385.0, lat0:49.2230, lon0:8.3800},
+  {name:'Speyer (Pegel)',                  km:400.6, lat0:49.3240, lon0:8.4470},
   {name:'Mannheim (Pegel)',                km:424.7, lat0:49.4840, lon0:8.4520},   // ungefähr
   {name:'Worms (Pegel)',                   km:443.4, lat0:49.6360, lon0:8.3740},
   {name:'Mainz (Pegel)',                   km:498.3, lat0:50.0040, lon0:8.2750},
@@ -422,6 +462,18 @@ const ORTE = [
 // von/bis = Strecken-km wie bei „Fahrt berechnen“ (Rhein/Waal-km, ab Dordrecht Strecken-km bis Antwerpen 1070).
 // Bei Einträgen ohne km im Handbuch ist von/bis geschätzt – damit sie bei der richtigen Strecke auftauchen.
 const FUNK_STANDARD = [
+  ['Oberrhein', 'km 174,0–352,0 (Handbuch 2021, prüfen)', 'CARING Gambsheim', '19', 174.0, 352.0],
+  ['Oberrhein', 'km 179,28', 'Kembs Écluse (Schleuse)', '20', 179.28, 179.28],
+  ['Oberrhein', 'km 193,83', 'Ottmarsheim Écluse (Schleuse)', '22', 193.83, 193.83],
+  ['Oberrhein', 'km 210,69', 'Fessenheim Écluse (Schleuse)', '20', 210.69, 210.69],
+  ['Oberrhein', 'km 224,73', 'Vogelgrun Écluse (Schleuse)', '22', 224.73, 224.73],
+  ['Oberrhein', 'km 240,06', 'Marckolsheim Écluse (Schleuse)', '20', 240.06, 240.06],
+  ['Oberrhein', 'km 256,33', 'Rhinau Écluse (Schleuse)', '22', 256.33, 256.33],
+  ['Oberrhein', 'km 272,42', 'Gerstheim Écluse (Schleuse)', '20', 272.42, 272.42],
+  ['Oberrhein', 'km 287,55', 'Strasbourg Écluse (Schleuse)', '22', 287.55, 287.55],
+  ['Oberrhein', 'km 290,0', 'Strasbourg Port (Hafen)', '20', 290.0, 290.0],
+  ['Oberrhein', 'km 309,10', 'Gambsheim Écluse (Schleuse)', '20', 309.1, 309.1],
+  ['Oberrhein', 'km 336,9–386,1 (Handbuch 2021, prüfen)', 'Oberwesel Revierzentrale (Ortslage Karlsruhe)', '22', 336.9, 386.1],
   ['Oberrhein', 'km 358,7–447,5', 'Oberwesel Revierzentrale', '18', 358.7, 447.5],
   ['Oberrhein', 'km 424,3–501,3', 'Oberwesel Revierzentrale', '22', 424.3, 501.3],
   ['Oberrhein', 'km 426,0', 'Ludwigshafen Hafen', '71 / 74', 426.0, 426.0],
@@ -479,7 +531,7 @@ const FUNK_STANDARD = [
 ];
 
 // Eigene Änderungen (auf dem Handy gespeichert) ersetzen die Standardliste
-const FUNK_VERSION = 2;   // erhöhen, wenn neue Standardeinträge dazukommen
+const FUNK_VERSION = 3;   // erhöhen, wenn neue Standardeinträge dazukommen
 let FUNK = (()=>{ try {
   const g = JSON.parse(localStorage.getItem('funk_eigen') || 'null');
   if (Array.isArray(g) && g.length){
@@ -601,21 +653,28 @@ function kmAusDaten(j){
 }
 let kmLaedt = false;
 async function ladeKmTafeln(){
-  const g = ls.get('kmtafeln3');
+  const g = ls.get('kmtafeln4');
   if (g && g.liste && g.liste.length > 50 && Date.now() - g.zeit < 30*864e5){ kmTafeln = g.liste; zeigeKmInfo(); return; }
-  // Übergang: alte Tafeln (ab Köln) sofort benutzen, bis die neuen da sind
-  const alt = ls.get('kmtafeln');
-  let nord = (alt && alt.liste && alt.liste.length > 50) ? alt.liste : null;
-  if (nord && !kmTafeln.length){ kmTafeln = nord; zeigeKmInfo(); }
+  // Übergang: bisherige Tafeln (Mannheim – Antwerpen) sofort benutzen, Oberrhein dazuladen
+  const g3 = ls.get('kmtafeln3'), alt = ls.get('kmtafeln');
+  let basis = (g3 && g3.liste && g3.liste.length > 50) ? g3.liste : null;
+  let nord = (!basis && alt && alt.liste && alt.liste.length > 50) ? alt.liste : null;
+  if (!kmTafeln.length && (basis || nord)){ kmTafeln = basis || nord; zeigeKmInfo(); }
   if (!navigator.onLine || kmLaedt){ zeigeKmInfo(); return; }
   kmLaedt = true;
   $('kminfo').textContent = 'Kilometertafeln werden geladen…';
-  let sued = null;
-  try { if (!nord){ nord = kmAusDaten(await holeOverpass(kmAbfrage(KM_GEBIET))); if (nord.length > 50) ls.set('kmtafeln', {zeit: Date.now(), liste: nord}); } } catch(e) {}
-  try { sued = kmAusDaten(await holeOverpass(kmAbfrage(KM_GEBIET_SUED))).filter(t => t.km < 700); } catch(e) {}
-  const liste = (nord || []).concat(sued || []);
+  if (!basis){
+    let sued = null;
+    try { if (!nord){ nord = kmAusDaten(await holeOverpass(kmAbfrage(KM_GEBIET))); if (nord.length > 50) ls.set('kmtafeln', {zeit: Date.now(), liste: nord}); } } catch(e) {}
+    try { sued = kmAusDaten(await holeOverpass(kmAbfrage(KM_GEBIET_SUED))).filter(t => t.km >= 405 && t.km < 700); } catch(e) {}
+    if (nord && nord.length > 50 && sued && sued.length > 20){ basis = nord.concat(sued); ls.set('kmtafeln3', {zeit: Date.now(), liste: basis}); try { localStorage.removeItem('kmtafeln'); } catch(e) {} }
+    else basis = (nord || []).concat(sued || []);
+  }
+  let ober = null;
+  try { ober = kmAusDaten(await holeOverpass(kmAbfrage(KM_GEBIET_OBER))).filter(t => t.km < 405); } catch(e) {}
+  const liste = (basis || []).concat(ober || []);
   if (liste.length > 50) kmTafeln = liste;
-  if (nord && nord.length > 50 && sued && sued.length > 20){ try { localStorage.removeItem('kmtafeln'); } catch(e) {} ls.set('kmtafeln3', {zeit: Date.now(), liste}); }
+  if (basis && basis.length > 70 && ober && ober.length > 20){ ls.set('kmtafeln4', {zeit: Date.now(), liste}); try { localStorage.removeItem('kmtafeln3'); } catch(e) {} }
   kmLaedt = false;
   zeigeKmInfo();
 }
@@ -677,11 +736,12 @@ function netzAusDaten(teile){
 }
 let netzLaedt = false;
 async function ladeNetz(){
-  const g = ls.get('fahrnetz3');
-  if (g && g.lat && g.lat.length > 100 && Date.now() - g.zeit < 30*864e5){ baueNetz(g.lat, g.lon, g.kanten, true); zeigeKmInfo(); return; }
-  // Übergang: alte Linie (Köln – Antwerpen) sofort benutzen, bis die neue da ist
-  const alt = ls.get('fahrnetz');
-  if (!netz && alt && alt.lat && alt.lat.length > 100) baueNetz(alt.lat, alt.lon, alt.kanten, false);
+  const g = ls.get('fahrnetz4');
+  if (g && g.lat && g.lat.length > 100 && Date.now() - g.zeit < 30*864e5){ baueNetz(g.lat, g.lon, g.kanten, true, true); zeigeKmInfo(); return; }
+  // Übergang: bisherige Linie (Mannheim – Antwerpen bzw. Köln – Antwerpen) sofort benutzen, bis die ganze da ist
+  const g3 = ls.get('fahrnetz3'), alt = ls.get('fahrnetz');
+  if (!netz && g3 && g3.lat && g3.lat.length > 100) baueNetz(g3.lat, g3.lon, g3.kanten, true, false);
+  else if (!netz && alt && alt.lat && alt.lat.length > 100) baueNetz(alt.lat, alt.lon, alt.kanten, false, false);
   if (!navigator.onLine || netzLaedt){ zeigeKmInfo(); return; }
   netzLaedt = true;
   $('kminfo').textContent = 'Fahrwasser-Linie wird geladen (einmalig, kann 1–3 Minuten dauern)…';
@@ -691,30 +751,46 @@ async function ladeNetz(){
     'way["waterway"~"^(river|canal|fairway)$"]["name"~"' + namen + '"](' + NETZ_GEBIET + ');' +
     ');out geom;';
   const qSued = '[out:json][timeout:120];way["waterway"~"^(river|fairway)$"]["name"="Rhein"](' + NETZ_SUED + ');out geom;';
-  let jn = null, js = null;
+  // Oberrhein: Rhein und Grand Canal d'Alsace (Schifffahrtsweg Basel – Breisach) samt Schleusenkanälen
+  const qOber = '[out:json][timeout:180];(' +
+    'way["waterway"~"^(river|canal|fairway)$"]["name"~"^(Rhein|Rhin|Le Rhin|Grand Canal d.Alsace|Rheinseitenkanal)"](' + NETZ_OBER + ');' +
+    'way["waterway"~"^(canal|fairway)$"]["CEMT"](' + NETZ_OBER + ');' +
+    ');out geom;';
+  let jn = null, js = null, jo = null;
   try { jn = await holeOverpass(qNord); } catch(e) {}
   try { js = await holeOverpass(qSued); } catch(e) {}
+  try { jo = await holeOverpass(qOber); } catch(e) {}
   if (jn){
-    const n = netzAusDaten(js ? [jn, js] : [jn]);
+    const n = netzAusDaten([jn, js, jo].filter(Boolean));
     if (n.lat.length > 100){
-      if (js){ try { localStorage.removeItem('fahrnetz'); } catch(e) {} ls.set('fahrnetz3', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten}); baueNetz(n.lat, n.lon, n.kanten, true); }
-      else { ls.set('fahrnetz', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten}); baueNetz(n.lat, n.lon, n.kanten, false); }
+      if (js && jo){
+        const ok = ls.set('fahrnetz4', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten});
+        if (ok){ try { localStorage.removeItem('fahrnetz3'); localStorage.removeItem('fahrnetz'); } catch(e) {} }
+        baueNetz(n.lat, n.lon, n.kanten, true, true);
+      } else if (js){ try { localStorage.removeItem('fahrnetz'); } catch(e) {} ls.set('fahrnetz3', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten}); baueNetz(n.lat, n.lon, n.kanten, true, false); }
+      else { ls.set('fahrnetz', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten}); baueNetz(n.lat, n.lon, n.kanten, false, false); }
     }
   }
   netzLaedt = false;
   zeigeKmInfo();
 }
 let netzUrsprungKm = NETZ_URSPRUNG_KM;   // Rhein-km, ab dem die Routen-km zählen
-function baueNetz(lat, lon, kanten, mitSued){
+function baueNetz(lat, lon, kanten, mitSued, mitOber){
   const adj = Array.from({length: lat.length}, () => []);
   for (let k = 0; k < kanten.length; k += 2){
     const a = kanten[k], b = kanten[k+1], d = distanz(lat[a], lon[a], lat[b], lon[b]);
     adj[a].push(b, d); adj[b].push(a, d);
   }
-  netz = {lat, lon, adj};
+  netz = {lat, lon, adj, mitSued: !!mitSued, mitOber: false};
+  if (mitOber){
+    // ab Rheinfelden zählen – aber nur, wenn die Linie von dort bis Mannheim und Köln durchgehend ist
+    netz.routenM = dijkstra(naechsterKnoten(NETZ_URSPRUNG_OBER.lat, NETZ_URSPRUNG_OBER.lon).i);
+    const mh = naechsterKnoten(NETZ_URSPRUNG.lat, NETZ_URSPRUNG.lon), kl = naechsterKnoten(50.94, 6.97);
+    if (mh.d < 3000 && kl.d < 3000){ netz.mitOber = true; netzUrsprungKm = NETZ_URSPRUNG_OBER_KM; return; }
+    netz.routenM = null;   // Lücke im Oberrhein: wie bisher ab Mannheim zählen
+  }
   const u = mitSued ? NETZ_URSPRUNG : {lat: 50.94, lon: 6.97};   // ohne Südteil: ab Köln
   netzUrsprungKm = mitSued ? NETZ_URSPRUNG_KM : 688;
-  netz.mitSued = !!mitSued;
   netz.routenM = dijkstra(naechsterKnoten(u.lat, u.lon).i);
 }
 function naechsterKnoten(la, lo){
@@ -740,7 +816,7 @@ function dijkstra(start){
   }
   return dist;
 }
-// Routen-Kilometer: Strecke entlang der Fahrwasser-Linie ab Mannheim (steigt Richtung Antwerpen)
+// Routen-Kilometer: Strecke entlang der Fahrwasser-Linie ab Rheinfelden bzw. Mannheim (steigt Richtung Antwerpen)
 function routenKm(la, lo){
   if (!netz || !netz.routenM) return null;
   const k = naechsterKnoten(la, lo);
@@ -750,7 +826,7 @@ function routenKm(la, lo){
 function zeigeKmInfo(){
   const teile = [];
   teile.push(kmTafeln.length ? kmTafeln.length + ' Kilometertafeln' : '❗ Kilometertafeln fehlen');
-  teile.push(netz ? (netz.mitSued ? 'Fahrwasser-Linie Mannheim–Antwerpen geladen' : 'Fahrwasser-Linie Köln–Antwerpen geladen (Mannheim–Köln wird nachgeladen)') : '❗ Fahrwasser-Linie fehlt – Strecken nur nach Rhein-km');
+  teile.push(netz ? (netz.mitOber ? 'Fahrwasser-Linie Rheinfelden–Antwerpen geladen' : netz.mitSued ? 'Fahrwasser-Linie Mannheim–Antwerpen geladen (Oberrhein bis Basel wird nachgeladen)' : 'Fahrwasser-Linie Köln–Antwerpen geladen (Rest wird nachgeladen)') : '❗ Fahrwasser-Linie fehlt – Strecken nur nach Rhein-km');
   $('kminfo').textContent = teile.join(' · ') + ' – Quelle: OpenStreetMap.';
 }
 
@@ -966,7 +1042,7 @@ $('pegelliste').addEventListener('change', e=>{
   const g = ls.get('pegelhand') || {};
   Object.keys(g).forEach(k=>{ if (Date.now() - g[k].zeit < 2*864e5) pegelWerte[k] = {w: g[k].w, zeit: new Date(g[k].zeit), trend: 0, manuell: true}; });
 })();
-window.addEventListener('online', ()=>{ holePegel(); if (!kmTafeln.length || !ls.get('kmtafeln3')) ladeKmTafeln(); if (!netz || !netz.mitSued) ladeNetz(); });
+window.addEventListener('online', ()=>{ holePegel(); if (!kmTafeln.length || !ls.get('kmtafeln4')) ladeKmTafeln(); if (!netz || !netz.mitOber) ladeNetz(); });
 setInterval(holePegel, PEGEL_INTERVALL_MIN * 60 * 1000);
 
 // ----- Fahrt berechnen: Zeit und maximale Ladung -----
@@ -1019,6 +1095,56 @@ function ortName(id){
   if (s.value !== '') return ORTE[+s.value].name.split(/ \(| –/)[0];
   return 'km ' + $(id + 'km').value;
 }
+// ===== PEGEL-VORHERSAGE (PEGELONLINE, Zeitreihe WV) =====
+const VORHERSAGE_MAX_TAGE = 3;
+const vorhersageCache = {};   // Pegelname -> {zeit, liste}
+async function holeVorhersage(name){
+  const c = vorhersageCache[name];
+  if (c && Date.now() - c.zeit < 30 * 60000) return c.liste;
+  const r = await fetch('https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/' + encodeURIComponent(name) + '/WV/measurements.json', {cache: 'no-store'});
+  if (!r.ok) throw new Error(r.status);
+  const roh = await r.json();
+  let neu = 0; for (const x of roh) { const t = Date.parse(x.initialized || 0) || 0; if (t > neu) neu = t; }
+  const liste = roh.filter(x => !neu || (Date.parse(x.initialized || 0) || 0) === neu)
+    .map(x => ({t: Date.parse(x.timestamp), w: x.value, typ: x.type || ''}))
+    .filter(x => !isNaN(x.t) && typeof x.w === 'number').sort((a, b) => a.t - b.t);
+  if (!liste.length) throw new Error('leer');
+  vorhersageCache[name] = {zeit: Date.now(), liste};
+  return liste;
+}
+// Wert zu einer Uhrzeit (linear zwischen zwei Vorhersagewerten)
+function vorhersageBei(liste, t){
+  if (!liste.length || t < liste[0].t - 3 * 3600000 || t > liste[liste.length - 1].t) return null;
+  if (t <= liste[0].t) return liste[0];
+  for (let i = 1; i < liste.length; i++){
+    const a = liste[i - 1], b = liste[i];
+    if (t <= b.t){ const f = (t - a.t) / (b.t - a.t || 1); return {t, w: a.w + (b.w - a.w) * f, typ: (a.typ === 'estimate' || b.typ === 'estimate') ? 'estimate' : a.typ}; }
+  }
+  return null;
+}
+// Niedrigster vorhergesagter Wert während der Durchfahrt (Einfahrt t1 bis Ausfahrt t2)
+function vorhersageMin(liste, t1, t2){
+  const ende = vorhersageBei(liste, t2);
+  if (!ende) return null;   // Durchfahrt reicht über das Ende der Vorhersage
+  const kand = [vorhersageBei(liste, t1), ende, ...liste.filter(x => x.t > t1 && x.t < t2)].filter(Boolean);
+  return kand.reduce((m, x) => x.w < m.w ? x : m);
+}
+function zeitText(d){
+  const heute = new Date(), morgen = new Date(Date.now() + 86400000);
+  const tag = d.toDateString() === heute.toDateString() ? 'heute' : d.toDateString() === morgen.toDateString() ? 'morgen' : d.toLocaleDateString('de-DE', {weekday: 'short', day: '2-digit', month: '2-digit'});
+  return tag + ' ' + d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+}
+function abfahrtLesen(){
+  const v = $('r_abfahrt').value;
+  if (!v) return {t: Date.now(), jetzt: true};
+  const t = new Date(v).getTime();
+  if (isNaN(t) || t < Date.now() + 15 * 60000) return {t: Date.now(), jetzt: true, hinweis: t < Date.now() - 15 * 60000 ? 'Abfahrtszeit liegt in der Vergangenheit – es wurde mit „jetzt“ gerechnet.' : ''};
+  const max = Date.now() + VORHERSAGE_MAX_TAGE * 86400000;
+  if (t > max) return {t: max, jetzt: false, hinweis: 'Mehr als ' + VORHERSAGE_MAX_TAGE + ' Tage voraus gibt es keine brauchbare Vorhersage – es wurde mit ' + zeitText(new Date(max)) + ' Uhr gerechnet.'};
+  return {t, jetzt: false};
+}
+$('r_jetzt').onclick = ()=>{ $('r_abfahrt').value = ''; };
+
 let letzteBerechnung = null;   // für Sprachsteuerung: Strecke, Dauer, Ladung …
 async function berechneFahrt(){
   $('r_ergebnis').textContent = 'Rechne…';
@@ -1058,13 +1184,16 @@ async function berechneFahrt(){
   fahrtZiel = {lage: b, name: ortName('r_nach'), tal: ri === 'Tal', km: kB};
   const min = fahrMin + schl.length * SCHLEUSE_MIN;
   const dauer = dauerText(min);
-  const ankunft = new Date(Date.now() + min * 60000).toLocaleString('de-DE', {weekday:'short', hour:'2-digit', minute:'2-digit'});
+  const abf = abfahrtLesen();
+  const ankunft = new Date(abf.t + min * 60000).toLocaleString('de-DE', {weekday:'short', hour:'2-digit', minute:'2-digit'});
   const istSchaetz = (+$('r_von').value >= 0 && $('r_von').value !== '' && ORTE[+$('r_von').value]?.strecke) || ($('r_nach').value !== '' && ORTE[+$('r_nach').value]?.strecke);
   if (istSchaetz && wie === 'nach Rhein-km') wie = 'Antwerpen-Strecke geschätzt';
   letzteBerechnung = {von: ortName('r_von'), nach: ortName('r_nach'), strecke, dauer, ankunft, tal: ri === 'Tal', ladung: null, ablade: null};
   let html = '<b>Strecke:</b> ' + kmText(strecke) + ' km ' + (ri === 'Tal' ? 'zu Tal / Richtung Antwerpen' : 'zu Berg') + ' <span class="klein">(' + wie + ')</span><br>' +
     '<b>Fahrzeit:</b> ca. ' + dauer + ' bei ' + String(kmh).replace('.', ',') + ' km/h' + (geschaetzt ? ' (Durchschnitt)' : '') + '<br>' +
-    '<b>Ankunft bei Abfahrt jetzt:</b> ca. ' + ankunft + ' Uhr<br>' +
+    (abf.jetzt ? '<b>Ankunft bei Abfahrt jetzt:</b> ca. ' + ankunft + ' Uhr<br>'
+      : '<b>Abfahrt:</b> ' + zeitText(new Date(abf.t)) + ' Uhr<br><b>Ankunft:</b> ca. ' + ankunft + ' Uhr<br>') +
+    (abf.hinweis ? '<span class="orange">' + abf.hinweis + '</span><br>' : '') +
     (schl.length ? '<span class="klein">Davon ' + schl.length * SCHLEUSE_MIN + ' Min. für Schleusen (' + schl.map(x => x.name).join(', ') + ', je ca. ' + SCHLEUSE_MIN + ' Min.) – reine Fahrt ' + dauerText(fahrMin) + '</span>' : '<span class="klein">Keine Schleuse auf dieser Strecke.</span>') +
     (funkStrecke ? '<br><span class="klein">Funkkanäle für diese Strecke: siehe unten bei „Funkkanäle“.</span>' : '');
 
@@ -1073,17 +1202,59 @@ async function berechneFahrt(){
   const kmB = b.km ?? (b.lat != null ? rheinKm(b.lat, b.lon) : null) ?? 999;
   const von = Math.min(kmA, kmB), bis = Math.max(kmA, kmB);
   let engste = null; const ohnePegel = [];
+  // Bei späterer Abfahrt: Vorhersage für die Uhrzeit, zu der man im Abschnitt ist
+  const vorher = {}; const vZeilen = []; let vGrob = false; const vFehlt = [];
+  if (!abf.jetzt){
+    $('r_ergebnis').textContent = 'Hole Pegel-Vorhersagen…';
+    const startKm = kmA !== 999 ? kmA : null;
+    const minBis = x => {   // Minuten von der Abfahrt bis Rhein-km x
+      const dist = startKm != null ? Math.abs(x - startKm) : Math.max(0, strecke - Math.abs(x - kmB));
+      const sch = kA != null ? SCHLEUSEN.filter(q => q.km > Math.min(kA, x) && q.km < Math.max(kA, x)).length : 0;
+      return dist / kmh * 60 + sch * SCHLEUSE_MIN;
+    };
+    const teile = FAHRRINNE.filter(f => !(f.bis <= von || f.von >= bis));
+    await Promise.all(teile.map(async f => {
+      const a1 = Math.max(f.von, von), a2 = Math.min(f.bis, bis);
+      const m1 = minBis(a1), m2 = minBis(a2);
+      const t1 = abf.t + Math.min(m1, m2) * 60000, t2 = abf.t + Math.max(m1, m2) * 60000;
+      const name = (PEGEL.find(p => p.name === f.pegel) || {}).anzeige || f.pegel;
+      const jetztW = pegelWerte[f.pegel] ? pegelWerte[f.pegel].w : null;
+      let x = null;
+      try { x = vorhersageMin(await holeVorhersage(f.pegel), t1, t2); } catch(e) {}
+      if (x){
+        const grob = x.typ === 'estimate' || x.t > Date.now() + 48 * 3600000;
+        if (grob) vGrob = true;
+        const ab = (vorher[f.pegel] = vorher[f.pegel] || {w: Infinity});
+        if (x.w < ab.w) Object.assign(ab, {w: Math.round(x.w), t: x.t, grob});
+        vZeilen.push({km: a1, name, t1, w: Math.round(x.w), grob, jetzt: jetztW});
+      } else {
+        vFehlt.push(name);
+        vZeilen.push({km: a1, name, t1, w: null, jetzt: jetztW});
+      }
+    }));
+    vZeilen.sort((p, q) => ri === 'Tal' ? p.km - q.km : q.km - p.km);
+    // Gleicher Pegel für mehrere Abschnitte (z. B. Koblenz): eine Zeile, früheste Uhrzeit, niedrigster Wert
+    for (let i = vZeilen.length - 1; i > 0; i--){
+      const z = vZeilen[i], f = vZeilen.findIndex(y => y.name === z.name);
+      if (f < i){ const y = vZeilen[f]; if (z.w != null && (y.w == null || z.w < y.w)){ y.w = z.w; y.grob = z.grob; } y.t1 = Math.min(y.t1, z.t1); vZeilen.splice(i, 1); }
+    }
+  }
   FAHRRINNE.forEach(f=>{
     if (f.bis <= von || f.von >= bis) return;
-    const v = pegelWerte[f.pegel];
+    const v = (!abf.jetzt && vorher[f.pegel]) ? vorher[f.pegel] : pegelWerte[f.pegel];
     const name = (PEGEL.find(p => p.name === f.pegel) || {}).anzeige || f.pegel;
     if (!v){ ohnePegel.push(name); return; }
     const ft = f.ftGlw + (v.w - f.glw) / 100;
     const erf = erfahrung[f.pegel];
     const elwisAbl = ft - kiel;
     const abl = (erf != null && !isNaN(erf)) ? (v.w + erf) / 100 : elwisAbl;
-    if (!engste || abl < engste.abl) engste = {abl, ft, name, w: v.w, erf: (erf != null && !isNaN(erf)) ? erf : null, elwisAbl};
+    if (!engste || abl < engste.abl) engste = {abl, ft, name, w: v.w, erf: (erf != null && !isNaN(erf)) ? erf : null, elwisAbl, vor: !abf.jetzt && !!vorher[f.pegel]};
   });
+  // Staugeregelter Oberrhein Basel – Iffezheim: feste Mindesttiefe, unabhängig vom Pegel
+  if (bis > STAUSTRECKE.von && von < STAUSTRECKE.bis){
+    const abl = STAUSTRECKE.tiefe - kiel;
+    if (!engste || abl < engste.abl) engste = {abl, ft: STAUSTRECKE.tiefe, name: 'Staustrecke Basel – Iffezheim', w: null, erf: null, stau: true};
+  }
   // Tiefe Niederlande/Belgien von Hand
   const nlFeld = $('r_nltiefe').value.trim();
   ls.set('nltiefe', nlFeld);
@@ -1091,17 +1262,34 @@ async function berechneFahrt(){
   const nlGilt = bis > 857.67 && !isNaN(nlT) && nlT > 0;
   if (nlGilt && (!engste || nlT - kiel < engste.abl)) engste = {abl: nlT - kiel, ft: nlT, name: 'Niederlande/Belgien', w: null, erf: null};
   html += '<hr style="border-color:#2c4c6c">';
+  const mitVorhersage = !abf.jetzt && vZeilen.length > 0;
+  if (!abf.jetzt && !vZeilen.length) html += '<span class="klein">Auf dieser Strecke gibt es keinen Bezugspegel – die Abfahrtszeit ändert an der Tiefe nichts.</span><br>';
+  if (mitVorhersage){
+    html += '<div style="background:#5a3a10;border:2px solid #ffb347;border-radius:8px;padding:8px;margin:6px 0">⚠️ <b>Nur Vorhersage!</b> Die Pegel unten sind <b>vorausgesagte Werte</b>, keine Messungen. Der echte Wasserstand kann deutlich abweichen. ' +
+      (vGrob ? '<b>Teile davon sind grobe Schätzungen</b> (mehr als 2 Tage voraus) – sehr unsicher. ' : '') +
+      'Vor der Abfahrt und unterwegs immer mit den aktuellen Pegeln neu rechnen.</div>';
+    if (vZeilen.length){
+      html += '<b>Pegel bei deiner Vorbeifahrt:</b><br>' + vZeilen.map(z =>
+        '<div class="zeile" style="font-size:15px"><span>' + esc(z.name) + ' · ' + zeitText(new Date(z.t1)) + '</span><span>' +
+        (z.w == null ? '<span class="orange">keine Vorhersage</span>' :
+          (z.grob ? '<span class="orange">≈ ' : '') + z.w + ' cm' + (z.grob ? ' (Schätzung)</span>' : '') +
+          (z.jetzt != null ? ' <span class="klein">(jetzt ' + z.jetzt + (z.w - z.jetzt >= 0 ? ', +' : ', ') + (z.w - z.jetzt) + ')</span>' : '')) +
+        '</span></div>').join('');
+      if (vFehlt.length) html += '<span class="orange">❗ Keine Vorhersage für ' + [...new Set(vFehlt)].join(', ') + ' (zu weit voraus oder Pegel ohne Vorhersage) – dort mit dem <b>aktuellen</b> Pegel gerechnet.</span><br>';
+      html += '<span class="klein">Uhrzeit = Einfahrt in den Abschnitt. Je Abschnitt zählt der niedrigste vorhergesagte Wert während der Durchfahrt.</span><hr style="border-color:#2c4c6c">';
+    }
+  }
   if (engste){
     const ablade = engste.abl;
     if (engste.w == null){
-      html += '<b>Engste Stelle:</b> Niederlande/Belgien (von Hand eingetragen), Fahrrinne ' + m(engste.ft) + '<br>' +
+      html += '<b>Engste Stelle:</b> ' + (engste.stau ? 'staugeregelter Oberrhein Basel – Iffezheim, Fahrrinne mind. ' : 'Niederlande/Belgien (von Hand eingetragen), Fahrrinne ') + m(engste.ft) + '<br>' +
         '<b>Max. Abladetiefe:</b> ' + m(ablade) + ' (mit ' + m(kiel) + ' Sicherheitsabstand)<br>';
     } else if (engste.erf != null){
-      html += '<b>Engste Stelle:</b> Abschnitt Pegel ' + engste.name + ' (' + engste.w + ' cm)<br>' +
+      html += '<b>Engste Stelle:</b> Abschnitt Pegel ' + engste.name + ' (' + (engste.vor ? 'Vorhersage ' : '') + engste.w + ' cm)<br>' +
         '<b>Max. Abladetiefe:</b> ' + m(ablade) + ' <span class="klein">(nach deiner Erfahrung: Pegel + ' + engste.erf + ' cm)</span><br>' +
         '<span class="klein">Zum Vergleich nach ELWIS: Fahrrinne ' + m(engste.ft) + ', minus ' + m(kiel) + ' = ' + m(engste.elwisAbl) + '</span><br>';
     } else {
-      html += '<b>Engste Stelle:</b> Abschnitt Pegel ' + engste.name + ' (' + engste.w + ' cm), Fahrrinne ca. ' + m(engste.ft) + '<br>' +
+      html += '<b>Engste Stelle:</b> Abschnitt Pegel ' + engste.name + ' (' + (engste.vor ? 'Vorhersage ' : '') + engste.w + ' cm), Fahrrinne ca. ' + m(engste.ft) + '<br>' +
         '<b>Max. Abladetiefe:</b> ' + m(ablade) + ' (nach ELWIS, mit ' + m(kiel) + ' Sicherheitsabstand – kein Erfahrungswert eingetragen)<br>';
     }
     const s = schiff || {};
@@ -1119,7 +1307,7 @@ async function berechneFahrt(){
       const zuWenig = minlad && t < minlad;
       Object.assign(letzteBerechnung, {ladung: t, ablade, voll: ablade >= s.tiefgangmax, zuWenig, engste: engste.name});
       const klasse = (t <= 0 || zuWenig) ? 'rot' : t < s.tragf ? 'orange' : 'gruen';
-      html += '<b>Max. Ladung:</b> <span class="' + klasse + '" style="font-size:22px">ca. ' + t.toLocaleString('de-DE') + ' t</span>' +
+      html += '<b>Max. Ladung' + (mitVorhersage ? ' (laut Vorhersage)' : '') + ':</b> <span class="' + klasse + '" style="font-size:22px">ca. ' + t.toLocaleString('de-DE') + ' t</span>' +
         (ablade >= s.tiefgangmax ? ' (volle Abladung möglich)' : '') +
         (zuWenig ? '<br><span class="rot">❗ Unter der Mindestladung von ' + minlad.toLocaleString('de-DE') + ' t – navigatorische Sicherheit nicht gegeben. Fahrt so nicht möglich.</span>' :
           (ablade < s.tiefgang ? '<br><span class="rot">Nicht einmal leer genug Wasser!</span>' : ''));
@@ -1127,13 +1315,20 @@ async function berechneFahrt(){
     } else {
       html += '<span class="orange">❗ Für die Ladung fehlen Tiefgang maximal und Ladung bei max. Tiefgang in den Schiffsdaten.</span>';
     }
-  } else if (bis > 410.5 && von < 857.67){
+  } else if (bis > HOCHRHEIN_BIS && von < 857.67){
     html += '<span class="orange">❗ Keine Fahrrinnentiefe berechenbar.</span>';
   }
   if (ohnePegel.length) html += '<br><span class="orange">❗ Ohne aktuellen Pegel: ' + ohnePegel.join(', ') + ' – diese Abschnitte fehlen in der Rechnung.</span>';
   if (bis > 857.67 && !nlGilt) html += '<br><span class="orange">❗ Niederlande und Belgien: Fahrrinnentiefe nicht eingerechnet – oben bei „Geringste Fahrrinnentiefe Niederlande/Belgien“ eintragen.</span>';
   if (nlGilt) html += '<br><span class="klein">Niederlande/Belgien mit deinem Wert ' + m(nlT) + ' gerechnet.</span>';
-  if (von < 410.5) html += '<br><span class="orange">❗ Oberhalb von Mannheim (km 410) ist die Fahrrinne nicht eingerechnet.</span>';
+  if (von < HOCHRHEIN_BIS) html += '<br><span class="orange">❗ Hochrhein Rheinfelden – Basel (bis km 166,5): Fahrrinne nicht eingerechnet – Pegel Basel-Rheinhalle selbst prüfen.</span>';
+  if (bis > STAUSTRECKE.von && von < STAUSTRECKE.bis) html += '<br><span class="klein">Staustrecke Basel – Iffezheim mit fester Mindesttiefe ' + m(STAUSTRECKE.tiefe) + ' gerechnet (staugeregelt, kein Bezugspegel). Bei Hochwasser oder Störungen an den Staustufen können Beschränkungen gelten.</span>';
+  // Risikostrecken auf der Strecke
+  const risiko = RISIKOSTRECKEN.filter(r => r.bis > von && r.von < bis);
+  if (risiko.length){
+    html += '<div style="background:#4a1f1f;border:2px solid #ff6b6b;border-radius:8px;padding:8px;margin:8px 0">⚠️ <b>Diese Fahrt führt durch:</b>' +
+      risiko.map(r => '<br>• <b>' + esc(r.name) + '</b> (km ' + kmText(r.von) + '–' + kmText(r.bis) + ')<br><span class="klein" style="opacity:1">' + esc(r.text) + '</span>').join('') + '</div>';
+  }
   $('r_ergebnis').innerHTML = html;
 }
 $('r_los').onclick = berechneFahrt;
@@ -1392,8 +1587,27 @@ function kanalAnsage(w){
 // Position im selben km-System wie die Funkliste (ab Dordrecht Strecken-km)
 function funkPosition(){
   if (aktKm != null && aktKm < 985) return aktKm;
-  if (aktRoutenKm != null) return netzUrsprungKm + aktRoutenKm;   // Routen-km zählen ab Mannheim (ca. Rhein-km 424)
+  if (aktRoutenKm != null) return netzUrsprungKm + aktRoutenKm;   // Routen-km zählen ab Rheinfelden (km 149,1) bzw. Mannheim
   return aktKm;
+}
+// Ansage kurz vor der Einfahrt in eine Risikostrecke (in Fahrtrichtung)
+const risikoAngesagt = new Set();
+function pruefeRisiko(){
+  const pos = funkPosition(); if (pos == null || !richtung || pos > 900) return;
+  const tal = richtung === 'Tal';
+  RISIKOSTRECKEN.forEach((r, i)=>{
+    const einfahrt = tal ? r.von : r.bis;
+    const rest = tal ? einfahrt - pos : pos - einfahrt;
+    if (rest > 3 || pos < r.von - 3 || pos > r.bis + 3) risikoAngesagt.delete(i);   // weit weg: wieder scharf
+    if (risikoAngesagt.has(i)) return;
+    if (rest <= RISIKO_VORLAUF_KM && rest > -0.5){
+      risikoAngesagt.add(i);
+      $('hinweis').textContent = '⚠️ km ' + kmText(einfahrt) + ': ' + r.kurz;
+      meldung('⚠️ ' + r.name + ' (km ' + kmText(r.von) + '–' + kmText(r.bis) + '): ' + r.text);
+      if (navigator.vibrate) navigator.vibrate([600, 200, 600]);
+      sprichKanal('Achtung. In einem Kilometer beginnt die ' + r.kurz.replace('–', ' bis ') + '.');
+    } else if (rest <= -0.5) risikoAngesagt.add(i);   // schon drin oder vorbei
+  });
 }
 function pruefeKanalwechsel(){
   if (!funkStrecke || !kanalWechsel.length || !richtung) return;
@@ -1427,7 +1641,7 @@ $('st_standard').onclick = ()=>{ try { localStorage.removeItem('stimme'); } catc
 const NFB_API = 'https://www.eurisportal.eu/visuris/api/NtSV2/';
 const NFB_RELAIS = 'nfb.json';   // wird von GitHub (Workflow „NfB holen“) alle 15 Min. aktualisiert
 const NFB_INTERVALL_MIN = 10;
-const NFB_WASSER = /Rhein|Rhine|Rijn|Waal|Merwede|Dordtsche|Hollandsch|Volkerak|Schelde|Kreekrak|Antwerpen|Kanaaldok|Noord/i;
+const NFB_WASSER = /Rhein|Rhine|Rhin\b|Alsace|Rijn|Waal|Merwede|Dordtsche|Hollandsch|Volkerak|Schelde|Kreekrak|Antwerpen|Kanaaldok|Noord/i;
 const NFB_HOLLAND = /Merwede|Dordtsche|Hollandsch|Volkerak|Schelde|Kreekrak|Antwerpen|Kanaaldok|Noord|Dordrecht/i;
 let nfbDaten = null, nfbFehler = '', nfbStand = null, nfbAenderung = null, nfbZusammenfassung = false;
 let nfbStrecke = null;   // Strecke für die Meldungen – erst nach „Berechnen“ gesetzt
@@ -1465,7 +1679,7 @@ async function holeNfB(manuell){
       meldungen = alle.filter(m => {
         const text = [m.title || '', ...(m.relatedFairways || [])].join(' ');
         const ende = m.dateEnd ? Date.parse(m.dateEnd) : Infinity;
-        return /^(DE|NL|BE)$/i.test(m.countryCode || '') && NFB_WASSER.test(text) && !(ende < jetzt);
+        return /^(DE|NL|BE|FR|CH)$/i.test(m.countryCode || '') && NFB_WASSER.test(text) && !(ende < jetzt);
       }).map(m => ({id: m.internalId || m.headerID, nr: m.number ? m.year + '/' + m.number : '', titel: m.title || '',
         wasser: (m.relatedFairways || []).join(', '), land: m.countryCode, start: m.dateStart, ende: m.dateEnd,
         einschr: m.limitations || [], version: m.versionId || m.modificationTimeInVisuRIS || ''}));
@@ -1994,7 +2208,7 @@ $('probefahrt').onclick = ()=>{
     const l = lageZuKm(km);
     if (l.lat != null){ letztePos = {latitude: l.lat, longitude: l.lon, accuracy: 10}; karteStandort(l.lat, l.lon, 10); }
     $('status').textContent = 'PROBEFAHRT – km ' + kmText(km);
-    pruefeKanalwechsel(); pruefeNfBVoraus();
+    pruefeKanalwechsel(); pruefeRisiko(); pruefeNfBVoraus();
     aktualisiereFahrpanel();
   }, 500);
 };
@@ -2067,7 +2281,7 @@ function pruefe(pos){
     const aenderung = wert - verlauf[0].w;
     if (aenderung > 0.05) richtung = 'Tal'; else if (aenderung < -0.05) richtung = 'Berg';
   }
-  pruefeKanalwechsel(); pruefeNfBVoraus();
+  pruefeKanalwechsel(); pruefeRisiko(); pruefeNfBVoraus();
   aktualisiereFahrpanel();
   $('kmanzeige').textContent = aktKm != null
     ? 'Rhein-km ' + kmText(aktKm) + (richtung ? ' · zu ' + richtung : '')

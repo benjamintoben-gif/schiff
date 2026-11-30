@@ -1,7 +1,7 @@
 // NfB von EuRIS holen -> nfb.json (läuft per GitHub-Workflow)
 import fs from 'fs';
 const A='https://www.eurisportal.eu/visuris/api/NtSV2/',T=process.env.EURIS_TOKEN;
-const S=/\bRhein\b|\bRhine\b|Boven-?Rijn|Pannerdensch|Bijlands|\bWaal\b|Merwede|Dordtsche Kil|Hollandsch Diep|Volkerak|Schelde-Rijn|Kreekrak|Antwerp|Kanaaldok|Zandvliet|Berendrecht|Boudewijn|Lillo/i;
+const S=/\bRhein\b|\bRhine\b|\bRhin\b|Grand Canal d.Alsace|Boven-?Rijn|Pannerdensch|Bijlands|\bWaal\b|Merwede|Dordtsche Kil|Hollandsch Diep|Volkerak|Schelde-Rijn|Kreekrak|Antwerp|Kanaaldok|Zandvliet|Berendrecht|Boudewijn|Lillo/i;
 const h=async p=>{const r=await fetch(p.startsWith('http')?p:A+p,{headers:{Authorization:'Bearer '+T,Accept:'application/json'}});if(!r.ok){const e=Error('EuRIS '+r.status+' '+p.split('?')[0]);e.s=r.status;throw e}return r.json()};
 const L=x=>Array.isArray(x)?x:(x&&(x.items||x.value))||[];
 async function alle(){const o=[];try{let r=await h('GetNtSes?$top=500'),n=0;o.push(...L(r));while(r&&r.nextPageLink&&n++<40){r=await h(r.nextPageLink);o.push(...L(r))}if(o.length)return o}catch(e){console.log(e.message)}return L(await h('GetMostRecentNtSMessages?amount=2000'))}
@@ -10,7 +10,7 @@ function deu(m){try{const j=typeof m.multilanguageTitles==='string'?JSON.parse(m
 const kt=s=>[...String(s||'').matchAll(/\b(?:Rhein-?km|km|kmp)\s*(\d{1,4}(?:[.,]\d+)?)/gi)].map(t=>+t[1].replace(',','.'));
 let alt={};try{for(const e of JSON.parse(fs.readFileSync('nfb.json','utf8')).meldungen||[])alt[e.id]=e}catch(e){}
 const jetzt=Date.now(),all=await alle();
-const P=all.filter(m=>{const t=[m.title||'',...(m.relatedFairways||[])].join(' '),z=m.dateEnd?Date.parse(m.dateEnd):1/0,l=m.limitations||[];return/^(DE|NL|BE)$/i.test(m.countryCode||'')&&S.test(t)&&!(z<jetzt)&&!(l.length&&l.every(x=>/NOLIM/i.test(x)))});
+const P=all.filter(m=>{const t=[m.title||'',...(m.relatedFairways||[])].join(' '),z=m.dateEnd?Date.parse(m.dateEnd):1/0,l=m.limitations||[];return/^(DE|NL|BE|FR|CH)$/i.test(m.countryCode||'')&&S.test(t)&&!(z<jetzt)&&!(l.length&&l.every(x=>/NOLIM/i.test(x)))});
 console.log('alle',all.length,'Strecke',P.length);
 const roh={zeit:new Date().toISOString(),alle:all.length,passend:P.length,beispiel:P[0]||all[0]||null,details:[]},M=[];
 for(const m of P){const e={id:m.internalId||m.headerID,nr:m.number||'',titel:deu(m)||m.title||'',titelOrig:m.title||'',wasser:(m.relatedFairways||[]).join(', '),land:m.countryCode,start:m.dateStart,ende:m.dateEnd,einschr:m.limitations||[],version:m.versionId||m.modificationTimeInVisuRIS||'',km:[],text:''};
