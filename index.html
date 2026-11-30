@@ -124,7 +124,7 @@
     <details style="margin-top:10px"><summary style="font-size:16px">Erfahrungswerte (cm auf den Pegel = Abladetiefe)</summary>
       <div id="erfliste"></div>
       <div class="klein">Leer lassen = für diesen Abschnitt nach ELWIS rechnen (Fahrrinne minus Sicherheitsabstand). Änderungen werden auf dem Handy gemerkt.</div>
-      <div style="text-align:center"><button id="erfstandard" style="font-size:15px;padding:6px 10px">Auf Bens Standardwerte zurücksetzen</button></div>
+      <div style="text-align:center"><button id="erfstandard" style="font-size:15px;padding:6px 10px">Auf Standardwerte zurücksetzen</button></div>
     </details>
     <label>Tempo (km/h) – leer lassen = 10 zu Berg / 17,5 zu Tal</label><input id="r_tempo" inputmode="decimal">
     <label>Abfahrt (Datum und Uhrzeit) – leer lassen = jetzt. Bis zu 3 Tage voraus: dann wird mit der Pegel-<b>Vorhersage</b> für die Uhrzeit deiner Vorbeifahrt gerechnet.</label>
@@ -207,10 +207,10 @@
     <p style="margin:0">Rhein-Navigation ist nur eine Navigationshilfe zur Übersicht. Die App ersetzt keine vorgeschriebenen und zugelassenen Geräte und Unterlagen (z.&nbsp;B. Radar, Inland-ECDIS, Inland-AIS, Sprechfunk) und keine amtlichen Bekanntmachungen (NfB, ELWIS, vaarweginformatie.nl).</p>
     <p style="margin:6px 0 0">Pegelwerte sind <b>ungeprüfte Rohdaten</b> der Behörden. Pegel, Kilometer, Fahrrinnentiefen, Abladetiefen, Ankunftszeiten, Funkkanäle, Bunkerzeiten und Meldungen können fehlen, verspätet, veraltet oder falsch sein. Berechnungen sind Näherungswerte ohne Sicherheitszuschlag; maßgeblich sind Eichschein und amtliche Quellen.</p>
     <p style="margin:6px 0 0">Die Verantwortung für die Schiffsführung, die Abladetiefe und den Sicherheitsabstand liegt allein beim Schiffsführer. Für Schäden, die aus der Nutzung der App oder aus fehlenden oder falschen Daten entstehen, wird keine Haftung übernommen, soweit gesetzlich zulässig. Unberührt bleibt die Haftung bei Vorsatz, grober Fahrlässigkeit und bei Verletzung von Leben, Körper oder Gesundheit.</p>
-    <p style="margin:6px 0 0">© 2026 Benjamin Toben. Alle Rechte vorbehalten. Kopieren, Verändern oder Weitergeben der App oder von Teilen davon nur mit schriftlicher Erlaubnis.</p>
+    <p style="margin:6px 0 0">© 2026 Inhaber laut Impressum. Alle Rechte vorbehalten. Kopieren, Verändern oder Weitergeben der App oder von Teilen davon nur mit schriftlicher Erlaubnis.</p>
 
     <h3 style="margin:14px 0 4px">Datenschutz</h3>
-    <p style="margin:0"><b>Verantwortlicher:</b> Benjamin Toben (siehe Impressum).</p>
+    <p style="margin:0"><b>Verantwortlicher:</b> siehe Impressum.</p>
     <p style="margin:6px 0 0"><b>Standort (GPS):</b> Der Standort wird nur auf deinem Gerät verwendet, um Kilometer, Hinweise und die Karte anzuzeigen. Er wird nicht an mich gesendet und nicht gespeichert. Du kannst die Standortfreigabe jederzeit in den Einstellungen deines Handys entziehen.</p>
     <p style="margin:6px 0 0"><b>Schiffsdaten und Einstellungen</b> (z.&nbsp;B. Schiffsname, Maße, ENI, MMSI, Erfahrungswerte, eigene Listen) werden nur im Speicher deines Browsers bzw. Handys abgelegt. Sie werden nicht an mich übertragen. Löschen: Browserdaten der Seite löschen oder die App deinstallieren.</p>
     <p style="margin:6px 0 0"><b>Keine Werbung, kein Tracking, keine Analyse-Dienste, keine Cookies zu Werbezwecken.</b></p>
@@ -238,7 +238,7 @@
     </div></details>
 
   <div class="klein" id="kminfo"></div>
-  <div class="klein" style="margin-top:14px;opacity:.9">© 2026 Ben Toben · Rhein-Navigation · Alle Rechte vorbehalten.<br>Nur Navigationshilfe – ersetzt keine vorgeschriebenen, zugelassenen Geräte. Alle Angaben ohne Gewähr.<br>Kopieren, Nutzung oder Weitergabe nur mit Erlaubnis von Ben Toben.<br><span style="opacity:.8">Daten: PEGELONLINE (WSV, dl-de/zero-2-0), Rijkswaterstaat, API/Service NtS incorporated from EuRIS (eurisportal.eu), ELWIS, © OpenStreetMap-Mitwirkende, OpenSeaMap · Impressum, Datenschutz &amp; Quellen siehe oben</span></div>
+  <div class="klein" style="margin-top:14px;opacity:.9">© 2026 Rhein-Navigation · Alle Rechte vorbehalten.<br>Nur Navigationshilfe – ersetzt keine vorgeschriebenen, zugelassenen Geräte. Alle Angaben ohne Gewähr.<br>Kopieren, Nutzung oder Weitergabe nur mit Erlaubnis des Inhabers (siehe Impressum).<br><span style="opacity:.8">Daten: PEGELONLINE (WSV, dl-de/zero-2-0), Rijkswaterstaat, API/Service NtS incorporated from EuRIS (eurisportal.eu), ELWIS, © OpenStreetMap-Mitwirkende, OpenSeaMap · Impressum, Datenschutz &amp; Quellen siehe oben</span></div>
 </div>
 
   <div id="rechtshinweis" hidden><div class="rh">
@@ -271,13 +271,13 @@ const ABSTAND_METER = 300;   // ab wie nah gewarnt wird
 const RESET_METER = 1000;    // ab wie weit ein Punkt wieder scharf wird
 const ANSAGE_AN = false;     // Sprachansage: aus (false) – stört beim Funken
 const TON_AN = false;        // Piepton: aus (false), auf true setzen falls gewünscht
-const KANAL_ANSAGE_AN = true;     // Sprachansage beim Kanalwechsel (laut Ben gewünscht)
+const KANAL_ANSAGE_AN = true;     // Sprachansage beim Kanalwechsel (gewünscht)
 const KANAL_VORLAUF_KM = 1.0;     // so weit vor dem Wechselpunkt kommt die Ansage
 
 // ===== FAHRZEIT =====
 // Tempo misst die App per GPS. Nur ohne GPS-Tempo gelten diese Ersatzwerte:
-const ERSATZ_KMH_BERG = 10;    // laut Ben
-const ERSATZ_KMH_TAL  = 17.5;  // laut Ben 15–20 km/h
+const ERSATZ_KMH_BERG = 10;    // Erfahrungswert
+const ERSATZ_KMH_TAL  = 17.5;  // Erfahrungswert 15–20 km/h
 
 // ===== RHEINKILOMETER (Kilometertafeln aus OpenStreetMap) =====
 const KM_VON = 145, KM_BIS = 1000;   // ab Rheinfelden (km 149,1)
@@ -350,14 +350,14 @@ const PEGEL = [
 ];
 const PEGEL_INTERVALL_MIN = 60;
 
-// ===== ERFAHRUNGSWERTE (laut Ben): Abladetiefe = Pegel + Wert in cm, Reserve schon drin =====
+// ===== ERFAHRUNGSWERTE (Standard): Abladetiefe = Pegel + Wert in cm, Reserve schon drin =====
 // Werden in der App unter „Fahrt berechnen → Erfahrungswerte“ geändert und auf dem Handy gemerkt.
-const ERFAHRUNG_STANDARD = {'KAUB': 80, 'KÖLN': 80, 'DÜSSELDORF': 135, 'DUISBURG-RUHRORT': 20, 'WESEL': 76, 'EMMERICH': 176};   // Köln laut Ben 80–90, vorsichtig 80; Wesel/Emmerich aus ELWIS minus 30 cm abgeleitet (Abschnitte noch prüfen)
+const ERFAHRUNG_STANDARD = {'KAUB': 80, 'KÖLN': 80, 'DÜSSELDORF': 135, 'DUISBURG-RUHRORT': 20, 'WESEL': 76, 'EMMERICH': 176};   // Köln Erfahrung 80–90, vorsichtig 80; Wesel/Emmerich aus ELWIS minus 30 cm abgeleitet (Abschnitte noch prüfen)
 let erfahrung = Object.assign({}, ERFAHRUNG_STANDARD);
 
 // ===== SCHLEUSEN (Zeit, die pro Schleuse eingerechnet wird) =====
 // km = Strecken-km wie bei Antwerpen (Dordrecht 977, Antwerpen 1070) – ungefähre Lage
-const SCHLEUSE_MIN = 30;   // laut Ben ca. 30 Min. pro Schleuse
+const SCHLEUSE_MIN = 30;   // ca. 30 Min. pro Schleuse
 const SCHLEUSEN = [
   {name:'Augst-Wyhlen', km:155.6}, {name:'Birsfelden', km:163.5},   // Hochrhein
   {name:'Kembs', km:179.28}, {name:'Ottmarsheim', km:193.83}, {name:'Fessenheim', km:210.69}, {name:'Vogelgrün', km:224.73},
@@ -455,7 +455,7 @@ const RISIKO_VORLAUF_KM = 1;
 
 const ORTE = [
   // strecke:true = kein echter Rhein-km, sondern Strecken-km (Dordrecht km 977 + ca. 85 km über Volkerak/Schelde-Rijn + ca. 8 km im Hafen) – Schätzwert, mit echter Fahrt abgleichen
-  {name:'Antwerpen – Noord Natie, Liegeplatz 253 (Heimatliegeplatz)', km:1070, strecke:true, zweig:'antwerpen', adresse:'Blauwe Weg 44, 2030 Antwerpen', lat0:51.2700, lon0:4.3800},   // lat0/lon0 = ungefähr Hafen Antwerpen, genaue Lage Liegeplatz 253 prüfen
+  {name:'Antwerpen – Noord Natie, Liegeplatz 253', km:1070, strecke:true, zweig:'antwerpen', adresse:'Blauwe Weg 44, 2030 Antwerpen', lat0:51.2700, lon0:4.3800},   // lat0/lon0 = ungefähr Hafen Antwerpen, genaue Lage Liegeplatz 253 prüfen
   {name:'Dormagen Chempark (ca. km 710)',  km:710.0, lat0:51.0880, lon0:6.8520},   // ungefähr, genaue Anlegestelle prüfen
   {name:'Krefeld-Uerdingen (ca. km 765)',  km:765.0, lat0:51.3550, lon0:6.6680},   // ungefähr, genaue Anlegestelle prüfen
   {name:'Rheinfelden (Hochrhein)',         km:149.1, lat0:47.5590, lon0:7.7940},   // ungefähr
@@ -2220,7 +2220,7 @@ $('be_standard').onclick = ()=>{
 };
 
 // ----- Karte (Leaflet + OpenStreetMap + OpenSeaMap) -----
-const ORTE_AUF_KARTE = false;   // gelbe Ortspunkte: laut Ben nicht nötig
+const ORTE_AUF_KARTE = false;   // gelbe Ortspunkte: nicht nötig
 let karte = null, posMarker = null, posKreis = null, routeLinie = null, ortSchicht = null, mitfahren = true, ersteFix = true;
 function ladeLeaflet(){
   return new Promise((ok, fehler)=>{
@@ -2739,8 +2739,6 @@ $('installieren').onclick = async () => { if (!installHinweis) return; installHi
 })();
 try { const t = ls.get('nltiefe'); if (t) $('r_nltiefe').value = t; } catch(e) {}
 schiff = ls.get('schiffsdaten');
-if (schiff && !schiff.minlad){ schiff.minlad = 500; ls.set('schiffsdaten', schiff); }   // laut Ben: unter 500 t keine sichere Fahrt
-if (schiff && !schiff.tiefgangmin){ schiff.tiefgangmin = 1.5; ls.set('schiffsdaten', schiff); }   // laut Ben: mit 500 t gerade getrimmt vorne und hinten ca. 1,50 m
 if (schiff && schiff.laenge) zeigeHaupt(); else zeigeSetup();
 holePegel();
 baueKarte();
