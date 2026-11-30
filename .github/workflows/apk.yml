@@ -50,7 +50,7 @@ jobs:
           cat > $R/AndroidManifest.xml <<'E'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="Rhein-Planer" android:icon="@mipmap/ic_launcher" android:theme="@style/Start">
+            <application android:label="Rhein-Navi" android:icon="@mipmap/ic_launcher" android:theme="@style/Start">
               <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
                 <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://benjamintoben-gif.github.io/schiff/"/>
                 <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/blau"/>
