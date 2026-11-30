@@ -1,29 +1,29 @@
 {
- "zeit": "2026-11-30T02:22:20.248Z",
+ "zeit": "2026-11-30T11:59:15.157Z",
  "alle": 2000,
- "passend": 33,
+ "passend": 31,
  "beispiel": {
-  "headerID": "69a54e41-b1de-46dd-87d9-56d2b95874f0",
-  "sectionId": "d075f29c-ff9e-417b-8539-afca2c44473b",
+  "headerID": "6ca6e9ca-27cd-4f6f-b101-8f6595dfe88a",
+  "sectionId": "c067cf08-b8b0-469d-b2e4-4759a074a5ed",
   "internalId": null,
   "organisation": "Rijkswaterstaat",
-  "dateIssue": "2026-11-29T23:05:08.0230016+01:00",
+  "dateIssue": "2026-11-29T21:45:39.7350016+01:00",
   "dateStart": "2026-11-29T00:00:00+01:00",
   "dateEnd": "9999-12-31T00:00:00+01:00",
   "state": 80,
   "messageType": 1,
-  "title": "no service - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)",
-  "number": "2026/7472/0",
+  "title": "no service - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)",
+  "number": "2026/7469/0",
   "countryCode": "NL",
   "country": "Netherlands",
   "relatedFairways": [
-   "Noord"
+   "Voorhavens Volkeraksluizen"
   ],
   "targetaudiences": [
    "___|empty|___"
   ],
-  "modificationTimeInVisuRIS": "2026-11-29T22:10:45.3363286+01:00",
-  "multilanguageTitles": "{\"nl\":\"geen bediening - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"fr\":\"Manoeuvre interrompue - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"en\":\"no service - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"bg\":\"Няма обслужване - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"cs\":\"zastavení provozu - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"de\":\"kein Betrieb - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"hr\":\"Nema usluge - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"hu\":\"üzemszünet - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"ro\":\"manevră interzisă - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"sk\":\"zastavená prevádzka - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"sr\":\"Без услуге - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\"}",
+  "modificationTimeInVisuRIS": "2026-11-29T20:45:46.5724767+01:00",
+  "multilanguageTitles": "{\"nl\":\"geen bediening - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"fr\":\"Manoeuvre interrompue - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"en\":\"no service - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"bg\":\"Няма обслужване - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"cs\":\"zastavení provozu - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"de\":\"kein Betrieb - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"hr\":\"Nema usluge - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"hu\":\"üzemszünet - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"ro\":\"manevră interzisă - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"sk\":\"zastavená prevádzka - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"sr\":\"Без услуге - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\"}",
   "multilanguageTooltips": "{\"nl\":\"geen bediening\",\"fr\":\"Manoeuvre interrompue\",\"en\":\"no service\",\"bg\":\"Няма обслужване\",\"cs\":\"zastavení provozu\",\"de\":\"kein Betrieb\",\"hr\":\"Nema usluge\",\"hu\":\"üzemszünet\",\"ro\":\"manevră interzisă\",\"sk\":\"zastavená prevádzka\",\"sr\":\"Без услуге\"}",
   "limitations": [
    "NOSERV"
@@ -33,82 +33,9 @@
   "messageTypeMessage": "fairway message",
   "hindranceStateMessage": "Undetermined",
   "year": "2026",
-  "versionId": "3c40e49e-b124-41d0-8953-72eb259f9330",
+  "versionId": "c5ec32c4-0fc9-42c0-8f9e-a4842aa0d863",
   "originator": "Waterkamer",
   "missingData": false
  },
- "details": [
-  {
-   "mit": "GetNtSMessageByNumber",
-   "felder": [
-    "headerID",
-    "sectionId",
-    "internalId",
-    "organisation",
-    "dateIssue",
-    "dateStart",
-    "dateEnd",
-    "state",
-    "messageType",
-    "title",
-    "number",
-    "countryCode",
-    "country",
-    "relatedFairways",
-    "targetaudiences",
-    "modificationTimeInVisuRIS",
-    "multilanguageTitles",
-    "multilanguageTooltips",
-    "limitations",
-    "hindranceState",
-    "stateMessage",
-    "messageTypeMessage",
-    "hindranceStateMessage",
-    "year",
-    "versionId",
-    "originator",
-    "missingData"
-   ],
-   "laenge": 2803,
-   "xml": "{\"headerID\":\"69a54e41-b1de-46dd-87d9-56d2b95874f0\",\"sectionId\":\"d075f29c-ff9e-417b-8539-afca2c44473b\",\"internalId\":null,\"organisation\":\"Rijkswaterstaat\",\"dateIssue\":\"2026-11-29T23:05:08.0230016+01:00\",\"dateStart\":\"2026-11-29T00:00:00+01:00\",\"dateEnd\":\"9999-12-31T00:00:00+01:00\",\"state\":80,\"messageType\":1,\"title\":\"no service - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"number\":\"2026/7472/0\",\"countryCode\":\"NL\",\"country\":\"Netherlands\",\"relatedFairways\":[\"Noord\"],\"targetaudiences\":[\"___|empty|___\"],\"modificationTimeInVisuRIS\":\"2026-11-29T22:10:45.3363286+01:00\",\"multilanguageTitles\":\"{\\\"nl\\\":\\\"geen bediening - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"fr\\\":\\\"Manoeuvre interrompue - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"en\\\":\\\"no service - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"bg\\\":\\\"Няма обслужване - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"cs\\\":\\\"zastavení provozu - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"de\\\":\\\"kein Betrieb - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"hr\\\":\\\"Nema usluge - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"hu\\\":\\\"üzemszünet - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"ro\\\":\\\"manevră interzisă - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"sk\\\":\\\"zastavená prevádzka - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\",\\\"sr\\\":\\\"Без услуге - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\\\"}\",\"multilanguageTooltips\":\"{\\\"nl\\\":\\\"geen bediening\\\",\\\"fr\\\":\\\"Manoeuvre interrompue\\\",\\\"en\\\":\\\"no service\\\",\\\"bg\\\":\\\"Няма обслужване\\\",\\\"cs\\\":\\\"zastavení provozu\\\",\\\"de\\\":\\\"kein Betrieb\\\",\\\"hr\\\":\\\"Nema usluge\\\",\\\"hu\\\":\\\"üzemszünet\\\",\\\"ro\\\":\\\"manevră interzisă\\\",\\\"sk\\\":\\\"zastavená prevádzka\\\",\\\"sr\\\":\\\"Без услуге\\\"}\",\"limitations\":[\"NOSERV\"],\"hindranceState\":0,\"stateMessage\":\"Published\",\"messageTypeMessage\":\"fairway message\",\"hindranceStateMessage\":\"Undetermined\",\"year\":\"2026\",\"versionId\":\"3c40e49e-b124-41d0-8953-72eb259f9330\",\"originator\":\"Waterkamer\",\"missingData\":false}",
-   "titelDe": "kein Betrieb - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)",
-   "mlt": "{\"nl\":\"geen bediening - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"fr\":\"Manoeuvre interrompue - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"en\":\"no service - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"bg\":\"Няма обслужване - Boven-Rijn, Waal, Boven-Merwede, Beneden-Merwede en Noord, Alblasserdamsebrug (Brug over de Noord) (Alblasserdam)\",\"cs\":\"zastavení provozu - Boven-Rijn, Waal,"
-  },
-  {
-   "mit": "GetNtSMessageByNumber",
-   "felder": [
-    "headerID",
-    "sectionId",
-    "internalId",
-    "organisation",
-    "dateIssue",
-    "dateStart",
-    "dateEnd",
-    "state",
-    "messageType",
-    "title",
-    "number",
-    "countryCode",
-    "country",
-    "relatedFairways",
-    "targetaudiences",
-    "modificationTimeInVisuRIS",
-    "multilanguageTitles",
-    "multilanguageTooltips",
-    "limitations",
-    "hindranceState",
-    "stateMessage",
-    "messageTypeMessage",
-    "hindranceStateMessage",
-    "year",
-    "versionId",
-    "originator",
-    "missingData"
-   ],
-   "laenge": 2992,
-   "xml": "{\"headerID\":\"6ca6e9ca-27cd-4f6f-b101-8f6595dfe88a\",\"sectionId\":\"c067cf08-b8b0-469d-b2e4-4759a074a5ed\",\"internalId\":null,\"organisation\":\"Rijkswaterstaat\",\"dateIssue\":\"2026-11-29T21:45:39.7350016+01:00\",\"dateStart\":\"2026-11-29T00:00:00+01:00\",\"dateEnd\":\"9999-12-31T00:00:00+01:00\",\"state\":80,\"messageType\":1,\"title\":\"no service - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"number\":\"2026/7469/0\",\"countryCode\":\"NL\",\"country\":\"Netherlands\",\"relatedFairways\":[\"Voorhavens Volkeraksluizen\"],\"targetaudiences\":[\"___|empty|___\"],\"modificationTimeInVisuRIS\":\"2026-11-29T20:45:46.5724767+01:00\",\"multilanguageTitles\":\"{\\\"nl\\\":\\\"geen bediening - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"fr\\\":\\\"Manoeuvre interrompue - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"en\\\":\\\"no service - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"bg\\\":\\\"Няма обслужване - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"cs\\\":\\\"zastavení provozu - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"de\\\":\\\"kein Betrieb - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"hr\\\":\\\"Nema usluge - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"hu\\\":\\\"üzemszünet - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"ro\\\":\\\"manevră interzisă - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"sk\\\":\\\"zastavená prevádzka - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\",\\\"sr\\\":\\\"Без услуге - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\\\"}\",\"multilanguageTooltips\":\"{\\\"nl\\\":\\\"geen bediening\\\",\\\"fr\\\":\\\"Manoeuvre interrompue\\\",\\\"en\\\":\\\"no service\\\",\\\"bg\\\":\\\"Няма обслужване\\\",\\\"cs\\\":\\\"zastavení provozu\\\",\\\"de\\\":\\\"kein Betrieb\\\",\\\"hr\\\":\\\"Nema usluge\\\",\\\"hu\\\":\\\"üzemszünet\\\",\\\"ro\\\":\\\"manevră interzisă\\\",\\\"sk\\\":\\\"zastavená prevádzka\\\",\\\"sr\\\":\\\"Без услуге\\\"}\",\"limitations\":[\"NOSERV\"],\"hindranceState\":0,\"stateMessage\":\"Published\",\"messageTypeMessage\":\"fairway message\",\"hindranceStateMessage\":\"Undetermined\",\"year\":\"2026\",\"versionId\":\"c5ec32c4-0fc9-42c0-8f9e-a4842aa0d863\",\"originator\":\"Waterkamer\",\"missingData\":false}",
-   "titelDe": "kein Betrieb - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)",
-   "mlt": "{\"nl\":\"geen bediening - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"fr\":\"Manoeuvre interrompue - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"en\":\"no service - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen (Willemstad)\",\"bg\":\"Няма обслужване - Hollandsch Diep naar de Schelde-Rijnverbinding, Krammer en Grevelingenmeer, Brug over benedenhoofd Volkeraksluizen ("
-  }
- ]
+ "details": []
 }
