@@ -220,7 +220,7 @@
     <div style="display:flex;gap:8px;align-items:center"><input id="r_abfahrt" type="datetime-local" style="flex:1"><button id="r_jetzt" style="font-size:15px;padding:8px 10px;margin:4px 0 0">Jetzt</button></div>
     <div style="text-align:center"><button id="r_los">Berechnen</button></div>
     <div id="r_ergebnis"></div>
-    <div class="klein">Ganzer Rhein von Rheinfelden/Basel bis Antwerpen. Strecke entlang der Fahrwasser-Mittellinie (OpenStreetMap), Schleusen pauschal mit ca. 30 Min. je Schleuse (am Oberrhein 10 Staustufen Kembs – Iffezheim). Staustrecke Basel – Iffezheim mit fester Mindesttiefe 3,00 m. Abladetiefe nach deinen Erfahrungswerten (Pegel + cm), wo keiner eingetragen ist: Fahrrinnentiefe = Tiefe bei GlW + (Pegel – GlW) nach ELWIS minus Sicherheitsabstand, bei Abfahrt jetzt mit den aktuellen Pegeln. Bei späterer Abfahrt mit der stündlichen Pegel-Vorhersage (PEGELONLINE/BfG) für die Uhrzeit, zu der du am jeweiligen Abschnitt bist – je Abschnitt der niedrigste vorhergesagte Wert während der Durchfahrt. Vorhersagen sind unsicher, besonders ab dem 3. Tag. Ladung linear zwischen Leer- und Maximaltiefgang geschätzt – maßgeblich ist der Eichschein. Abladetiefe und Sicherheitsabstand bleiben Entscheidung der Schiffsführung.</div>
+    <div class="klein">Ganzer Rhein von Rheinfelden/Basel bis Rotterdam, Amsterdam und Antwerpen, dazu die Hafenbecken in Duisburg, Rotterdam, Amsterdam und Antwerpen. Die Strecke wird auf dem Wasserweg entlang der Fahrwasser-Mittellinie (OpenStreetMap) gerechnet, auch aus Hafenbecken und Kanälen heraus. Schleusen pauschal mit ca. 30 Min. je Schleuse (Hochrhein Augst und Birsfelden, am Oberrhein 10 Staustufen Kembs – Iffezheim, dazu die Schleusen auf dem Weg nach Amsterdam und Antwerpen). Staustrecke Basel – Iffezheim mit fester Mindesttiefe 3,00 m. Abladetiefe nach deinen Erfahrungswerten (Pegel + cm), wo keiner eingetragen ist: Fahrrinnentiefe = Tiefe bei GlW + (Pegel – GlW) nach ELWIS minus Sicherheitsabstand, bei Abfahrt jetzt mit den aktuellen Pegeln. Bei späterer Abfahrt mit der stündlichen Pegel-Vorhersage (PEGELONLINE/BfG) für die Uhrzeit, zu der du am jeweiligen Abschnitt bist – je Abschnitt der niedrigste vorhergesagte Wert während der Durchfahrt. Vorhersagen sind unsicher, besonders ab dem 3. Tag. Ladung linear zwischen Leer- und Maximaltiefgang geschätzt – maßgeblich ist der Eichschein. Abladetiefe und Sicherheitsabstand bleiben Entscheidung der Schiffsführung.</div>
   </details>
 
   <!-- Brückenbereich ausgeblendet, bis die amtlichen Werte aus dem Periskal eingetragen sind -->
@@ -2596,6 +2596,20 @@ function schiffSymbol(t){
 }
 // EuRIS gibt bei manchen Schiffen den Namen nicht frei, dann steht dort nur „Track 123456“
 function ohneName(t){ return !t.name || /^track\s*\d+$/i.test(String(t.name).trim()); }
+// Eigene Namen für Schiffe: nur auf diesem Handy gespeichert, nach der EuRIS-Nummer des Schiffs
+let eigeneSchiffNamen = (()=>{ try { return JSON.parse(localStorage.getItem('schiffnamen') || '{}') || {}; } catch(e) { return {}; } })();
+function eigenerName(t){ return t.trackId != null ? eigeneSchiffNamen[String(t.trackId)] : null; }
+document.addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('.schiffname') : null;
+  if (!b) return;
+  const id = b.dataset.id, alt = eigeneSchiffNamen[id] || '';
+  const neu = prompt('Eigener Name für dieses Schiff (leer lassen = löschen).\nWird nur auf diesem Handy gespeichert.', alt);
+  if (neu === null) return;
+  if (neu.trim()) eigeneSchiffNamen[id] = neu.trim().slice(0, 40); else delete eigeneSchiffNamen[id];
+  try { localStorage.setItem('schiffnamen', JSON.stringify(eigeneSchiffNamen)); } catch(err) {}
+  if (karte) karte.closePopup();
+  schiffeZeit = 0; holeSchiffe();
+});
 async function holeSchiffe(){
   const el = $('k_schiffe');
   if (!karte || !schiffSchicht) return;
@@ -2622,14 +2636,16 @@ async function holeSchiffe(){
       const masse = t.length ? Math.round(t.length) + (t.beam ? ' × ' + String(Math.round(t.beam * 10) / 10).replace('.', ',') : '') + ' m' : '';
       const zeit = t.positionMeasuredAt ? new Date(t.positionMeasuredAt).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : '';
       L.marker([t.lat, t.lon], {icon: schiffSymbol(t), keyboard: false})
-        .bindPopup((ohneName(t) ? '<i>Name nicht freigegeben</i>' : '<b>' + escB(t.name) + '</b>') + (masse ? '<br>' + masse : '') + '<br>' + (t.isMoving ? 'in Fahrt' : 'liegt / steht') +
+        .bindPopup((eigenerName(t) ? '<b>' + escB(eigenerName(t)) + '</b> <span class="klein">(dein Name' + (ohneName(t) ? '' : ', bei EuRIS: ' + escB(t.name)) + ')</span>'
+            : ohneName(t) ? '<i>Name nicht freigegeben</i>' : '<b>' + escB(t.name) + '</b>') + (masse ? '<br>' + masse : '') + '<br>' + (t.isMoving ? 'in Fahrt' : 'liegt / steht') +
           (t.numberOfCones > 0 ? '<br>' + t.numberOfCones + ' blaue' + (t.numberOfCones > 1 ? ' Kegel' : 'r Kegel') : '') +
-          (t.eni ? '<br>ENI ' + escB(t.eni) : '') + (zeit ? '<br><span class="klein">Position von ' + zeit + ' Uhr</span>' : ''))
+          (t.eni ? '<br>ENI ' + escB(t.eni) : '') + (zeit ? '<br><span class="klein">Position von ' + zeit + ' Uhr</span>' : '') +
+          (t.trackId != null ? '<br><button class="schiffname" data-id="' + escB(String(t.trackId)) + '" style="margin-top:6px;font-size:14px;padding:4px 8px">✏️ ' + (eigenerName(t) ? 'Namen ändern' : 'Namen eintragen') + '</button>' : ''))
         .addTo(schiffSchicht);
       n++;
     }
     schiffeZeit = Date.now();
-    const ohne = liste.filter(t => t.lat != null && !t.isLost && ohneName(t)).length;
+    const ohne = liste.filter(t => t.lat != null && !t.isLost && ohneName(t) && !eigenerName(t)).length;
     el.textContent = n + ' andere Schiffe im Ausschnitt' + (ohne ? ' (' + ohne + ' ohne freigegebenen Namen)' : '') + ' · Stand ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' · Quelle: EuRIS';
   } catch(e){
     el.textContent = 'Andere Schiffe: gerade nicht abrufbar' + (e instanceof TypeError ? ' (keine Verbindung?)' : ' (' + e.message + ')') + '.';
