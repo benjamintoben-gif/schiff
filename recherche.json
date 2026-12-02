@@ -1,5787 +1,1514 @@
 {
- "zeit": "2026-12-02T17:43:15.190Z",
+ "zeit": "2026-12-02T18:24:26.213Z",
  "euris": {
-  "docSeite": {
+  "Tracks_v3": {
    "status": 200,
-   "links": [
-    "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.18.3/swagger-ui-bundle.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.18.3/swagger-ui-standalone-preset.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.18.3/swagger-ui.css",
-    "swagger-ui",
-    "/swagger/docs/AisTracks",
-    "/swagger/docs/ApiTokenManagement_v1",
-    "/swagger/docs/ArcGIS_v1",
-    "/swagger/docs/AreaOfCompetence_v1",
-    "/swagger/docs/Berth_v2",
-    "/swagger/docs/Bridge_v1",
-    "/swagger/docs/BridgeArea_v1",
-    "/swagger/docs/Fairway_v1",
-    "/swagger/docs/Fairway_v2",
-    "/swagger/docs/Hydrometeo_v1",
-    "/swagger/docs/Hydrometeo_v2",
-    "/swagger/docs/Hydrometeo_v3",
-    "/swagger/docs/IENC_v1",
-    "/swagger/docs/IENC_v3",
-    "/swagger/docs/ImportData_v1",
-    "/swagger/docs/Locks_v2",
-    "/swagger/docs/Mailinglist_v2",
-    "/swagger/docs/MessageInbox_v1",
-    "/swagger/docs/MessageInbox_v3",
-    "/swagger/docs/Node_v1",
-    "/swagger/docs/NtS_v2",
-    "/swagger/docs/NtS_v3",
-    "/swagger/docs/ObjectStatus_v1",
-    "/swagger/docs/ObjectStatus_v3",
-    "/swagger/docs/OperationTimes_v1",
-    "/swagger/docs/OperationTimes_v3",
-    "/swagger/docs/Ports_v1",
-    "/swagger/docs/Rdocal_v1",
-    "/swagger/docs/RISIndex_v2",
-    "/swagger/docs/RouteImpactLine_v1",
-    "/swagger/docs/RouteImpactLines_v3",
-    "/swagger/docs/RouteImpactPoint_v1",
-    "/swagger/docs/RouteImpactPoints_v3",
-    "/swagger/docs/SailingSpeed_v1",
-    "/swagger/docs/Sublock_v1",
-    "/swagger/docs/SupplyStatusProviders_v1",
-    "/swagger/docs/Terminals_v1",
-    "/swagger/docs/Tides_v1",
-    "/swagger/docs/Tracks_v2",
-    "/swagger/docs/Tracks_v3",
-    "/swagger/docs/Voyage_v1",
-    "/swagger/docs/Voyages_v3",
-    "https://www.eurisportal.eu/routing/swagger/docs/RoutingWebService_V2",
-    "https://www.eurisportal.eu/routing/swagger/docs/RoutingWebService_V1",
-    "#swagger-ui"
-   ]
-  },
-  "versuche": [
-   {
-    "url": "/visuris/api/swagger/v1/swagger.json",
-    "status": 200,
-    "typ": "text/html; charset=utf-8"
-   },
-   {
-    "url": "/swagger/v1/swagger.json",
-    "status": 200,
-    "typ": "text/html; charset=utf-8"
-   },
-   {
-    "url": "/visuris/swagger/v1/swagger.json",
-    "status": 404,
-    "typ": "application/xml"
-   },
-   {
-    "url": "/visuris/api/swagger/docs/v1",
-    "status": 200,
-    "typ": "text/html; charset=utf-8"
-   },
-   {
-    "url": "/visuris/api/openapi.json",
-    "status": 200,
-    "typ": "text/html; charset=utf-8"
-   },
-   {
-    "url": "/api/swagger/v1/swagger.json",
-    "status": 200,
-    "typ": "text/html; charset=utf-8"
-   },
-   {
-    "url": "/visuris/api/swagger.json",
-    "status": 200,
-    "typ": "text/html; charset=utf-8"
-   }
-  ],
-  "docAnfang": "<!DOCTYPE html>\r\n<html>\r\n<head>\r\n    <title>VisuRIS Swagger UI</title>\r\n    <meta charset=\"UTF-8\">\r\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.18.3/swagger-ui-bundle.js\"></script>\r\n    <script src=\"https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.18.3/swagger-ui-standalone-preset.js\"></script>\r\n    <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.18.3/swagger-ui.css\">\r\n</head>\r\n<body>\r\n    <div id=\"swagger-ui\"></div>\r\n    <script>\r\n        const ui = SwaggerUIBundle({\r\n            urls: [{\"url\":\"/swagger/docs/AisTracks\",\"name\":\"AisTracks\"},{\"url\":\"/swagger/docs/ApiTokenManagement_v1\",\"name\":\"ApiTokenManagement_v1\"},{\"url\":\"/swagger/docs/ArcGIS_v1\",\"name\":\"ArcGIS_v1\"},{\"url\":\"/swagger/docs/AreaOfCompetence_v1\",\"name\":\"AreaOfCompetence_v1\"},{\"url\":\"/swagger/docs/Berth_v2\",\"name\":\"Berth_v2\"},{\"url\":\"/swagger/docs/Bridge_v1\",\"name\":\"Bridge_v1\"},{\"url\":\"/swagger/docs/BridgeArea_v1\",\"name\":\"BridgeArea_v1\"},{\"url\":\"/swagger/docs/Fairway_v1\",\"name\":\"Fairway_v1\"},{\"url\":\"/swagger/docs/Fairway_v2\",\"name\":\"Fairway_v2\"},{\"url\":\"/swagger/docs/Hydrometeo_v1\",\"name\":\"Hydrometeo_v1\"},{\"url\":\"/swagger/docs/Hydrometeo_v2\",\"name\":\"Hydrometeo_v2\"},{\"url\":\"/swagger/docs/Hydrometeo_v3\",\"name\":\"Hydrometeo_v3\"},{\"url\":\"/swagger/docs/IENC_v1\",\"name\":\"IENC_v1\"},{\"url\":\"/swagger/docs/IENC_v3\",\"name\":\"IENC_v3\"},{\"url\":\"/swagger/docs/ImportData_v1\",\"name\":\"ImportData_v1\"},{\"url\":\"/swagger/docs/Locks_v2\",\"name\":\"Locks_v2\"},{\"url\":\"/swagger/docs/Mailinglist_v2\",\"name\":\"Mailinglist_v2\"},{\"url\":\"/swagger/docs/MessageInbox_v1\",\"name\":\"MessageInbox_v1\"},{\"url\":\"/swagger/docs/MessageInbox_v3\",\"name\":\"MessageInbox_v3\"},{\"url\":\"/swagger/docs/Node_v1\",\"name\":\"Node_v1\"},{\"url\":\"/swagger/docs/NtS_v2\",\"name\":\"NtS_v2\"},{\"url\":\"/swagger/docs/NtS_v3\",\"name\":\"NtS_v3\"},{\"url\":\"/swagger/docs/ObjectStatus_v1\",\"name\":\"ObjectStatus_v1\"},{\"url\":\"/swagger/docs/ObjectStatus_v3\",\"name\":\"ObjectStatus_v3\"},{\"url\":\"/swagger/docs/OperationTimes_v1\",\"name\":\"OperationTimes_v1\"},{\"url\":\"/swagger/docs/OperationTimes_v3\",\"name\":\"OperationTimes_v3\"},{\"url\":\"/swagger/docs/Ports_v1\",\"name\":\"Ports_v1\"},{\"url\":\"/swagger/docs/Rdocal_v1\",\"name\":\"Rdocal_v1\"},{\"url\":\"/swagger/docs/RISIndex_v2\",\"name\":\"RISIndex_v2\"},{\"url\":\"/swagger/docs/RouteImpactLine_v1\",\"name\":\"RouteImpactLine_v1\"},{\"url\":\"/swagger/docs/RouteImpactLines_v3\",\"name\":\"RouteImpactLines_v3\"},{\"url\":\"/swagger/docs/RouteImpactPoint_v1\",\"name\":\"RouteImpactPoint_v1\"},{\"url\":\"/swagger/docs/RouteImpactPoints_v3\",\"name\":\"RouteImpactPoints_v3\"},{\"url\":\"/swagger/docs/SailingSpeed_v1\",\"name\":\"SailingSpeed_v1\"},{\"url\":\"/swagger/docs/Sublock_v1\",\"name\":\"Sublock_v1\"},{\"url\":\"/swagger/docs/SupplyStatusProviders_v1\",\"name\":\"SupplyStatusProviders_v1\"},{\"url\":\"/swagger/docs/Terminals_v1\",\"name\":\"Terminals_v1\"},{\"url\":\"/swagger/docs/Tides_v1\",\"name\":\"Tides_v1\"},{\"url\":\"/swagger/docs/Tracks_v2\",\"name\":\"Tracks_v2\"},{\"url\":\"/swagger/docs/Tracks_v3\",\"name\":\"Tracks_v3\"},{\"url\":\"/swagger/docs/Voyage_v1\",\"name\":\"Voyag",
-  "tests": []
- },
- "haefen": {
-  "duisburg": {
-   "wasserwege": {
-    "Ruhr": {
-     "art": "river",
-     "cemt": "Va",
-     "anzahl": 10,
-     "mitte": [
-      51.4496052,
-      6.7908754
+   "server": "www.eurisportal.eu",
+   "wege": {
+    "GET /api/v3/tracks/bounding-box": {
+     "text": "Get tracks by bounding box (V3)",
+     "parameter": [
+      "minLon*(query):number – Minimum longitude of the bounding box (WSG 84)",
+      "minLat*(query):number – Minimum latitude of the bounding box (WSG 84)",
+      "maxLon*(query):number – Maximum longitude of the bounding box (WSG 84)",
+      "maxLat*(query):number – Maximum latitude of the bounding box (WSG 84)",
+      "pageSize(query):integer – Amount of items to be returned",
+      "skip(query):integer – Amount of items to be skipped"
      ]
     },
-    "Emscher": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.5113595,
-      6.8212512
+    "GET /api/v3/tracks/fairway-section": {
+     "text": "Get tracks by fairway section",
+     "parameter": [
+      "sectionCode*(query):string – The section code",
+      "hectomFrom*(query):integer – The starting hectometer",
+      "hectomTo*(query):integer – The ending hectometer"
      ]
     },
-    "Kleine Emscher": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 10,
-     "mitte": [
-      51.5208603,
-      6.7333092
-     ]
+    "GET /api/v3/tracks/followed": {
+     "text": "Get followed tracks for the current user",
+     "parameter": []
     },
-    "Anger": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.3616267,
-      6.7416231
-     ]
-    },
-    "Rhein-Herne-Kanal": {
-     "art": "canal",
-     "cemt": "Vb",
-     "anzahl": 7,
-     "mitte": [
-      51.4665111,
-      6.7998287
-     ]
-    },
-    "Verbindungskanal zur Ruhr": {
-     "art": "canal",
-     "cemt": "Vb",
-     "anzahl": 1,
-     "mitte": [
-      51.4518676,
-      6.7831831
-     ]
-    },
-    "Ruhr-Schifffahrtskanal": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.4451087,
-      6.8137674
-     ]
-    },
-    "kleine Emscher": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.5202156,
-      6.7252478
-     ]
-    },
-    "Hafenkanal": {
-     "art": "canal",
-     "cemt": "Vb",
-     "anzahl": 1,
-     "mitte": [
-      51.4499247,
-      6.7442806
-     ]
-    },
-    "Eisenbahnhafen": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.4584799,
-      6.7280588
-     ]
-    },
-    "Vinckekanal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.4532526,
-      6.7385864
-     ]
-    },
-    "Werfthafen": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.4515562,
-      6.7411665
-     ]
-    },
-    "Außenhafen": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.4294749,
-      6.7385788
-     ]
-    },
-    "Innenhafen": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.4368197,
-      6.7595742
-     ]
-    },
-    "Parallelhafen": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.4293579,
-      6.7287546
-     ]
-    },
-    "Rhein": {
-     "art": "river",
-     "cemt": "VIc",
-     "anzahl": 4,
-     "mitte": [
-      51.3613817,
-      6.6960638
-     ]
+    "GET /api/v3/tracks/owned": {
+     "text": "Get owned tracks for the current user",
+     "parameter": []
     }
    },
-   "wasserwegeOhneName": 15,
-   "becken": [
+   "sicherheit": {
+    "VisuRIS_ClientCredentials": {
+     "type": "oauth2",
+     "description": "This API uses OAuth 2 with the client credentials grant flow. [More info](https://oauth.net/2/)",
+     "flow": "application",
+     "tokenUrl": "https://authgw.eurisportal.eu/realms/connect/token",
+     "scopes": {
+      "visuris.full_access": "VisuRIS full acccess scope"
+     }
+    },
+    "VisuRIS_AuthorizationCode": {
+     "type": "oauth2",
+     "description": "This API uses OAuth 2 with the authorization code grant flow. [More info](https://oauth.net/2/)",
+     "flow": "accessCode",
+     "authorizationUrl": "https://authgw.eurisportal.eu/realms/connect/authorize",
+     "tokenUrl": "https://authgw.eurisportal.eu/realms/connect/token",
+     "scopes": {
+      "visuris.full_access": "VisuRIS full acccess scope"
+     }
+    },
+    "Bearer": {
+     "type": "apiKey",
+     "description": "JWT Authorization header using the Bearer scheme. Example: 'Authorization: Bearer {token}'",
+     "name": "Authorization",
+     "in": "header"
+    }
+   },
+   "schemas": [
+    "Microsoft.AspNet.OData.PageResult[BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.API.DTOs.BoundingBoxCompactTrack_v3]",
+    "BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.API.DTOs.BoundingBoxCompactTrack_v3"
+   ],
+   "tests": [
     {
-     "name": "Außenhafen",
-     "typ": "harbour",
-     "lat": 51.42945,
-     "lon": 6.73978
+     "weg": "/api/v3/tracks/bounding-box",
+     "abfrage": "minLon=6.68&minLat=51.40&maxLon=6.80&maxLat=51.48",
+     "mitToken": false,
+     "status": 200,
+     "aufbau": {
+      "items": {
+       "liste": 94,
+       "erstes": {
+        "trackId": "string",
+        "name": "string",
+        "callSign": "object",
+        "mmsi": "number",
+        "eni": "object",
+        "imo": "number",
+        "ernBarge": "object",
+        "firstReceptionOfBaseStationAt": "string",
+        "matchId": "string",
+        "isAcquired": "boolean",
+        "sailingStatus": "number",
+        "numberOfCones": "number",
+        "dangerousGoods": "number",
+        "aisShipType": "number",
+        "eriShipType": "number",
+        "sailingLicense": "number",
+        "sailingLicenseNumber": "object",
+        "waterwayVignetteNumber": "object",
+        "lat": "number",
+        "lon": "number",
+        "navigationalStatus": "number",
+        "length": "number",
+        "beam": "number",
+        "dimensionA": "number",
+        "dimensionB": "number",
+        "dimensionC": "number",
+        "dimensionD": "number",
+        "courseGround": "number",
+        "speedGround": "number",
+        "positionMeasuredAt": "string",
+        "isLost": "boolean",
+        "isMoving": "boolean",
+        "isrsPosition": "string",
+        "isrsPositionName": "string",
+        "direction": "number",
+        "activeCommonDenominator": "object",
+        "linkId": "object",
+        "defaultPrivacyClass": "number",
+        "privacyClass": "number",
+        "viewerIsOwner": "boolean"
+       }
+      },
+      "nextPageLink": "object",
+      "count": "number"
+     }
     },
     {
-     "name": "Becken A",
-     "typ": "harbour",
-     "lat": 51.45187,
-     "lon": 6.7559
+     "weg": "/api/v3/tracks/bounding-box",
+     "abfrage": "minLon=6.68&minLat=51.40&maxLon=6.80&maxLat=51.48",
+     "mitToken": true,
+     "status": 200,
+     "aufbau": {
+      "items": {
+       "liste": 94,
+       "erstes": {
+        "trackId": "string",
+        "name": "string",
+        "callSign": "object",
+        "mmsi": "number",
+        "eni": "object",
+        "imo": "number",
+        "ernBarge": "object",
+        "firstReceptionOfBaseStationAt": "string",
+        "matchId": "string",
+        "isAcquired": "boolean",
+        "sailingStatus": "number",
+        "numberOfCones": "number",
+        "dangerousGoods": "number",
+        "aisShipType": "number",
+        "eriShipType": "number",
+        "sailingLicense": "number",
+        "sailingLicenseNumber": "object",
+        "waterwayVignetteNumber": "object",
+        "lat": "number",
+        "lon": "number",
+        "navigationalStatus": "number",
+        "length": "number",
+        "beam": "number",
+        "dimensionA": "number",
+        "dimensionB": "number",
+        "dimensionC": "number",
+        "dimensionD": "number",
+        "courseGround": "number",
+        "speedGround": "number",
+        "positionMeasuredAt": "string",
+        "isLost": "boolean",
+        "isMoving": "boolean",
+        "isrsPosition": "string",
+        "isrsPositionName": "string",
+        "direction": "number",
+        "activeCommonDenominator": "object",
+        "linkId": "object",
+        "defaultPrivacyClass": "number",
+        "privacyClass": "number",
+        "viewerIsOwner": "boolean"
+       }
+      },
+      "nextPageLink": "object",
+      "count": "number"
+     }
     },
     {
-     "name": "Becken B",
-     "typ": "harbour",
-     "lat": 51.4524,
-     "lon": 6.76213
+     "weg": "/api/v3/tracks/fairway-section",
+     "uebersprungen": "Pflichtparameter unbekannt"
     },
     {
-     "name": "Becken C",
-     "typ": "harbour",
-     "lat": 51.45367,
-     "lon": 6.77041
+     "weg": "/api/v3/tracks/followed",
+     "abfrage": "",
+     "mitToken": false,
+     "status": 401,
+     "aufbau": {
+      "message": "string"
+     }
     },
     {
-     "name": "Bunkerhafen",
-     "typ": "harbour",
-     "lat": 51.45297,
-     "lon": 6.74305
+     "weg": "/api/v3/tracks/followed",
+     "abfrage": "",
+     "mitToken": true,
+     "status": 200,
+     "aufbau": {
+      "liste": 0,
+      "erstes": null
+     }
     },
     {
-     "name": "Eisenbahnhafen",
-     "typ": "harbour",
-     "lat": 51.4586,
-     "lon": 6.7292
+     "weg": "/api/v3/tracks/owned",
+     "abfrage": "",
+     "mitToken": false,
+     "status": 401,
+     "aufbau": {
+      "message": "string"
+     }
     },
     {
-     "name": "Eisenbahnhafen",
-     "typ": "harbour",
-     "lat": 51.45639,
-     "lon": 6.71872
-    },
-    {
-     "name": "Hafen Mevissen",
-     "typ": "river",
-     "lat": 51.43354,
-     "lon": 6.71119
-    },
-    {
-     "name": "Hafenmund",
-     "typ": "harbour",
-     "lat": 51.45426,
-     "lon": 6.72885
-    },
-    {
-     "name": "Hansegracht",
-     "typ": "canal",
-     "lat": 51.44003,
-     "lon": 6.77021
-    },
-    {
-     "name": "Holzgracht",
-     "typ": "canal",
-     "lat": 51.44085,
-     "lon": 6.77285
-    },
-    {
-     "name": "Innenhafen",
-     "typ": "harbour",
-     "lat": 51.43769,
-     "lon": 6.76043
-    },
-    {
-     "name": "Kanalhafen",
-     "typ": "harbour",
-     "lat": 51.45333,
-     "lon": 6.78305
-    },
-    {
-     "name": "Kühlbecken",
-     "typ": "basin",
-     "lat": 51.48131,
-     "lon": 6.78338
-    },
-    {
-     "name": "Kühlbecken 2",
-     "typ": "basin",
-     "lat": 51.48174,
-     "lon": 6.78322
-    },
-    {
-     "name": "Kultushafen",
-     "typ": "harbour",
-     "lat": 51.40701,
-     "lon": 6.7486
-    },
-    {
-     "name": "Nordhafen Walsum",
-     "typ": "harbour",
-     "lat": 51.52987,
-     "lon": 6.70437
-    },
-    {
-     "name": "Oberhausen-Lirich",
-     "typ": "dock",
-     "lat": 51.47725,
-     "lon": 6.81132
-    },
-    {
-     "name": "Parallelhafen",
-     "typ": "harbour",
-     "lat": 51.42938,
-     "lon": 6.73183
-    },
-    {
-     "name": "Rheinpreußenhafen",
-     "typ": "harbour",
-     "lat": 51.45964,
-     "lon": 6.71987
-    },
-    {
-     "name": "Rheinpreußenhafen",
-     "typ": "harbour",
-     "lat": 51.45842,
-     "lon": 6.71488
-    },
-    {
-     "name": "Ruhrhafen Neuenkamp",
-     "typ": "harbour",
-     "lat": 51.44287,
-     "lon": 6.74062
-    },
-    {
-     "name": "Schleuse Duisburg Meiderich",
-     "typ": "basin",
-     "lat": 51.45106,
-     "lon": 6.7756
-    },
-    {
-     "name": "Speichergracht",
-     "typ": "canal",
-     "lat": 51.44024,
-     "lon": 6.77151
-    },
-    {
-     "name": "Südhafen",
-     "typ": "harbour",
-     "lat": 51.45475,
-     "lon": 6.74863
-    },
-    {
-     "name": "Südhafen",
-     "typ": "harbour",
-     "lat": 51.4023,
-     "lon": 6.74741
-    },
-    {
-     "name": "Südhafen Walsum",
-     "typ": "river",
-     "lat": 51.51739,
-     "lon": 6.72174
-    },
-    {
-     "name": "Werfthafen",
-     "typ": "harbour",
-     "lat": 51.45174,
-     "lon": 6.74056
-    },
-    {
-     "name": "Werkshafen HKM",
-     "typ": "harbour",
-     "lat": 51.37393,
-     "lon": 6.71713
-    },
-    {
-     "name": "Werkshafen Rütgers",
-     "typ": "harbour",
-     "lat": 51.4731,
-     "lon": 6.80542
-    },
-    {
-     "name": "Werkshafen Schwelgern",
-     "typ": "river",
-     "lat": 51.50697,
-     "lon": 6.72894
-    },
-    {
-     "name": "Zyklator",
-     "typ": "basin",
-     "lat": 51.48951,
-     "lon": 6.72899
-    },
-    {
-     "name": "Zyklator",
-     "typ": "basin",
-     "lat": 51.48939,
-     "lon": 6.7294
+     "weg": "/api/v3/tracks/owned",
+     "abfrage": "",
+     "mitToken": true,
+     "status": 200,
+     "aufbau": {
+      "liste": 0,
+      "erstes": null
+     }
     }
    ]
   },
-  "antwerpen": {
-   "wasserwege": "Fehler",
-   "becken": [
+  "Tracks_v2": {
+   "status": 200,
+   "server": "www.eurisportal.eu",
+   "wege": {
+    "GET /visuris/api/TracksV2/GetTracksByBBox": {
+     "text": "",
+     "parameter": [
+      "getTracksByBBoxRequest.minLongitude(query):number – Gets or sets the minimum longitude of the bounding box.",
+      "getTracksByBBoxRequest.minLatitude(query):number – Gets or sets the minimum latitude of the bounding box.",
+      "getTracksByBBoxRequest.maxLongitude(query):number – Gets or sets the maximum longitude of the bounding box.",
+      "getTracksByBBoxRequest.maxLatitude(query):number – Gets or sets the maximum latitude of the bounding box.",
+      "getTracksByBBoxRequest.pageSize(query):integer – Gets or sets the page size of the items to request (max allowed = 100).",
+      "getTracksByBBoxRequest.skip(query):integer – Gets or sets how many items to skip."
+     ]
+    },
+    "GET /visuris/api/TracksV2/GetTracksByBBoxV2": {
+     "text": "Get tracks by bounding box (V2)",
+     "parameter": [
+      "minLon*(query):number – Minimum longitude of the bounding box (WSG 84)",
+      "minLat*(query):number – Minimum latitude of the bounding box (WSG 84)",
+      "maxLon*(query):number – Maximum longitude of the bounding box (WSG 84)",
+      "maxLat*(query):number – Maximum latitude of the bounding box (WSG 84)",
+      "pageSize(query):integer – Amount of items to be returned",
+      "skip(query):integer – Amount of items to be skipped"
+     ]
+    },
+    "GET /visuris/api/TracksV2/GetTracksBySection": {
+     "text": "Get tracks by fairway section",
+     "parameter": [
+      "getTracksBySectionRequest.sectionCode(query):string – Gets or sets the section code. (country code + FWCode).\r\nCountry code and FWCode can be received from GetFairways (Fairw",
+      "getTracksBySectionRequest.hectomFrom(query):integer – Gets or sets the from hectom (optional).",
+      "getTracksBySectionRequest.hectomTo(query):integer – Gets or sets the to hectom (optional)."
+     ]
+    },
+    "GET /visuris/api/TracksV2/GetFollowedTracks": {
+     "text": "Get followed tracks",
+     "parameter": []
+    },
+    "GET /visuris/api/TracksV2/GetOwnedTracks": {
+     "text": "Get user owned tracks",
+     "parameter": []
+    }
+   },
+   "sicherheit": {
+    "VisuRIS_ClientCredentials": {
+     "type": "oauth2",
+     "description": "This API uses OAuth 2 with the client credentials grant flow. [More info](https://oauth.net/2/)",
+     "flow": "application",
+     "tokenUrl": "https://authgw.eurisportal.eu/realms/connect/token",
+     "scopes": {
+      "visuris.full_access": "VisuRIS full acccess scope"
+     }
+    },
+    "VisuRIS_AuthorizationCode": {
+     "type": "oauth2",
+     "description": "This API uses OAuth 2 with the authorization code grant flow. [More info](https://oauth.net/2/)",
+     "flow": "accessCode",
+     "authorizationUrl": "https://authgw.eurisportal.eu/realms/connect/authorize",
+     "tokenUrl": "https://authgw.eurisportal.eu/realms/connect/token",
+     "scopes": {
+      "visuris.full_access": "VisuRIS full acccess scope"
+     }
+    },
+    "Bearer": {
+     "type": "apiKey",
+     "description": "JWT Authorization header using the Bearer scheme. Example: 'Authorization: Bearer {token}'",
+     "name": "Authorization",
+     "in": "header"
+    }
+   },
+   "schemas": [
+    "BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.GetTracksByBBoxRequest",
+    "Microsoft.AspNet.OData.PageResult[BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.API.DTOs.CompactTrack]",
+    "BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.API.DTOs.CompactTrack",
+    "Microsoft.AspNet.OData.PageResult[BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.BoundingBoxCompactTrack]",
+    "BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.BoundingBoxCompactTrack",
+    "BE.FlaRIS.VisuRIS.AWF.Apps.VisuRIS.GetTracksBySectionRequest"
+   ],
+   "tests": [
     {
-     "name": "Albertdok",
-     "typ": "harbour",
-     "lat": 51.25434,
-     "lon": 4.39925
+     "weg": "/visuris/api/TracksV2/GetTracksByBBox",
+     "abfrage": "getTracksByBBoxRequest.minLongitude=6.68&getTracksByBBoxRequest.minLatitude=51.40&getTracksByBBoxRequest.maxLongitude=6.80&getTracksByBBoxRequest.maxLatitude=51.48&getTracksByBBoxRequest.pageSize=6.68%2C51.40%2C6.80%2C51.48&getTracksByBBoxRequest.skip=6.68%2C51.40%2C6.80%2C51.48",
+     "mitToken": false,
+     "status": 200,
+     "aufbau": {
+      "items": {
+       "liste": 94,
+       "erstes": {
+        "trackID": "string",
+        "name": "string",
+        "callSign": "object",
+        "mmsi": "number",
+        "eni": "object",
+        "imo": "number",
+        "ern": "object",
+        "recTS": "string",
+        "matchID": "string",
+        "rt": "boolean",
+        "st": "number",
+        "hc": "number",
+        "dg": "number",
+        "aismst": "number",
+        "erist": "number",
+        "vg": "number",
+        "vgnr": "object",
+        "wvNr": "object",
+        "linkID": "object",
+        "defaultPrivacyClass": "number",
+        "privacyClass": "number",
+        "owned": "boolean"
+       }
+      },
+      "nextPageLink": "object",
+      "count": "number"
+     }
     },
     {
-     "name": "Amerikadok",
-     "typ": "harbour",
-     "lat": 51.24557,
-     "lon": 4.39769
+     "weg": "/visuris/api/TracksV2/GetTracksByBBox",
+     "abfrage": "getTracksByBBoxRequest.minLongitude=6.68&getTracksByBBoxRequest.minLatitude=51.40&getTracksByBBoxRequest.maxLongitude=6.80&getTracksByBBoxRequest.maxLatitude=51.48&getTracksByBBoxRequest.pageSize=6.68%2C51.40%2C6.80%2C51.48&getTracksByBBoxRequest.skip=6.68%2C51.40%2C6.80%2C51.48",
+     "mitToken": true,
+     "status": 200,
+     "aufbau": {
+      "items": {
+       "liste": 94,
+       "erstes": {
+        "trackID": "string",
+        "name": "string",
+        "callSign": "object",
+        "mmsi": "number",
+        "eni": "object",
+        "imo": "number",
+        "ern": "object",
+        "recTS": "string",
+        "matchID": "string",
+        "rt": "boolean",
+        "st": "number",
+        "hc": "number",
+        "dg": "number",
+        "aismst": "number",
+        "erist": "number",
+        "vg": "number",
+        "vgnr": "object",
+        "wvNr": "object",
+        "linkID": "object",
+        "defaultPrivacyClass": "number",
+        "privacyClass": "number",
+        "owned": "boolean"
+       }
+      },
+      "nextPageLink": "object",
+      "count": "number"
+     }
     },
     {
-     "name": "Asiadok",
-     "typ": "harbour",
-     "lat": 51.23572,
-     "lon": 4.41856
+     "weg": "/visuris/api/TracksV2/GetTracksByBBoxV2",
+     "abfrage": "minLon=6.68&minLat=51.40&maxLon=6.80&maxLat=51.48",
+     "mitToken": false,
+     "status": 200,
+     "aufbau": {
+      "items": {
+       "liste": 94,
+       "erstes": {
+        "trackID": "string",
+        "name": "string",
+        "callSign": "object",
+        "mmsi": "number",
+        "eni": "object",
+        "imo": "number",
+        "ern": "object",
+        "recTS": "string",
+        "matchID": "string",
+        "rt": "boolean",
+        "st": "number",
+        "hc": "number",
+        "dg": "number",
+        "aismst": "number",
+        "erist": "number",
+        "vg": "number",
+        "vgnr": "object",
+        "wvNr": "object",
+        "lat": "number",
+        "lon": "number",
+        "ns": "number",
+        "inlen": "number",
+        "inbm": "number",
+        "dimA": "number",
+        "dimB": "number",
+        "dimC": "number",
+        "dimD": "number",
+        "cog": "number",
+        "sog": "number",
+        "posTS": "string",
+        "lt": "boolean",
+        "moving": "boolean",
+        "positionISRS": "string",
+        "positionISRSName": "string",
+        "direction": "number",
+        "activeVoyageCommonDenominator": "object",
+        "linkID": "object",
+        "defaultPrivacyClass": "number",
+        "privacyClass": "number",
+        "owned": "boolean"
+       }
+      },
+      "nextPageLink": "object",
+      "count": "number"
+     }
     },
     {
-     "name": "Bevrijdingsdok",
-     "typ": "harbour",
-     "lat": 51.32594,
-     "lon": 4.32787
+     "weg": "/visuris/api/TracksV2/GetTracksByBBoxV2",
+     "abfrage": "minLon=6.68&minLat=51.40&maxLon=6.80&maxLat=51.48",
+     "mitToken": true,
+     "status": 200,
+     "aufbau": {
+      "items": {
+       "liste": 94,
+       "erstes": {
+        "trackID": "string",
+        "name": "string",
+        "callSign": "object",
+        "mmsi": "number",
+        "eni": "object",
+        "imo": "number",
+        "ern": "object",
+        "recTS": "string",
+        "matchID": "string",
+        "rt": "boolean",
+        "st": "number",
+        "hc": "number",
+        "dg": "number",
+        "aismst": "number",
+        "erist": "number",
+        "vg": "number",
+        "vgnr": "object",
+        "wvNr": "object",
+        "lat": "number",
+        "lon": "number",
+        "ns": "number",
+        "inlen": "number",
+        "inbm": "number",
+        "dimA": "number",
+        "dimB": "number",
+        "dimC": "number",
+        "dimD": "number",
+        "cog": "number",
+        "sog": "number",
+        "posTS": "string",
+        "lt": "boolean",
+        "moving": "boolean",
+        "positionISRS": "string",
+        "positionISRSName": "string",
+        "direction": "number",
+        "activeVoyageCommonDenominator": "object",
+        "linkID": "object",
+        "defaultPrivacyClass": "number",
+        "privacyClass": "number",
+        "owned": "boolean"
+       }
+      },
+      "nextPageLink": "object",
+      "count": "number"
+     }
     },
     {
-     "name": "Bonapartedok",
-     "typ": "harbour",
-     "lat": 51.22883,
-     "lon": 4.40393
+     "weg": "/visuris/api/TracksV2/GetTracksBySection",
+     "abfrage": "getTracksBySectionRequest.hectomFrom=2026-12-02T17%3A24%3A30.429Z",
+     "mitToken": false,
+     "status": 500,
+     "aufbau": {
+      "message": "string",
+      "exceptionMessage": "string",
+      "exceptionType": "string",
+      "stackTrace": "string"
+     }
     },
     {
-     "name": "Churchilldok",
-     "typ": "harbour",
-     "lat": 51.28062,
-     "lon": 4.36671
+     "weg": "/visuris/api/TracksV2/GetTracksBySection",
+     "abfrage": "getTracksBySectionRequest.hectomFrom=2026-12-02T17%3A24%3A30.429Z",
+     "mitToken": true,
+     "status": 500,
+     "aufbau": {
+      "message": "string",
+      "exceptionMessage": "string",
+      "exceptionType": "string",
+      "stackTrace": "string"
+     }
     },
     {
-     "name": "Deep Fountain",
-     "typ": "basin",
-     "lat": 51.20894,
-     "lon": 4.39386
+     "weg": "/visuris/api/TracksV2/GetFollowedTracks",
+     "abfrage": "",
+     "mitToken": false,
+     "status": 401,
+     "aufbau": {
+      "message": "string"
+     }
     },
     {
-     "name": "Derde Havendok",
-     "typ": "harbour",
-     "lat": 51.25902,
-     "lon": 4.40962
+     "weg": "/visuris/api/TracksV2/GetFollowedTracks",
+     "abfrage": "",
+     "mitToken": true,
+     "status": 200,
+     "aufbau": {
+      "liste": 0,
+      "erstes": null
+     }
     },
     {
-     "name": "Deurganckdok",
-     "typ": "canal",
-     "lat": 51.29192,
-     "lon": 4.26078
+     "weg": "/visuris/api/TracksV2/GetOwnedTracks",
+     "abfrage": "",
+     "mitToken": false,
+     "status": 401,
+     "aufbau": {
+      "message": "string"
+     }
     },
     {
-     "name": "Drydock 1",
-     "typ": "dock",
-     "lat": 51.25657,
-     "lon": 4.35234
-    },
-    {
-     "name": "Drydock 2",
-     "typ": "dock",
-     "lat": 51.25622,
-     "lon": 4.35254
-    },
-    {
-     "name": "Drydock 3",
-     "typ": "dock",
-     "lat": 51.25561,
-     "lon": 4.35295
-    },
-    {
-     "name": "Drydock 4",
-     "typ": "dock",
-     "lat": 51.25524,
-     "lon": 4.35325
-    },
-    {
-     "name": "Drydock 5",
-     "typ": "dock",
-     "lat": 51.25829,
-     "lon": 4.34997
-    },
-    {
-     "name": "drydock 6",
-     "typ": "dock",
-     "lat": 51.25187,
-     "lon": 4.35601
-    },
-    {
-     "name": "Duwvaart Schuildok",
-     "typ": "dock",
-     "lat": 51.30465,
-     "lon": 4.32925
-    },
-    {
-     "name": "Hansadok",
-     "typ": "harbour",
-     "lat": 51.26024,
-     "lon": 4.35059
-    },
-    {
-     "name": "Houtdok",
-     "typ": "harbour",
-     "lat": 51.2367,
-     "lon": 4.41322
-    },
-    {
-     "name": "Industriedok",
-     "typ": "harbour",
-     "lat": 51.24885,
-     "lon": 4.35123
-    },
-    {
-     "name": "Insteekdok 1",
-     "typ": "harbour",
-     "lat": 51.31666,
-     "lon": 4.30743
-    },
-    {
-     "name": "Insteekdok 2",
-     "typ": "harbour",
-     "lat": 51.32528,
-     "lon": 4.30161
-    },
-    {
-     "name": "Insteekdok 3",
-     "typ": "harbour",
-     "lat": 51.33785,
-     "lon": 4.29411
-    },
-    {
-     "name": "Jachthaven Linkeroever",
-     "typ": "harbour",
-     "lat": 51.23096,
-     "lon": 4.39326
-    },
-    {
-     "name": "Jachthaven Linkeroever",
-     "typ": "harbour",
-     "lat": 51.23039,
-     "lon": 4.39358
-    },
-    {
-     "name": "Jachthaven Willemdok",
-     "typ": "harbour",
-     "lat": 51.22877,
-     "lon": 4.40854
-    },
-    {
-     "name": "Kallosluis",
-     "typ": "lock",
-     "lat": 51.26384,
-     "lon": 4.27796
-    },
-    {
-     "name": "Kanaaldok B1",
-     "typ": "canal",
-     "lat": 51.29539,
-     "lon": 4.3322
-    },
-    {
-     "name": "Kanaaldok B2",
-     "typ": "canal",
-     "lat": 51.33043,
-     "lon": 4.30676
-    },
-    {
-     "name": "Kanaaldok B3",
-     "typ": "harbour",
-     "lat": 51.3586,
-     "lon": 4.2877
-    },
-    {
-     "name": "Kattendijkdok",
-     "typ": "harbour",
-     "lat": 51.23581,
-     "lon": 4.40709
-    },
-    {
-     "name": "Kattendijksluis",
-     "typ": "lock",
-     "lat": 51.23516,
-     "lon": 4.4044
-    },
-    {
-     "name": "Kempisch dok",
-     "typ": "harbour",
-     "lat": 51.23406,
-     "lon": 4.41545
-    },
-    {
-     "name": "Kieldrechtsluis",
-     "typ": "lock",
-     "lat": 51.2789,
-     "lon": 4.24761
-    },
-    {
-     "name": "Leopolddok",
-     "typ": "harbour",
-     "lat": 51.26023,
-     "lon": 4.36939
-    },
-    {
-     "name": "Lobroekdok",
-     "typ": "harbour",
-     "lat": 51.23182,
-     "lon": 4.43552
-    },
-    {
-     "name": "Marshalldok",
-     "typ": "harbour",
-     "lat": 51.26241,
-     "lon": 4.33152
-    },
-    {
-     "name": "Noordkasteeldok",
-     "typ": "harbour",
-     "lat": 51.24919,
-     "lon": 4.39113
-    },
-    {
-     "name": "Retentiebekken",
-     "typ": "basin",
-     "lat": 51.22063,
-     "lon": 4.34921
-    },
-    {
-     "name": "Retentiebekken",
-     "typ": "basin",
-     "lat": 51.21033,
-     "lon": 4.33837
-    },
-    {
-     "name": "Straatsburgdok",
-     "typ": "canal",
-     "lat": 51.24142,
-     "lon": 4.41399
-    },
-    {
-     "name": "Suezdok",
-     "typ": "harbour",
-     "lat": 51.24096,
-     "lon": 4.40628
-    },
-    {
-     "name": "Tweede Havendok",
-     "typ": "harbour",
-     "lat": 51.25457,
-     "lon": 4.41004
-    },
-    {
-     "name": "Verbindingsdok",
-     "typ": "harbour",
-     "lat": 51.2306,
-     "lon": 4.40719
-    },
-    {
-     "name": "Vierde Havendok",
-     "typ": "harbour",
-     "lat": 51.25437,
-     "lon": 4.37197
-    },
-    {
-     "name": "Vijfde Havendok",
-     "typ": "harbour",
-     "lat": 51.24828,
-     "lon": 4.37214
-    },
-    {
-     "name": "Waaslandkanaal",
-     "typ": "canal",
-     "lat": 51.26383,
-     "lon": 4.28329
-    },
-    {
-     "name": "Wachtdok Zandvliet",
-     "typ": "harbour",
-     "lat": 51.37161,
-     "lon": 4.30335
-    },
-    {
-     "name": "Willemdok",
-     "typ": "harbour",
-     "lat": 51.22902,
-     "lon": 4.40848
-    },
-    {
-     "name": "Zesde Havendok",
-     "typ": "harbour",
-     "lat": 51.27181,
-     "lon": 4.36019
+     "weg": "/visuris/api/TracksV2/GetOwnedTracks",
+     "abfrage": "",
+     "mitToken": true,
+     "status": 200,
+     "aufbau": {
+      "liste": 0,
+      "erstes": null
+     }
     }
    ]
   },
-  "rotterdam": {
-   "wasserwege": {
-    "Bree- of Lichtvoetswatering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9594719,
-      4.3158281
-     ]
-    },
-    "Oostgaag": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      51.9655058,
-      4.305201
-     ]
-    },
-    "Parkhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9034755,
-      4.4658703
-     ]
-    },
-    "Delfshavensche Schie": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 5,
-     "mitte": [
-      51.9138632,
-      4.4462129
-     ]
-    },
-    "Schie": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 3,
-     "mitte": [
-      51.9920657,
-      4.3710801
-     ]
-    },
-    "Oude Delftsche Schie": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9428498,
-      4.4178691
-     ]
-    },
-    "Gaag": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      51.9833054,
-      4.3197526
-     ]
-    },
-    "Berkelsche Zweth": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9696996,
-      4.411741
-     ]
-    },
-    "Boonervliet": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      51.9297058,
-      4.2933207
-     ]
-    },
-    "Middelvliet": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.9422735,
-      4.3108369
-     ]
-    },
-    "Noordvliet": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 6,
-     "mitte": [
-      51.942881,
-      4.3104641
-     ]
-    },
-    "Calandkanaal": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 5,
-     "mitte": [
-      51.9324891,
-      4.1719852
-     ]
-    },
-    "Beerkanaal": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9590881,
-      4.0850307
-     ]
-    },
-    "Hartelkanaal": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 7,
-     "mitte": [
-      51.8749434,
-      4.2632281
-     ]
-    },
-    "Nieuwe Maas": {
-     "art": "river",
-     "cemt": "VIc",
-     "anzahl": 5,
-     "mitte": [
-      51.9087511,
-      4.4766039
-     ]
-    },
-    "Oude Maas": {
-     "art": "river",
-     "cemt": "VIc",
-     "anzahl": 5,
-     "mitte": [
-      51.8278158,
-      4.4826829
-     ]
-    },
-    "Groeneveldsche of Monsterwatering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9848214,
-      4.2901827
-     ]
-    },
-    "Rotte": {
-     "art": "river",
-     "cemt": "0",
-     "anzahl": 8,
-     "mitte": [
-      51.9614494,
-      4.5233454
-     ]
-    },
-    "Kooitocht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9878694,
-      4.5428539
-     ]
-    },
-    "Bovenvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9866091,
-      4.4408787
-     ]
-    },
-    "Bernisse": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      51.8357537,
-      4.2672777
-     ]
-    },
-    "Scheepvaart- en Voedingskanaal": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 3,
-     "mitte": [
-      51.8679231,
-      4.2761221
-     ]
-    },
-    "Kromme Zweth": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9902017,
-      4.2528904
-     ]
-    },
-    "Zuidvliet": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9230644,
-      4.258793
-     ]
-    },
-    "Kromme Tocht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9745899,
-      4.5117967
-     ]
-    },
-    "Limiettocht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9893265,
-      4.5347756
-     ]
-    },
-    "Lee": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.9776094,
-      4.2599901
-     ]
-    },
-    "Zijde": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9771863,
-      4.3017849
-     ]
-    },
-    "Blakervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9818983,
-      4.2619183
-     ]
-    },
-    "Boezem": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9294155,
-      4.4999475
-     ]
-    },
-    "Noorderkanaal": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 4,
-     "mitte": [
-      51.9399681,
-      4.4755292
-     ]
-    },
-    "Poldervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 11,
-     "mitte": [
-      51.9319828,
-      4.3846689
-     ]
-    },
-    "Schiedamsche Schie": {
-     "art": "canal",
-     "cemt": "I",
-     "anzahl": 1,
-     "mitte": [
-      51.9289165,
-      4.4091794
-     ]
-    },
-    "Rotterdamsche Schie": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      51.9382987,
-      4.435932
-     ]
-    },
-    "Nieuwe Haven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 2,
-     "mitte": [
-      51.9135068,
-      4.3983239
-     ]
-    },
-    "Noordvest": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.919371,
-      4.3969572
-     ]
-    },
-    "Houthaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9057118,
-      4.3995496
-     ]
-    },
-    "Middelwatering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      51.9466371,
-      4.2953082
-     ]
-    },
-    "Vierambachtenboezem": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.8463963,
-      4.308101
-     ]
-    },
-    "Kanaal door Voorne": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.8494844,
-      4.1851101
-     ]
-    },
-    "Zuidgaag": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9309161,
-      4.2702915
-     ]
-    },
-    "Heen- en Geestvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9866705,
-      4.1765386
-     ]
-    },
-    "Het Nieuwe water": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 12,
-     "mitte": [
-      51.9805265,
-      4.1913675
-     ]
-    },
-    "Poelwatering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.998323,
-      4.1845484
-     ]
-    },
-    "Binnenspui Kanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.93283,
-      4.1182378
-     ]
-    },
-    "Blanke Waal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 10,
-     "mitte": [
-      51.8669457,
-      4.2028536
-     ]
-    },
-    "Vlieger": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.8439312,
-      4.2095455
-     ]
-    },
-    "Kerkhoekweg": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 15,
-     "mitte": [
-      51.8994027,
-      4.1326322
-     ]
-    },
-    "Sluiswatering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      51.8672141,
-      4.1236553
-     ]
-    },
-    "Strypsche Watering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 6,
-     "mitte": [
-      51.8844147,
-      4.0914602
-     ]
-    },
-    "Korte Haven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9173245,
-      4.3948404
-     ]
-    },
-    "Buitenhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 4,
-     "mitte": [
-      51.9115485,
-      4.4046008
-     ]
-    },
-    "Vlaardingervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 6,
-     "mitte": [
-      51.9312059,
-      4.3323311
-     ]
-    },
-    "Buizengat": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 2,
-     "mitte": [
-      51.9140351,
-      4.3460159
-     ]
-    },
-    "Oude Haven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 4,
-     "mitte": [
-      51.9032773,
-      4.3472499
-     ]
-    },
-    "Westerhaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9086566,
-      4.4021115
-     ]
-    },
-    "Buitensluis": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9053802,
-      4.4087691
-     ]
-    },
-    "Voorhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 4,
-     "mitte": [
-      51.9046184,
-      4.4089071
-     ]
-    },
-    "Breelee": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9748909,
-      4.2368821
-     ]
-    },
-    "Lee of Lierwatering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9818865,
-      4.273137
-     ]
-    },
-    "Lierwatertje": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9681803,
-      4.2250975
-     ]
-    },
-    "Scheur": {
-     "art": "river",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.923673,
-      4.2429834
-     ]
-    },
-    "Grote Parksluis": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9072339,
-      4.4636071
-     ]
-    },
-    "Coolhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 6,
-     "mitte": [
-      51.9084934,
-      4.4593592
-     ]
-    },
-    "Nieuwe Waterweg": {
-     "art": "river",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9681261,
-      4.127223
-     ]
-    },
-    "Van Byemontsingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.8868254,
-      4.3908831
-     ]
-    },
-    "Haringvliet": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.920165,
-      4.4955013
-     ]
-    },
-    "Scheepmakershaven": {
-     "art": "canal",
-     "cemt": "I",
-     "anzahl": 1,
-     "mitte": [
-      51.9155985,
-      4.4868706
-     ]
-    },
-    "Boerengat": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9210463,
-      4.5018009
-     ]
-    },
-    "Oudehaven": {
-     "art": "canal",
-     "cemt": "I",
-     "anzahl": 1,
-     "mitte": [
-      51.9194259,
-      4.4919499
-     ]
-    },
-    "Nassauhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9139699,
-      4.5071363
-     ]
-    },
-    "Koningshaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9124535,
-      4.4950374
-     ]
-    },
-    "Bergsingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      51.9339187,
-      4.4711756
-     ]
-    },
-    "Spoorsingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9275456,
-      4.4679229
-     ]
-    },
-    "Noordsingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9310071,
-      4.4775371
-     ]
-    },
-    "Provenierssingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9271313,
-      4.4708343
-     ]
-    },
-    "Oosterlandse Rak": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9104378,
-      4.1819583
-     ]
-    },
-    "Delftsevaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      51.9233968,
-      4.4814501
-     ]
-    },
-    "Karnemelkshaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9267229,
-      4.4823976
-     ]
-    },
-    "Noord-Pampus": {
-     "art": "fairway",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8443118,
-      4.0183782
-     ]
-    },
-    "Breeddiep": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.971033,
-      4.1193966
-     ]
-    },
-    "Zuidspui": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      51.9040127,
-      4.1717844
-     ]
-    },
-    "De Noordgeer": {
-     "art": "canal",
-     "cemt": "IV",
-     "anzahl": 1,
-     "mitte": [
-      51.9233828,
-      4.2504312
-     ]
-    },
-    "Dintelhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.946225,
-      4.1282117
-     ]
-    },
-    "Haven van Spijkenisse": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.8548472,
-      4.3368182
-     ]
-    },
-    "Dock 7": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9029881,
-      4.3834662
-     ]
-    },
-    "Dock 8": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9015121,
-      4.3848622
-     ]
-    },
-    "Dok 7": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.8917557,
-      4.2873911
-     ]
-    },
-    "Dok 6": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.88922,
-      4.2977191
-     ]
-    },
-    "Dok 5": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.8896424,
-      4.2973261
-     ]
-    },
-    "Westgaag": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      51.9433794,
-      4.2361554
-     ]
-    },
-    "Watertorenhaven": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9118565,
-      4.5179383
-     ]
-    },
-    "Feijenoordhaven": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9129193,
-      4.5126592
-     ]
-    },
-    "Panamakanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9341188,
-      4.2992221
-     ]
-    },
-    "Sint-Laurenshaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8886716,
-      4.275321
-     ]
-    },
-    "Botlek": {
-     "art": "canal",
-     "cemt": "VIb",
-     "anzahl": 3,
-     "mitte": [
-      51.882471,
-      4.2711846
-     ]
-    },
-    "Chemiehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8771105,
-      4.2745238
-     ]
-    },
-    "3e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 3,
-     "mitte": [
-      51.878272,
-      4.2992083
-     ]
-    },
-    "Hudsonhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9385568,
-      4.0793781
-     ]
-    },
-    "Keersluis": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9178077,
-      4.2485009
-     ]
-    },
-    "Sleepboothaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8996098,
-      4.4324705
-     ]
-    },
-    "Kortenoordsehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.898969,
-      4.445531
-     ]
-    },
-    "Barendrechtse haven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8986115,
-      4.4479343
-     ]
-    },
-    "Robbenoordsehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8976413,
-      4.4576934
-     ]
-    },
-    "Sint-Janshaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8976013,
-      4.4612231
-     ]
-    },
-    "Neckarhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8972536,
-      4.2226256
-     ]
-    },
-    "Londenhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8949251,
-      4.2293017
-     ]
-    },
-    "Tennesseehaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9643177,
-      4.0914729
-     ]
-    },
-    "1e Werkhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8898455,
-      4.3001435
-     ]
-    },
-    "Nieuwe Sluis": {
-     "art": "canal",
-     "cemt": "I",
-     "anzahl": 3,
-     "mitte": [
-      51.9181794,
-      4.3969637
-     ]
-    },
-    "Lange Haven": {
-     "art": "canal",
-     "cemt": "I",
-     "anzahl": 1,
-     "mitte": [
-      51.915664,
-      4.3991185
-     ]
-    },
-    "De Kolk": {
-     "art": "canal",
-     "cemt": "IV",
-     "anzahl": 1,
-     "mitte": [
-      51.92168,
-      4.2523589
-     ]
-    },
-    "Binnenhaven": {
-     "art": "canal",
-     "cemt": "V",
-     "anzahl": 4,
-     "mitte": [
-      51.9182755,
-      4.2490265
-     ]
-    },
-    "Naaldwijksche Vaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.991759,
-      4.2047956
-     ]
-    },
-    "Slinksloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 12,
-     "mitte": [
-      51.9569839,
-      4.3367162
-     ]
-    },
-    "Zweth": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9440863,
-      4.3302774
-     ]
-    },
-    "Slijkgat": {
-     "art": "fairway",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8509219,
-      3.9466549
-     ]
-    },
-    "Papsouwse Zuidmolensloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.9743102,
-      4.3738804
-     ]
-    },
-    "Zwethkanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.982541,
-      4.2331037
-     ]
-    },
-    "Statensingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9282147,
-      4.4593912
-     ]
-    },
-    "Wijnhaven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.917326,
-      4.4869411
-     ]
-    },
-    "Sluis Kralingseverlaat": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9344328,
-      4.5033629
-     ]
-    },
-    "Rodenrijse Vaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.980948,
-      4.4545445
-     ]
-    },
-    "Dokhaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.899924,
-      4.422319
-     ]
-    },
-    "Oranjehaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9536657,
-      4.1730571
-     ]
-    },
-    "Zilvergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9902757,
-      4.4592757
-     ]
-    },
-    "Kortebuurt": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9261027,
-      4.2719666
-     ]
-    },
-    "Korte Buurt": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9271102,
-      4.2715185
-     ]
-    },
-    "Schie-Schiekanaal": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      51.9298505,
-      4.4390758
-     ]
-    },
-    "Steigersgracht": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9197927,
-      4.4835721
-     ]
-    },
-    "Stokviswater": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      51.9234689,
-      4.4835068
-     ]
-    },
-    "Blauwe Verbinding": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.8790339,
-      4.4922624
-     ]
-    },
-    "Koedood": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.8541474,
-      4.4728877
-     ]
-    },
-    "Delftsche Schie": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 5,
-     "mitte": [
-      51.9484631,
-      4.412569
-     ]
-    },
-    "Ringvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.9268175,
-      4.5535533
-     ]
-    },
-    "Yorkhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9383862,
-      4.085802
-     ]
-    },
-    "Waal": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.884248,
-      4.4622863
-     ]
-    },
-    "Krimsloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.9765657,
-      4.1441317
-     ]
-    },
-    "Oranjekanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9626126,
-      4.1885104
-     ]
-    },
-    "Leewater": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.9703931,
-      4.2050636
-     ]
-    },
-    "Rijckevorselse vaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.9722503,
-      4.1924573
-     ]
-    },
-    "Strijp": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9934302,
-      4.2400589
-     ]
-    },
-    "Leuvehaven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 3,
-     "mitte": [
-      51.9147033,
-      4.4833687
-     ]
-    },
-    "Yangtzehaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9685773,
-      4.0429365
-     ]
-    },
-    "8e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9656027,
-      4.0715591
-     ]
-    },
-    "Prinses Arianehaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9685951,
-      3.9996015
-     ]
-    },
-    "Prinses Margriethaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9594646,
-      4.0074738
-     ]
-    },
-    "Prinses Amaliahaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9500605,
-      3.9920556
-     ]
-    },
-    "Prinses Alexiahaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9676385,
-      3.9863777
-     ]
-    },
-    "Europahaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9611207,
-      4.0519551
-     ]
-    },
-    "Amazonehaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9480112,
-      4.0609149
-     ]
-    },
-    "Beergat": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9410245,
-      4.0815739
-     ]
-    },
-    "Hartelhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9393627,
-      4.034916
-     ]
-    },
-    "Mississippihaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9374866,
-      4.059362
-     ]
-    },
-    "4e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9542371,
-      4.1437278
-     ]
-    },
-    "5e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9418479,
-      4.1674353
-     ]
-    },
-    "Wezerhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9334382,
-      4.1873985
-     ]
-    },
-    "Donauhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9244034,
-      4.1983095
-     ]
-    },
-    "7e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9199938,
-      4.2084909
-     ]
-    },
-    "Brittanniëhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8950542,
-      4.2390099
-     ]
-    },
-    "Seinehaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8806992,
-      4.2419043
-     ]
-    },
-    "Rijnhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9032993,
-      4.4855546
-     ]
-    },
-    "Entrepothaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9102403,
-      4.4992498
-     ]
-    },
-    "Spoorweghaven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9084158,
-      4.4955931
-     ]
-    },
-    "Waalhaven Zuid": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8805505,
-      4.4459025
-     ]
-    },
-    "Waalhaven 8": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8852807,
-      4.4378737
-     ]
-    },
-    "Waalhaven 4": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8847167,
-      4.4494854
-     ]
-    },
-    "Waalhaven 3": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8876768,
-      4.4490659
-     ]
-    },
-    "Waalhaven 7": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8880616,
-      4.4362692
-     ]
-    },
-    "Waalhaven 6": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8913385,
-      4.4338417
-     ]
-    },
-    "Waalhaven 2": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8913551,
-      4.4497281
-     ]
-    },
-    "Waalhaven 1": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8940929,
-      4.4494736
-     ]
-    },
-    "Waalhaven 5": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8966816,
-      4.4298291
-     ]
-    },
-    "Waalhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8913107,
-      4.4401217
-     ]
-    },
-    "Schiehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9013507,
-      4.454878
-     ]
-    },
-    "Sint Jobshaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9020155,
-      4.4625016
-     ]
-    },
-    "Maashaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8979053,
-      4.4807864
-     ]
-    },
-    "Prins Willem-Alexanderhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8807553,
-      4.4011059
-     ]
-    },
-    "Prinses Beatrixhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8800739,
-      4.4175497
-     ]
-    },
-    "Prins Johan Frisohaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8850131,
-      4.4156077
-     ]
-    },
-    "1e Eemhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8902757,
-      4.4102671
-     ]
-    },
-    "Eemhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8877296,
-      4.4035082
-     ]
-    },
-    "Madroelhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8955937,
-      4.3810247
-     ]
-    },
-    "Werkhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8954243,
-      4.4076367
-     ]
-    },
-    "Wilhelminahaven": {
-     "art": "canal",
-     "cemt": "VIb",
-     "anzahl": 1,
-     "mitte": [
-      51.9012407,
-      4.3918225
-     ]
-    },
-    "Spuihaven": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      51.9004649,
-      4.399923
-     ]
-    },
-    "Merwehaven 1e Gat": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9090635,
-      4.4201732
-     ]
-    },
-    "Merwehaven 2e Gat": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9108016,
-      4.4165709
-     ]
-    },
-    "Merwehaven 3e Gat": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9118865,
-      4.4139665
-     ]
-    },
-    "Merwehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9059959,
-      4.4152058
-     ]
-    },
-    "Heysehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8961867,
-      4.413757
-     ]
-    },
-    "Keilehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9050282,
-      4.4275425
-     ]
-    },
-    "Lekhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9043231,
-      4.4302047
-     ]
-    },
-    "IJsselhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9043662,
-      4.4356292
-     ]
-    },
-    "Koushaven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9031121,
-      4.4371712
-     ]
-    },
-    "Geulhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8885278,
-      4.3146265
-     ]
-    },
-    "Westelijke Zijhaven 1e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8846636,
-      4.343457
-     ]
-    },
-    "1e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8873576,
-      4.3447276
-     ]
-    },
-    "Koningin Wilhelminahaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 3,
-     "mitte": [
-      51.9043408,
-      4.3553323
-     ]
-    },
-    "Westelijke Zijhaven 2e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8882681,
-      4.3605458
-     ]
-    },
-    "2e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.8921062,
-      4.372438
-     ]
-    },
-    "Vulcaanhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9039601,
-      4.3634254
-     ]
-    },
-    "Dok 1": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9024698,
-      4.3802088
-     ]
-    },
-    "Wiltonhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9033468,
-      4.379069
-     ]
-    },
-    "Dok 2": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9026374,
-      4.3807793
-     ]
-    },
-    "2e Werkhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8892761,
-      4.287427
-     ]
-    },
-    "Torontohaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8863128,
-      4.283519
-     ]
-    },
-    "Zevenmanshaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8970259,
-      4.3231563
-     ]
-    },
-    "Brielse Meer": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9295033,
-      4.1245924
-     ]
-    },
-    "Vaarwater benoorden Middenplaat": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      51.906116,
-      4.1890908
-     ]
-    },
-    "Hellinggat": {
-     "art": "canal",
-     "cemt": "IV",
-     "anzahl": 1,
-     "mitte": [
-      51.9219648,
-      4.2504146
-     ]
-    },
-    "Boezemvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9639905,
-      4.529388
-     ]
-    },
-    "Maasmond": {
-     "art": "fairway",
-     "cemt": "VIc",
-     "anzahl": 2,
-     "mitte": [
-      51.9833382,
-      4.069496
-     ]
-    },
-    "Persoonshaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9071686,
-      4.5132868
-     ]
-    },
-    "Boerengatsluis": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 3,
-     "mitte": [
-      51.9191347,
-      4.5000548
-     ]
-    },
-    "Rederijhaven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9151442,
-      4.4845735
-     ]
-    },
-    "Bierhaven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9161323,
-      4.4842272
-     ]
-    },
-    "Veerhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9070209,
-      4.4797072
-     ]
-    },
-    "Buizenwaal": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9052539,
-      4.4504768
-     ]
-    },
-    "Alblashaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9256503,
-      4.4284878
-     ]
-    },
-    "Delfshavense Schie": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.927551,
-      4.4271734
-     ]
-    },
-    "Gantelhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9290886,
-      4.4242269
-     ]
-    },
-    "Lingehaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.930506,
-      4.4222958
-     ]
-    },
-    "Pelserthaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9321509,
-      4.4205305
-     ]
-    },
-    "Coasterhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9631355,
-      4.122687
-     ]
-    },
-    "Elbehaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9583734,
-      4.1264983
-     ]
-    },
-    "Beneluxhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9522705,
-      4.1309931
-     ]
-    },
-    "Kreeksehaven": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      51.8977814,
-      4.5396124
-     ]
-    },
-    "Zuiddiepje": {
-     "art": "river",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9011435,
-      4.534969
-     ]
-    },
-    "Houtzagerijhaven": {
-     "art": "fairway",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9038876,
-      4.5487193
-     ]
-    },
-    "Berghaven": {
-     "art": "fairway",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.9757876,
-      4.12306
-     ]
-    },
-    "Fortegracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9238494,
-      4.2517983
-     ]
-    },
-    "Leuvekolk": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9189399,
-      4.4830441
-     ]
-    },
-    "Nijlhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9723084,
-      4.0809799
-     ]
-    },
-    "Pistoolhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.9607152,
-      4.088056
-     ]
-    },
-    "Voedingskanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      51.8618473,
-      4.3335964
-     ]
-    },
-    "Scheepvaartkanaal": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      51.8635647,
-      4.3201883
-     ]
-    },
-    "Geuzenkreek": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9003731,
-      4.2038335
-     ]
-    },
-    "Schoolmeestershaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9049913,
-      4.1925215
-     ]
-    },
-    "Noordspui": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.9059832,
-      4.1648386
-     ]
-    },
-    "Welplaathaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      51.8846371,
-      4.2913708
-     ]
-    },
-    "Middenkous": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 4,
-     "mitte": [
-      51.904554,
-      4.4484069
-     ]
-    },
-    "Achterhaven": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 2,
-     "mitte": [
-      51.905564,
-      4.4491791
-     ]
-    },
-    "Aelbrechtskolk": {
-     "art": "canal",
-     "cemt": "I",
-     "anzahl": 1,
-     "mitte": [
-      51.9089378,
-      4.4485374
-     ]
-    },
-    "Piet Heynsluis": {
-     "art": "canal",
-     "cemt": "I",
-     "anzahl": 1,
-     "mitte": [
-      51.9084001,
-      4.4484948
-     ]
-    },
-    "Schiemond": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      51.9017541,
-      4.447646
-     ]
-    },
-    "Yukonhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 1,
-     "mitte": [
-      51.9703356,
-      4.0510818
-     ]
-    },
-    "6e Petroleumhaven": {
-     "art": "canal",
-     "cemt": "VIc",
-     "anzahl": 2,
-     "mitte": [
-      51.9475678,
-      4.0875986
-     ]
-    },
-    "Recreatiesluis Koedood": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.8573863,
-      4.4625391
-     ]
-    },
-    "2e Katendrechtsehaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      51.900188,
-      4.4733113
+  "AisTracks": {
+   "status": 200,
+   "server": "www.eurisportal.eu",
+   "wege": {
+    "GET /api/AISTracks/Connect": {
+     "text": "",
+     "parameter": []
+    },
+    "GET /api/AISTracks/GetTrack": {
+     "text": "",
+     "parameter": [
+      "trackId*(query):string"
      ]
     }
    },
-   "wasserwegeOhneName": 246,
-   "becken": [
-    {
-     "name": "1e Eemhaven",
-     "typ": "harbour",
-     "lat": 51.89017,
-     "lon": 4.41192
-    },
-    {
-     "name": "1e Petroleumhaven",
-     "typ": "harbour",
-     "lat": 51.88594,
-     "lon": 4.34424
-    },
-    {
-     "name": "2e Petroleumhaven",
-     "typ": "harbour",
-     "lat": 51.89092,
-     "lon": 4.36722
-    },
-    {
-     "name": "4e Petroleumhaven",
-     "typ": "harbour",
-     "lat": 51.95272,
-     "lon": 4.14336
-    },
-    {
-     "name": "5e Petroleumhaven",
-     "typ": "harbour",
-     "lat": 51.94268,
-     "lon": 4.16488
-    },
-    {
-     "name": "7e Petroleumhaven",
-     "typ": "harbour",
-     "lat": 51.91859,
-     "lon": 4.20764
-    },
-    {
-     "name": "Alblashaven",
-     "typ": "harbour",
-     "lat": 51.92562,
-     "lon": 4.42849
-    },
-    {
-     "name": "Beneluxhaven",
-     "typ": "harbour",
-     "lat": 51.95134,
-     "lon": 4.12894
-    },
-    {
-     "name": "Berg- en Broekse Verlaat",
-     "typ": "lock",
-     "lat": 51.94623,
-     "lon": 4.48999
-    },
-    {
-     "name": "Berghaven",
-     "typ": "harbour",
-     "lat": 51.97695,
-     "lon": 4.12375
-    },
-    {
-     "name": "Bornissehaven",
-     "typ": "harbour",
-     "lat": 51.92745,
-     "lon": 4.42609
-    },
-    {
-     "name": "Buitenhaven",
-     "typ": "canal",
-     "lat": 51.90131,
-     "lon": 4.34818
-    },
-    {
-     "name": "Chemiehaven",
-     "typ": "harbour",
-     "lat": 51.87586,
-     "lon": 4.27396
-    },
-    {
-     "name": "Dintelhaven",
-     "typ": "harbour",
-     "lat": 51.94846,
-     "lon": 4.12623
-    },
-    {
-     "name": "Dock 7",
-     "typ": "dock",
-     "lat": 51.90299,
-     "lon": 4.38347
-    },
-    {
-     "name": "Dock 8",
-     "typ": "dock",
-     "lat": 51.90151,
-     "lon": 4.38486
-    },
-    {
-     "name": "Dok 1",
-     "typ": "dock",
-     "lat": 51.90247,
-     "lon": 4.38021
-    },
-    {
-     "name": "Dok 2",
-     "typ": "dock",
-     "lat": 51.90264,
-     "lon": 4.38078
-    },
-    {
-     "name": "Dok 5",
-     "typ": "dock",
-     "lat": 51.88964,
-     "lon": 4.29733
-    },
-    {
-     "name": "Dok 6",
-     "typ": "dock",
-     "lat": 51.88922,
-     "lon": 4.29772
-    },
-    {
-     "name": "Dok 7",
-     "typ": "dock",
-     "lat": 51.89176,
-     "lon": 4.28739
-    },
-    {
-     "name": "Donauhaven",
-     "typ": "harbour",
-     "lat": 51.92267,
-     "lon": 4.19512
-    },
-    {
-     "name": "Eemhaven",
-     "typ": "harbour",
-     "lat": 51.88657,
-     "lon": 4.40365
-    },
-    {
-     "name": "Fokhaven",
-     "typ": "harbour",
-     "lat": 51.92914,
-     "lon": 4.43917
-    },
-    {
-     "name": "Gantelhaven",
-     "typ": "harbour",
-     "lat": 51.92895,
-     "lon": 4.42417
-    },
-    {
-     "name": "Grote Parksluis",
-     "typ": "lock",
-     "lat": 51.90736,
-     "lon": 4.46352
-    },
-    {
-     "name": "Heysehaven",
-     "typ": "harbour",
-     "lat": 51.89505,
-     "lon": 4.41556
-    },
-    {
-     "name": "Kleine Parksluis",
-     "typ": "lock",
-     "lat": 51.90751,
-     "lon": 4.46397
-    },
-    {
-     "name": "Koningin Wilhelminahaven",
-     "typ": "harbour",
-     "lat": 51.90333,
-     "lon": 4.35348
-    },
-    {
-     "name": "Kulk",
-     "typ": "canal",
-     "lat": 51.91602,
-     "lon": 4.34091
-    },
-    {
-     "name": "Lingehaven",
-     "typ": "harbour",
-     "lat": 51.9305,
-     "lon": 4.42223
-    },
-    {
-     "name": "Maashaven",
-     "typ": "harbour",
-     "lat": 51.89776,
-     "lon": 4.48137
-    },
-    {
-     "name": "Maasmond",
-     "typ": "canal",
-     "lat": 51.98533,
-     "lon": 4.06637
-    },
-    {
-     "name": "Middenkous",
-     "typ": "canal",
-     "lat": 51.90449,
-     "lon": 4.44874
-    },
-    {
-     "name": "Pelserthaven",
-     "typ": "harbour",
-     "lat": 51.93205,
-     "lon": 4.4203
-    },
-    {
-     "name": "Piet Heynsluis",
-     "typ": "lock",
-     "lat": 51.9084,
-     "lon": 4.4485
-    },
-    {
-     "name": "Prins Johan Frisohaven",
-     "typ": "harbour",
-     "lat": 51.88503,
-     "lon": 4.41674
-    },
-    {
-     "name": "Prins Willem-Alexanderhaven",
-     "typ": "harbour",
-     "lat": 51.88048,
-     "lon": 4.40096
-    },
-    {
-     "name": "Prinses Beatrixhaven",
-     "typ": "harbour",
-     "lat": 51.88011,
-     "lon": 4.41853
-    },
-    {
-     "name": "Provenierssingel",
-     "typ": "canal",
-     "lat": 51.92708,
-     "lon": 4.47085
-    },
-    {
-     "name": "Recreatiesluis Blauwe Verbinding",
-     "typ": "lock",
-     "lat": 51.86903,
-     "lon": 4.50651
-    },
-    {
-     "name": "Scheurhaven",
-     "typ": "harbour",
-     "lat": 51.96141,
-     "lon": 4.14012
-    },
-    {
-     "name": "Van Ommerenhaventje",
-     "typ": "basin",
-     "lat": 51.90454,
-     "lon": 4.47477
-    },
-    {
-     "name": "Vlaardinger Driesluizen",
-     "typ": "lock",
-     "lat": 51.91304,
-     "lon": 4.34448
-    },
-    {
-     "name": "Vulcaanhaven",
-     "typ": "harbour",
-     "lat": 51.90515,
-     "lon": 4.36359
-    },
-    {
-     "name": "Waterplein",
-     "typ": "basin",
-     "lat": 51.91636,
-     "lon": 4.43361
-    },
-    {
-     "name": "Wezerhaven",
-     "typ": "harbour",
-     "lat": 51.93279,
-     "lon": 4.18639
-    },
-    {
-     "name": "Wilhelminahaven",
-     "typ": "harbour",
-     "lat": 51.90264,
-     "lon": 4.39179
-    },
-    {
-     "name": "Wiltonhaven",
-     "typ": "harbour",
-     "lat": 51.90442,
-     "lon": 4.37977
-    },
-    {
-     "name": "WSV De Schie",
-     "typ": "harbour",
-     "lat": 51.93506,
-     "lon": 4.40717
-    },
-    {
-     "name": "Wsv De Vijfsluizen",
-     "typ": "harbour",
-     "lat": 51.88149,
-     "lon": 4.22685
-    },
-    {
-     "name": "Wsv Zwartewaal",
-     "typ": "harbour",
-     "lat": 51.88314,
-     "lon": 4.22542
-    },
-    {
-     "name": "Yorkhaven",
-     "typ": "canal",
-     "lat": 51.93772,
-     "lon": 4.08529
-    },
-    {
-     "name": "Yukonhaven",
-     "typ": "harbour",
-     "lat": 51.97179,
-     "lon": 4.05084
-    }
-   ]
-  },
-  "amsterdam": {
-   "wasserwege": {
-    "Korte Prinsengracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 5,
-     "mitte": [
-      52.3824988,
-      4.8902314
-     ]
-    },
-    "Spiegelgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3621778,
-      4.8873451
-     ]
-    },
-    "Leidsegracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 18,
-     "mitte": [
-      52.3654893,
-      4.8809067
-     ]
-    },
-    "Bloemgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 9,
-     "mitte": [
-      52.3745754,
-      4.8802133
-     ]
-    },
-    "Doorvaart P-Q": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3703849,
-      4.8768975
-     ]
-    },
-    "Egelantiersgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 9,
-     "mitte": [
-      52.3759967,
-      4.8814936
-     ]
-    },
-    "Leliegracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 9,
-     "mitte": [
-      52.3756759,
-      4.8851029
-     ]
-    },
-    "Looiersgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3687637,
-      4.8823234
-     ]
-    },
-    "Passeerdersgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3674135,
-      4.8822205
-     ]
-    },
-    "Lijnbaansgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 25,
-     "mitte": [
-      52.3792607,
-      4.880169
-     ]
-    },
-    "Reguliersgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 14,
-     "mitte": [
-      52.3606381,
-      4.8961574
-     ]
-    },
-    "Entrepotdok": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3672124,
-      4.9176548
-     ]
-    },
-    "Herengracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 27,
-     "mitte": [
-      52.3748416,
-      4.8880079
-     ]
-    },
-    "Nieuwe Prinsengracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3631991,
-      4.9049453
-     ]
-    },
-    "Keizersgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 30,
-     "mitte": [
-      52.3644195,
-      4.9015775
-     ]
-    },
-    "Schutsluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3605384,
-      4.8882257
-     ]
-    },
-    "Singelgracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 44,
-     "mitte": [
-      52.3626014,
-      4.8817739
-     ]
-    },
-    "Raamgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3696901,
-      4.8990994
-     ]
-    },
-    "Groenburgwal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3677982,
-      4.8974395
-     ]
-    },
-    "Nieuwe Keizersgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3655331,
-      4.9074303
-     ]
-    },
-    "Oosterdok": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 7,
-     "mitte": [
-      52.3737803,
-      4.9123431
-     ]
-    },
-    "Singel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 21,
-     "mitte": [
-      52.3670703,
-      4.8914897
-     ]
-    },
-    "Brouwersgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 19,
-     "mitte": [
-      52.3832088,
-      4.8837468
-     ]
-    },
-    "Blauwburgwal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3766228,
-      4.8905833
-     ]
-    },
-    "Burgemeester Cramergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 8,
-     "mitte": [
-      52.371881,
-      4.8327729
-     ]
-    },
-    "Achtergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3613754,
-      4.9019621
-     ]
-    },
-    "Dijksgracht": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 5,
-     "mitte": [
-      52.3742523,
-      4.9241658
-     ]
-    },
-    "Oostenburgervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3705484,
-      4.9279912
-     ]
-    },
-    "Le Mairegracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3895059,
-      4.8831917
-     ]
-    },
-    "Kostverlorenvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 21,
-     "mitte": [
-      52.3855299,
-      4.8808447
-     ]
-    },
-    "Haarlemmertrekvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 27,
-     "mitte": [
-      52.3851895,
-      4.849739
-     ]
-    },
-    "Postjeswetering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 10,
-     "mitte": [
-      52.3607622,
-      4.8491712
-     ]
-    },
-    "Jacob van Lennepkanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 16,
-     "mitte": [
-      52.3619666,
-      4.8588227
-     ]
-    },
-    "Kattensloot": {
-     "art": "canal",
-     "cemt": "IV",
-     "anzahl": 3,
-     "mitte": [
-      52.3811056,
-      4.876338
-     ]
-    },
-    "Krom Boomssloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 8,
-     "mitte": [
-      52.371252,
-      4.9019713
-     ]
-    },
-    "Oudezijds Achterburgwal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 13,
-     "mitte": [
-      52.3697906,
-      4.8953169
-     ]
-    },
-    "Oostenburgerdwarsvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3698596,
-      4.9258993
-     ]
-    },
-    "Lamonggracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3787151,
-      4.9273584
-     ]
-    },
-    "Brantasgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.379086,
-      4.9252066
-     ]
-    },
-    "Majanggracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3782969,
-      4.9299028
-     ]
-    },
-    "Seranggracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3777723,
-      4.9328068
-     ]
-    },
-    "Grimburgwal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3691932,
-      4.893807
-     ]
-    },
-    "Kattenburgervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3722171,
-      4.920567
-     ]
-    },
-    "Nieuwe Herengracht": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 9,
-     "mitte": [
-      52.3668531,
-      4.906002
-     ]
-    },
-    "Schippersgracht": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 4,
-     "mitte": [
-      52.3706312,
-      4.9121277
-     ]
-    },
-    "Onbekendegracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3630124,
-      4.9045105
-     ]
-    },
-    "Plantage Muidergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 8,
-     "mitte": [
-      52.3648667,
-      4.9201523
-     ]
-    },
-    "Oudeschans": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 6,
-     "mitte": [
-      52.3705706,
-      4.9028742
-     ]
-    },
-    "Sint Antoniesluis": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 2,
-     "mitte": [
-      52.3696593,
-      4.9011573
-     ]
-    },
-    "Snoekjesgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3706642,
-      4.9012051
-     ]
-    },
-    "Recht Boomssloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 8,
-     "mitte": [
-      52.3732055,
-      4.9016247
-     ]
-    },
-    "Entrepotdoksluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3684255,
-      4.9197479
-     ]
-    },
-    "Marinehaven": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      52.3728232,
-      4.9139992
-     ]
-    },
-    "Nieuwe Achtergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 9,
-     "mitte": [
-      52.3627592,
-      4.909057
-     ]
-    },
-    "Rapenburgwal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3712891,
-      4.907667
-     ]
-    },
-    "Kloveniersburgwal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3714957,
-      4.8992144
-     ]
-    },
-    "Oudezijds Voorburgwal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 16,
-     "mitte": [
-      52.3722898,
-      4.8963868
-     ]
-    },
-    "Rokin": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3683407,
-      4.8930515
-     ]
-    },
-    "Waalseilandgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3743545,
-      4.9032752
-     ]
-    },
-    "Prinsengracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 34,
-     "mitte": [
-      52.3755647,
-      4.8839055
-     ]
-    },
-    "Bilderdijkgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 9,
-     "mitte": [
-      52.3712091,
-      4.8677892
-     ]
-    },
-    "Hugo de Grootgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.371853,
-      4.8677507
-     ]
-    },
-    "Westelijk Marktkanaal": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 3,
-     "mitte": [
-      52.3801117,
-      4.8625552
-     ]
-    },
-    "Smallepadsgracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      52.3874755,
-      4.8859584
-     ]
-    },
-    "Realengracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 6,
-     "mitte": [
-      52.3870216,
-      4.8890486
-     ]
-    },
-    "Eilandsgracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      52.3844605,
-      4.886864
-     ]
-    },
-    "Bickersgracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 3,
-     "mitte": [
-      52.3846907,
-      4.8880622
-     ]
-    },
-    "Prinseneilandsgracht": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 3,
-     "mitte": [
-      52.3862678,
-      4.8859869
-     ]
-    },
-    "Westerdok": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 1,
-     "mitte": [
-      52.3856818,
-      4.890873
-     ]
-    },
-    "Open Havenfront": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 12,
-     "mitte": [
-      52.3769937,
-      4.9025767
-     ]
-    },
-    "Damrak": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3761959,
-      4.8979364
-     ]
-    },
-    "Oudezijds Kolk": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3756873,
-      4.9003936
-     ]
-    },
-    "Oosterdoksdoorgang": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 3,
-     "mitte": [
-      52.3769164,
-      4.9108797
-     ]
-    },
-    "Admiralengracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 10,
-     "mitte": [
-      52.366727,
-      4.8577305
-     ]
-    },
-    "Da Costagracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 9,
-     "mitte": [
-      52.3702653,
-      4.8721103
-     ]
-    },
-    "Lauriergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3704735,
-      4.8772363
-     ]
-    },
-    "Scharrebiersluis": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      52.3701056,
-      4.9113326
-     ]
-    },
-    "Amstel": {
-     "art": "river",
-     "cemt": "II",
-     "anzahl": 25,
-     "mitte": [
-      52.3640689,
-      4.9021111
-     ]
-    },
-    "Ertshaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3759072,
-      4.9459588
-     ]
-    },
-    "De Rijpgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3774153,
-      4.8612507
-     ]
-    },
-    "Oostelijk Marktkanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3781505,
-      4.8689123
-     ]
-    },
-    "Oostertoegang": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3779899,
-      4.9043583
-     ]
-    },
-    "Zoutkeetsgracht": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 5,
-     "mitte": [
-      52.3882555,
-      4.8879519
-     ]
-    },
-    "Van Noordtgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3886233,
-      4.8828644
-     ]
-    },
-    "Buiksloterkanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 15,
-     "mitte": [
-      52.3938835,
-      4.9096357
-     ]
-    },
-    "Papaverkanaal": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.399465,
-      4.9015139
-     ]
-    },
-    "Zomervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3759397,
-      4.6497337
-     ]
-    },
-    "Haarlemmervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3856729,
-      4.8815217
-     ]
-    },
-    "Voorzaan": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 2,
-     "mitte": [
-      52.4389615,
-      4.8262983
-     ]
-    },
-    "Zijkanaal C": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 9,
-     "mitte": [
-      52.416939,
-      4.687977
-     ]
-    },
-    "IJ": {
-     "art": "canal",
-     "cemt": "VIb",
-     "anzahl": 6,
-     "mitte": [
-      52.3811829,
-      4.9543584
-     ]
-    },
-    "Scheisloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3807058,
-      4.7576759
-     ]
-    },
-    "Geldersekade": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3752322,
-      4.9018925
-     ]
-    },
-    "Amsterdam-Rijnkanaal": {
-     "art": "canal",
-     "cemt": "VIb",
-     "anzahl": 1,
-     "mitte": [
-      52.2766527,
-      4.9858977
-     ]
-    },
-    "Heiligewegsluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3673804,
-      4.8895936
-     ]
-    },
-    "Noorder Buiten Spaarne": {
-     "art": "river",
-     "cemt": "Va",
-     "anzahl": 4,
-     "mitte": [
-      52.3951104,
-      4.654203
-     ]
-    },
-    "Ringvaart van de Haarlemmermeerpolder": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 3,
-     "mitte": [
-      52.3581259,
-      4.6594466
-     ]
-    },
-    "Zijkanaal F": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3843116,
-      4.7490318
-     ]
-    },
-    "Buitenliede": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3806579,
-      4.6823908
-     ]
-    },
-    "Binnenliede": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3874087,
-      4.6810088
-     ]
-    },
-    "Fuikvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3735152,
-      4.6686985
-     ]
-    },
-    "Kanovijver": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3740242,
-      4.6618733
-     ]
-    },
-    "Watering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.4306432,
-      4.8616762
-     ]
-    },
-    "Zijkanaal H": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4193231,
-      4.8576811
-     ]
-    },
-    "Twiske": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.424868,
-      4.8976321
-     ]
-    },
-    "Noordhollandsch Kanaal": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 22,
-     "mitte": [
-      52.4085005,
-      4.9278709
-     ]
-    },
-    "Molen wetering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3904216,
-      4.6930319
-     ]
-    },
-    "Zijkanaal B": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.4245795,
-      4.6799419
-     ]
-    },
-    "Wim Thomassenhaven": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      52.4278243,
-      4.8156885
-     ]
-    },
-    "Noordzeekanaal": {
-     "art": "canal",
-     "cemt": "VIb",
-     "anzahl": 1,
-     "mitte": [
-      52.4393875,
-      4.7454373
-     ]
-    },
-    "De Reef": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4485578,
-      4.7666042
-     ]
-    },
-    "Pronkersloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4373987,
-      4.7856154
-     ]
-    },
-    "Dijksloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.4336653,
-      4.7988473
-     ]
-    },
-    "Zijkanaal E": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4279327,
-      4.7837875
-     ]
-    },
-    "Gouw": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.4422266,
-      4.7898457
-     ]
-    },
-    "Zijkanaal D": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 4,
-     "mitte": [
-      52.4368878,
-      4.7527247
-     ]
-    },
-    "Lozingskanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 10,
-     "mitte": [
-      52.367036,
-      4.949089
-     ]
-    },
-    "Uilenburgergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3702058,
-      4.905797
-     ]
-    },
-    "Zanzibarhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4195237,
-      4.7439957
-     ]
-    },
-    "Jan Gijzenvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4100015,
-      4.6482359
-     ]
-    },
-    "Albardagracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3804277,
-      4.810642
-     ]
-    },
-    "Pieter Postsingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3828699,
-      4.7942835
-     ]
-    },
-    "Erasmusgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 16,
-     "mitte": [
-      52.3755368,
-      4.8418678
-     ]
-    },
-    "Burgemeester van Tienhovengracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3776477,
-      4.828469
-     ]
-    },
-    "Wittenburgervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3698567,
-      4.9217527
-     ]
-    },
-    "Oostsluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.38509,
-      4.7503436
-     ]
-    },
-    "Westsluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.3850618,
-      4.7489386
-     ]
-    },
-    "Middensluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.385064,
-      4.7497043
-     ]
-    },
-    "Zuidervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4317021,
-      4.8532963
-     ]
-    },
-    "Johan van Hasseltkanaal (West)": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 4,
-     "mitte": [
-      52.3939262,
-      4.9068343
-     ]
-    },
-    "Zijkanaal I": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 10,
-     "mitte": [
-      52.4124254,
-      4.9014885
-     ]
-    },
-    "Nieuwe Vaart": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 17,
-     "mitte": [
-      52.3673481,
-      4.9461328
-     ]
-    },
-    "Zijkanaal K naar Nieuwendam": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3859691,
-      4.9414906
-     ]
-    },
-    "IJhaven": {
-     "art": "canal",
-     "cemt": "VIa",
-     "anzahl": 5,
-     "mitte": [
-      52.3766658,
-      4.9312122
-     ]
-    },
-    "Zijkanaal G": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 3,
-     "mitte": [
-      52.4307905,
-      4.8322892
-     ]
-    },
-    "Sloterparkbadsingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3691215,
-      4.8173171
-     ]
-    },
-    "Cornelis Douweskanaal (Oost)": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4015897,
-      4.8983921
-     ]
-    },
-    "Platogracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3718243,
-      4.8173398
-     ]
-    },
-    "Nieuwe Gouw": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.436416,
-      4.9259636
-     ]
-    },
-    "Spoorwegbassin": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 5,
-     "mitte": [
-      52.372628,
-      4.9458344
-     ]
-    },
-    "Tweede Koelwaterkanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4027212,
-      4.8455931
-     ]
-    },
-    "Zuidsloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.4212678,
-      4.9213153
-     ]
-    },
-    "Halfsloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.4255917,
-      4.9355542
-     ]
-    },
-    "Dorssloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4214276,
-      4.9297177
-     ]
-    },
-    "Amsterdamsevaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3826652,
-      4.6699604
-     ]
-    },
-    "Ringsloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3938806,
-      4.9376875
-     ]
-    },
-    "Pereboomsloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3909329,
-      4.9369555
-     ]
-    },
-    "Westertoegang": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 4,
-     "mitte": [
-      52.3807067,
-      4.8963469
-     ]
-    },
-    "Westerdoksluis": {
-     "art": "canal",
-     "cemt": "III",
-     "anzahl": 6,
-     "mitte": [
-      52.3832867,
-      4.8963374
-     ]
-    },
-    "Oesjesduiker": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3691891,
-      4.9206139
-     ]
-    },
-    "Afrikahaven": {
-     "art": "canal",
-     "cemt": "VIa",
-     "anzahl": 1,
-     "mitte": [
-      52.4214403,
-      4.7474535
-     ]
-    },
-    "Alaskahaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4250389,
-      4.7642149
-     ]
-    },
-    "Amerikahaven": {
-     "art": "canal",
-     "cemt": "VIa",
-     "anzahl": 1,
-     "mitte": [
-      52.4138337,
-      4.7718752
-     ]
-    },
-    "Australiëhaven": {
-     "art": "canal",
-     "cemt": "VIa",
-     "anzahl": 1,
-     "mitte": [
-      52.4101504,
-      4.7871476
-     ]
-    },
-    "Aziëhaven": {
-     "art": "canal",
-     "cemt": "VIa",
-     "anzahl": 1,
-     "mitte": [
-      52.4028198,
-      4.7843072
-     ]
-    },
-    "Cacaohaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4148366,
-      4.7691921
-     ]
-    },
-    "Mauritiushaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4157822,
-      4.7437867
-     ]
-    },
-    "Tasmaniëhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4089654,
-      4.7896826
-     ]
-    },
-    "Texashaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 2,
-     "mitte": [
-      52.4083727,
-      4.7727093
-     ]
-    },
-    "Adenhaven": {
-     "art": "canal",
-     "cemt": "Vb",
-     "anzahl": 1,
-     "mitte": [
-      52.4096989,
-      4.8427063
-     ]
-    },
-    "Carel Reynierszhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4144898,
-      4.8336017
-     ]
-    },
-    "Dirk Metselaarhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4207498,
-      4.8460784
-     ]
-    },
-    "Isaac Baarthaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4227732,
-      4.8483154
-     ]
-    },
-    "Jan van Riebeeckhaven": {
-     "art": "canal",
-     "cemt": "Vb",
-     "anzahl": 1,
-     "mitte": [
-      52.4112779,
-      4.8463855
-     ]
-    },
-    "Oude Haven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 2,
-     "mitte": [
-      52.4325381,
-      4.827521
-     ]
-    },
-    "Usselincxhaven": {
-     "art": "canal",
-     "cemt": "Vb",
-     "anzahl": 1,
-     "mitte": [
-      52.4128165,
-      4.8384282
-     ]
-    },
-    "Zouthaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3779422,
-      4.9125024
-     ]
-    },
-    "Beringhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3954609,
-      4.8248942
-     ]
-    },
-    "Bosporushaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4020294,
-      4.8278752
-     ]
-    },
-    "Hornhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3966257,
-      4.8149312
-     ]
-    },
-    "Mainhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3938708,
-      4.8233902
-     ]
-    },
-    "Moezelhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3941033,
-      4.8178372
-     ]
-    },
-    "Sonthaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4056,
-      4.8267681
-     ]
-    },
-    "Suezhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3990575,
-      4.8279091
-     ]
-    },
-    "Westhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4085245,
-      4.8162696
-     ]
-    },
-    "Houtveemkanaal": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3991185,
-      4.8689088
-     ]
-    },
-    "Mercuriushaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4018254,
-      4.870824
-     ]
-    },
-    "Minervahaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.40042,
-      4.8732008
-     ]
-    },
-    "Neptunushaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.3979648,
-      4.8581499
-     ]
-    },
-    "Vlothaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4011677,
-      4.8602499
-     ]
-    },
-    "Nieuwe Twiske": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.4351036,
-      4.8970358
-     ]
-    },
-    "Entrepothaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 6,
-     "mitte": [
-      52.3717476,
-      4.9466268
-     ]
-    },
-    "Buismansloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4324371,
-      4.9394146
-     ]
-    },
-    "Gortesloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4339065,
-      4.9206739
-     ]
-    },
-    "Laansloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4355829,
-      4.9215461
-     ]
-    },
-    "Batesloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4396234,
-      4.9385767
-     ]
-    },
-    "Marssloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4150955,
-      4.9225181
-     ]
-    },
-    "Tolhuiskanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3913673,
-      4.9005199
-     ]
-    },
-    "Barndegatsluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.4301103,
-      4.8624231
-     ]
-    },
-    "Zijkanaal H (Barndegat)": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4260536,
-      4.8602315
-     ]
-    },
-    "de kreek": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3685292,
-      4.7516982
-     ]
-    },
-    "Pieter Weerssloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.4170273,
-      4.9290771
-     ]
-    },
-    "Luijendijksluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4334779,
-      4.8996997
-     ]
-    },
-    "Osdorpervaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3794809,
-      4.7636674
-     ]
-    },
-    "Noordelijke Singel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4101899,
-      4.9012619
-     ]
-    },
-    "Kolksluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4145207,
-      4.6785617
-     ]
-    },
-    "Westerkanaal": {
-     "art": "canal",
-     "cemt": "IV",
-     "anzahl": 4,
-     "mitte": [
-      52.3924754,
-      4.8876084
-     ]
-    },
-    "Boerhavevaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 6,
-     "mitte": [
-      52.368425,
-      4.6717289
-     ]
-    },
-    "Amerikavaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.364329,
-      4.6558192
-     ]
-    },
-    "Christoffel Plantijngracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3594579,
-      4.8159588
-     ]
-    },
-    "Keerensloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4285273,
-      4.9275306
-     ]
-    },
-    "Hermessingel": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.431052,
-      4.9103848
-     ]
-    },
-    "Het Slochter": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4138808,
-      4.9441432
-     ]
-    },
-    "Dok III": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4079407,
-      4.8811018
-     ]
-    },
-    "Dok IV": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4087617,
-      4.8794021
-     ]
-    },
-    "Dok II": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4070718,
-      4.8817105
-     ]
-    },
-    "Dok I": {
-     "art": "dock",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.406783,
-      4.8820482
-     ]
-    },
-    "Zaan": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.439608,
-      4.8257001
-     ]
-    },
-    "Everssloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.427352,
-      4.9053803
-     ]
-    },
-    "Boezemvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 5,
-     "mitte": [
-      52.4134029,
-      4.6755651
-     ]
-    },
-    "De Watering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4363985,
-      4.8105424
-     ]
-    },
-    "Parallelvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4427762,
-      4.8102255
-     ]
-    },
-    "Jachthaven Dukra": {
-     "art": "fairway",
-     "cemt": "0",
-     "anzahl": 3,
-     "mitte": [
-      52.4354544,
-      4.8256401
-     ]
-    },
-    "Westerkanaalschutsluis": {
-     "art": "canal",
-     "cemt": "IV",
-     "anzahl": 3,
-     "mitte": [
-      52.3870033,
-      4.8836974
-     ]
-    },
-    "Johan van Hasseltkanaal-Oost": {
-     "art": "canal",
-     "cemt": "II",
-     "anzahl": 1,
-     "mitte": [
-      52.383651,
-      4.9317483
-     ]
-    },
-    "Houthaven": {
-     "art": "canal",
-     "cemt": "IV",
-     "anzahl": 3,
-     "mitte": [
-      52.395465,
-      4.8866855
-     ]
-    },
-    "Nieuwe Houthaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4004918,
-      4.8785573
-     ]
-    },
-    "Amsterdam Marina": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      52.4046479,
-      4.8849285
-     ]
-    },
-    "Cornelis Douweskanaal-West": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.409558,
-      4.8762231
-     ]
-    },
-    "Van Hemerthaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4120876,
-      4.8702868
-     ]
-    },
-    "Coenhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4100026,
-      4.8660423
-     ]
-    },
-    "Petroleumhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4134653,
-      4.8569203
-     ]
-    },
-    "ADM-haven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4202677,
-      4.8029211
-     ]
-    },
-    "Industriehaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 2,
-     "mitte": [
-      52.3872095,
-      4.6577418
-     ]
-    },
-    "Westzaner-Overtoomsluis": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4306356,
-      4.7835646
-     ]
-    },
-    "Voormalig Schutsluis Willem III": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3823281,
-      4.9080429
-     ]
-    },
-    "Sixhaven": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      52.380997,
-      4.9062597
-     ]
-    },
-    "City Marina IJdock": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 1,
-     "mitte": [
-      52.3840498,
-      4.8939956
-     ]
-    },
-    "Binnen Liede": {
-     "art": "river",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3908953,
-      4.6745538
-     ]
-    },
-    "Het IJ": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4165725,
-      4.6814132
-     ]
-    },
-    "Ashaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.4078554,
-      4.8452737
-     ]
-    },
-    "Eerste Koelwaterkanaal": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 6,
-     "mitte": [
-      52.4066052,
-      4.8353572
-     ]
-    },
-    "Ringvaart": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4447634,
-      4.8851812
-     ]
-    },
-    "Koningsbergengracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3929327,
-      4.8817192
-     ]
-    },
-    "Houthavengracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3946146,
-      4.8784848
-     ]
-    },
-    "Kolberggracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3933253,
-      4.8810259
-     ]
-    },
-    "Distelhaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.393171,
-      4.9106991
-     ]
-    },
-    "Zwanenburgwal": {
-     "art": "canal",
-     "cemt": "0",
-     "anzahl": 3,
-     "mitte": [
-      52.368837,
-      4.8999981
-     ]
-    },
-    "Stralsundgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3926407,
-      4.8829363
-     ]
-    },
-    "Lübeckgracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3923619,
-      4.8837357
-     ]
-    },
-    "Pernaugracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3939922,
-      4.8798196
-     ]
-    },
-    "Wismargracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3941443,
-      4.8789431
-     ]
-    },
-    "Madagascarhaven": {
-     "art": "canal",
-     "cemt": "Va",
-     "anzahl": 1,
-     "mitte": [
-      52.4116369,
-      4.7519155
-     ]
-    },
-    "Beulingsloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 3,
-     "mitte": [
-      52.3682724,
-      4.8873804
-     ]
-    },
-    "Boerenwetering": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 2,
-     "mitte": [
-      52.3600024,
-      4.8870698
-     ]
-    },
-    "Osdorpergracht": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 7,
-     "mitte": [
-      52.3598255,
-      4.8014055
-     ]
-    },
-    "Oude Houthaven": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 4,
-     "mitte": [
-      52.3917218,
-      4.888409
-     ]
-    },
-    "Gevlewater": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.3918547,
-      4.8833257
-     ]
-    },
-    "Heksloot": {
-     "art": "canal",
-     "cemt": "",
-     "anzahl": 1,
-     "mitte": [
-      52.4115705,
-      4.6592693
-     ]
+   "sicherheit": {
+    "VisuRIS_ClientCredentials": {
+     "type": "oauth2",
+     "description": "This API uses OAuth 2 with the client credentials grant flow. [More info](https://oauth.net/2/)",
+     "flow": "application",
+     "tokenUrl": "https://authgw.eurisportal.eu/realms/connect/token",
+     "scopes": {
+      "visuris.full_access": "VisuRIS full acccess scope"
+     }
+    },
+    "VisuRIS_AuthorizationCode": {
+     "type": "oauth2",
+     "description": "This API uses OAuth 2 with the authorization code grant flow. [More info](https://oauth.net/2/)",
+     "flow": "accessCode",
+     "authorizationUrl": "https://authgw.eurisportal.eu/realms/connect/authorize",
+     "tokenUrl": "https://authgw.eurisportal.eu/realms/connect/token",
+     "scopes": {
+      "visuris.full_access": "VisuRIS full acccess scope"
+     }
+    },
+    "Bearer": {
+     "type": "apiKey",
+     "description": "JWT Authorization header using the Bearer scheme. Example: 'Authorization: Bearer {token}'",
+     "name": "Authorization",
+     "in": "header"
     }
    },
-   "wasserwegeOhneName": 267,
-   "becken": [
+   "schemas": [],
+   "tests": [
     {
-     "name": "Amsterdam Marina",
-     "typ": "harbour",
-     "lat": 52.40394,
-     "lon": 4.88603
+     "weg": "/api/AISTracks/Connect",
+     "abfrage": "",
+     "mitToken": false,
+     "status": 400,
+     "aufbau": ""
     },
     {
-     "name": "Coenhaven",
-     "typ": "harbour",
-     "lat": 52.40874,
-     "lon": 4.86563
+     "weg": "/api/AISTracks/Connect",
+     "abfrage": "",
+     "mitToken": true,
+     "status": 400,
+     "aufbau": ""
     },
     {
-     "name": "Coenhaven",
-     "typ": "harbour",
-     "lat": 52.40797,
-     "lon": 4.86384
-    },
-    {
-     "name": "Dok I",
-     "typ": "dock",
-     "lat": 52.40678,
-     "lon": 4.88205
-    },
-    {
-     "name": "Dok II",
-     "typ": "dock",
-     "lat": 52.40707,
-     "lon": 4.88171
-    },
-    {
-     "name": "Dok III",
-     "typ": "dock",
-     "lat": 52.40794,
-     "lon": 4.8811
-    },
-    {
-     "name": "Dok IV",
-     "typ": "dock",
-     "lat": 52.40876,
-     "lon": 4.8794
-    },
-    {
-     "name": "Eerste Koelwaterkanaal",
-     "typ": "canal",
-     "lat": 52.40608,
-     "lon": 4.83464
-    },
-    {
-     "name": "Grote Sluis",
-     "typ": "lock",
-     "lat": 52.41296,
-     "lon": 4.68146
-    },
-    {
-     "name": "Havenkom A",
-     "typ": "harbour",
-     "lat": 52.40731,
-     "lon": 4.86022
-    },
-    {
-     "name": "Havenkom C",
-     "typ": "harbour",
-     "lat": 52.40579,
-     "lon": 4.86432
-    },
-    {
-     "name": "Havenkom F",
-     "typ": "harbour",
-     "lat": 52.4055,
-     "lon": 4.8687
-    },
-    {
-     "name": "Houthaven",
-     "typ": "harbour",
-     "lat": 52.3955,
-     "lon": 4.885
-    },
-    {
-     "name": "IJ",
-     "typ": "canal",
-     "lat": 52.38574,
-     "lon": 4.90111
-    },
-    {
-     "name": "IJ",
-     "typ": "canal",
-     "lat": 52.37969,
-     "lon": 4.93606
-    },
-    {
-     "name": "IJ",
-     "typ": "canal",
-     "lat": 52.40484,
-     "lon": 4.87671
-    },
-    {
-     "name": "Johan van Hasseltkanaal-Oost",
-     "typ": "harbour",
-     "lat": 52.38442,
-     "lon": 4.93166
-    },
-    {
-     "name": "Kolk",
-     "typ": "lock",
-     "lat": 52.41386,
-     "lon": 4.67757
-    },
-    {
-     "name": "Mercuriushaven",
-     "typ": "canal",
-     "lat": 52.40064,
-     "lon": 4.86813
-    },
-    {
-     "name": "Minervahaven",
-     "typ": "harbour",
-     "lat": 52.3997,
-     "lon": 4.8736
-    },
-    {
-     "name": "Nieuwendammersluis",
-     "typ": "lock",
-     "lat": 52.39123,
-     "lon": 4.93839
-    },
-    {
-     "name": "OBA Bulk Terminal",
-     "typ": "harbour",
-     "lat": 52.41338,
-     "lon": 4.82061
-    },
-    {
-     "name": "Oosterdok",
-     "typ": "canal",
-     "lat": 52.37432,
-     "lon": 4.90805
-    },
-    {
-     "name": "Open Havenfront",
-     "typ": "canal",
-     "lat": 52.37928,
-     "lon": 4.89672
-    },
-    {
-     "name": "Open Havenfront",
-     "typ": "canal",
-     "lat": 52.3773,
-     "lon": 4.9003
-    },
-    {
-     "name": "Open Havenfront",
-     "typ": "canal",
-     "lat": 52.37816,
-     "lon": 4.89827
-    },
-    {
-     "name": "Open Havenfront",
-     "typ": "canal",
-     "lat": 52.37633,
-     "lon": 4.90351
-    },
-    {
-     "name": "Oude Houthaven",
-     "typ": "harbour",
-     "lat": 52.39162,
-     "lon": 4.88815
-    },
-    {
-     "name": "Petroleumhaven",
-     "typ": "harbour",
-     "lat": 52.4126,
-     "lon": 4.85654
-    },
-    {
-     "name": "Sixhaven",
-     "typ": "harbour",
-     "lat": 52.38218,
-     "lon": 4.90616
-    },
-    {
-     "name": "Tweede Koelwaterkanaal",
-     "typ": "canal",
-     "lat": 52.39981,
-     "lon": 4.85214
-    },
-    {
-     "name": "Twiske",
-     "typ": "river",
-     "lat": 52.41825,
-     "lon": 4.89839
-    },
-    {
-     "name": "Twiske",
-     "typ": "river",
-     "lat": 52.42198,
-     "lon": 4.89863
-    },
-    {
-     "name": "Vlothaven",
-     "typ": "harbour",
-     "lat": 52.40172,
-     "lon": 4.85927
-    },
-    {
-     "name": "Wim Thomassenhaven",
-     "typ": "",
-     "lat": 52.42394,
-     "lon": 4.81355
+     "weg": "/api/AISTracks/GetTrack",
+     "uebersprungen": "Pflichtparameter unbekannt"
     }
    ]
   }
- }
+ },
+ "netz": {
+  "nord": 3053,
+  "hafen": 378,
+  "knoten": 28052,
+  "erreichbar": 26817,
+  "haefen": [
+   {
+    "name": "Hafenmund Ruhrort",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 90,
+    "wegAbAnker_km": 0.5,
+    "km": 780.7
+   },
+   {
+    "name": "Vinckekanal",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 120,
+    "wegAbAnker_km": 2.3,
+    "km": 782.5
+   },
+   {
+    "name": "Hafenkanal",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 124,
+    "wegAbAnker_km": 1.9,
+    "km": 782.1
+   },
+   {
+    "name": "Werfthafen",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 20,
+    "wegAbAnker_km": 2,
+    "km": 782.2
+   },
+   {
+    "name": "Bunkerhafen",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 162,
+    "wegAbAnker_km": 2.1,
+    "km": 782.3
+   },
+   {
+    "name": "Südhafen Ruhrort",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 176,
+    "wegAbAnker_km": 2.4,
+    "km": 782.6
+   },
+   {
+    "name": "Hafenbecken A",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 425,
+    "wegAbAnker_km": 4.1,
+    "km": 784.3
+   },
+   {
+    "name": "Hafenbecken B",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 385,
+    "wegAbAnker_km": 4.6,
+    "km": 784.8
+   },
+   {
+    "name": "Hafenbecken C",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 394,
+    "wegAbAnker_km": 5.2,
+    "km": 785.4
+   },
+   {
+    "name": "Kanalhafen",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 151,
+    "wegAbAnker_km": 6.1,
+    "km": 786.3
+   },
+   {
+    "name": "Eisenbahnhafen Ruhrort",
+    "gruppe": "duisburg",
+    "ersatzKm": 781,
+    "andocken_m": 65,
+    "wegAbAnker_km": 1.1,
+    "km": 781.3
+   },
+   {
+    "name": "Ruhrhafen Neuenkamp",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 56,
+    "wegAbAnker_km": 2.8,
+    "km": 783
+   },
+   {
+    "name": "Außenhafen",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 129,
+    "wegAbAnker_km": 5.5,
+    "km": 785.7
+   },
+   {
+    "name": "Parallelhafen",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 118,
+    "wegAbAnker_km": 4.7,
+    "km": 784.9
+   },
+   {
+    "name": "Innenhafen",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 239,
+    "wegAbAnker_km": 7.3,
+    "km": 787.5
+   },
+   {
+    "name": "Ruhr (Duisburg-Meiderich)",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 43,
+    "wegAbAnker_km": 6.4,
+    "km": 786.6
+   },
+   {
+    "name": "Rhein-Herne-Kanal (Duisburg)",
+    "gruppe": "duisburg",
+    "ersatzKm": 780,
+    "andocken_m": 121,
+    "wegAbAnker_km": 7.6,
+    "km": 787.8
+   },
+   {
+    "name": "Eisenbahnhafen Homberg",
+    "gruppe": "duisburg",
+    "ersatzKm": 781,
+    "andocken_m": 324,
+    "wegAbAnker_km": 0.8,
+    "km": 781
+   },
+   {
+    "name": "Rheinpreußenhafen Homberg",
+    "gruppe": "duisburg",
+    "ersatzKm": 781,
+    "andocken_m": 274,
+    "wegAbAnker_km": 0.9,
+    "km": 781.1
+   },
+   {
+    "name": "Hafen Mevissen",
+    "gruppe": "duisburg",
+    "ersatzKm": 775,
+    "andocken_m": 175,
+    "wegAbAnker_km": 3.4,
+    "km": 783.6
+   },
+   {
+    "name": "Kultushafen",
+    "gruppe": "duisburg",
+    "ersatzKm": 772,
+    "andocken_m": 257,
+    "wegAbAnker_km": 7.3,
+    "km": 787.5
+   },
+   {
+    "name": "Südhafen (bei Kultushafen)",
+    "gruppe": "duisburg",
+    "ersatzKm": 772,
+    "andocken_m": 259,
+    "wegAbAnker_km": 7.6,
+    "km": 787.8
+   },
+   {
+    "name": "Werkshafen HKM",
+    "gruppe": "duisburg",
+    "ersatzKm": 768,
+    "andocken_m": 220,
+    "wegAbAnker_km": 11.6,
+    "km": 791.8
+   },
+   {
+    "name": "Werkshafen Schwelgern",
+    "gruppe": "duisburg",
+    "ersatzKm": 789,
+    "andocken_m": 310,
+    "wegAbAnker_km": 9.7,
+    "km": 789.9
+   },
+   {
+    "name": "Südhafen Walsum",
+    "gruppe": "duisburg",
+    "ersatzKm": 791,
+    "andocken_m": 300,
+    "wegAbAnker_km": 11,
+    "km": 791.2
+   },
+   {
+    "name": "Nordhafen Walsum",
+    "gruppe": "duisburg",
+    "ersatzKm": 793,
+    "andocken_m": 776,
+    "wegAbAnker_km": 12.6,
+    "km": 792.8
+   },
+   {
+    "name": "Maashaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 999,
+    "andocken_m": 366,
+    "wegAbAnker_km": 24.1,
+    "km": 1001.1
+   },
+   {
+    "name": "Rijnhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 999,
+    "andocken_m": 64,
+    "wegAbAnker_km": 22.5,
+    "km": 999.5
+   },
+   {
+    "name": "Merwehaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1001,
+    "andocken_m": 152,
+    "wegAbAnker_km": 27.1,
+    "km": 1004.1
+   },
+   {
+    "name": "Keilehaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1001,
+    "andocken_m": 82,
+    "wegAbAnker_km": 25.8,
+    "km": 1002.8
+   },
+   {
+    "name": "Lekhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1001,
+    "andocken_m": 172,
+    "wegAbAnker_km": 25.9,
+    "km": 1002.9
+   },
+   {
+    "name": "IJsselhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1001,
+    "andocken_m": 102,
+    "wegAbAnker_km": 25.2,
+    "km": 1002.2
+   },
+   {
+    "name": "Eemhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1005,
+    "andocken_m": 16,
+    "wegAbAnker_km": 29,
+    "km": 1006
+   },
+   {
+    "name": "Prinses Beatrixhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1005,
+    "andocken_m": 459,
+    "wegAbAnker_km": 30.6,
+    "km": 1007.6
+   },
+   {
+    "name": "Prins Willem-Alexanderhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1005,
+    "andocken_m": 469,
+    "wegAbAnker_km": 30.3,
+    "km": 1007.3
+   },
+   {
+    "name": "2e Petroleumhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1007,
+    "andocken_m": 455,
+    "wegAbAnker_km": 31.7,
+    "km": 1008.7
+   },
+   {
+    "name": "Wilhelminahaven (Schiedam)",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1006,
+    "andocken_m": 341,
+    "wegAbAnker_km": 28.8,
+    "km": 1005.8
+   },
+   {
+    "name": "Koningin Wilhelminahaven (Vlaardingen)",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1008,
+    "andocken_m": 92,
+    "wegAbAnker_km": 31.3,
+    "km": 1008.3
+   },
+   {
+    "name": "1e Petroleumhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1009,
+    "andocken_m": 116,
+    "wegAbAnker_km": 32.3,
+    "km": 1009.3
+   },
+   {
+    "name": "3e Petroleumhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1012,
+    "andocken_m": 314,
+    "wegAbAnker_km": 32.7,
+    "km": 1009.7
+   },
+   {
+    "name": "Sint-Laurenshaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1013,
+    "andocken_m": 409,
+    "wegAbAnker_km": 34.7,
+    "km": 1011.7
+   },
+   {
+    "name": "Chemiehaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1013,
+    "andocken_m": 438,
+    "wegAbAnker_km": 34.1,
+    "km": 1011.1
+   },
+   {
+    "name": "Brittanniëhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1016,
+    "andocken_m": 610,
+    "wegAbAnker_km": 37.1,
+    "km": 1014.1
+   },
+   {
+    "name": "Seinehaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1016,
+    "andocken_m": 389,
+    "wegAbAnker_km": 35.4,
+    "km": 1012.4
+   },
+   {
+    "name": "Neckarhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1017,
+    "andocken_m": 120,
+    "wegAbAnker_km": 36.2,
+    "km": 1013.2
+   },
+   {
+    "name": "7e Petroleumhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1020,
+    "andocken_m": 386,
+    "wegAbAnker_km": 39.5,
+    "km": 1016.5
+   },
+   {
+    "name": "Donauhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1021,
+    "andocken_m": 471,
+    "wegAbAnker_km": 40.4,
+    "km": 1017.4
+   },
+   {
+    "name": "Wezerhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1022,
+    "andocken_m": 94,
+    "wegAbAnker_km": 41.4,
+    "km": 1018.4
+   },
+   {
+    "name": "Calandkanaal",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1024,
+    "andocken_m": 674,
+    "wegAbAnker_km": 41.8,
+    "km": 1018.8
+   },
+   {
+    "name": "5e Petroleumhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1024,
+    "andocken_m": 243,
+    "wegAbAnker_km": 43.4,
+    "km": 1020.4
+   },
+   {
+    "name": "4e Petroleumhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1026,
+    "andocken_m": 118,
+    "wegAbAnker_km": 45.4,
+    "km": 1022.4
+   },
+   {
+    "name": "Beneluxhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1026,
+    "andocken_m": 382,
+    "wegAbAnker_km": 47.1,
+    "km": 1024.1
+   },
+   {
+    "name": "Hartelkanaal",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1020,
+    "andocken_m": 641,
+    "wegAbAnker_km": 34.7,
+    "km": 1011.7
+   },
+   {
+    "name": "Hartelhaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1036,
+    "andocken_m": 718,
+    "wegAbAnker_km": 52.2,
+    "km": 1029.2
+   },
+   {
+    "name": "Mississippihaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1034,
+    "andocken_m": 1078,
+    "wegAbAnker_km": 49,
+    "km": 1026
+   },
+   {
+    "name": "Amazonehaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1033,
+    "andocken_m": 713,
+    "wegAbAnker_km": 50,
+    "km": 1027
+   },
+   {
+    "name": "Europahaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1033,
+    "andocken_m": 733,
+    "wegAbAnker_km": 52.7,
+    "km": 1029.7
+   },
+   {
+    "name": "Yangtzehaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1035,
+    "andocken_m": 588,
+    "wegAbAnker_km": 52.5,
+    "km": 1029.5
+   },
+   {
+    "name": "Prinses Amaliahaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1038,
+    "andocken_m": 946,
+    "wegAbAnker_km": 59,
+    "km": 1036
+   },
+   {
+    "name": "Prinses Margriethaven",
+    "gruppe": "rotterdam",
+    "ersatzKm": 1037,
+    "andocken_m": 406,
+    "wegAbAnker_km": 58.9,
+    "km": 1035.9
+   },
+   {
+    "name": "Kanaaldok B3",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1060,
+    "andocken_m": 103,
+    "wegAbAnker_km": 80.4,
+    "km": 1057.4
+   },
+   {
+    "name": "Wachtdok Zandvliet",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1060,
+    "andocken_m": 242,
+    "wegAbAnker_km": 76.7,
+    "km": 1053.7
+   },
+   {
+    "name": "Kanaaldok B2",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1063,
+    "andocken_m": 104,
+    "wegAbAnker_km": 81.1,
+    "km": 1058.1
+   },
+   {
+    "name": "Insteekdok 1",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1064,
+    "andocken_m": 118,
+    "wegAbAnker_km": 82.9,
+    "km": 1059.9
+   },
+   {
+    "name": "Insteekdok 2",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1063,
+    "andocken_m": 153,
+    "wegAbAnker_km": 82,
+    "km": 1059
+   },
+   {
+    "name": "Insteekdok 3",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1062,
+    "andocken_m": 171,
+    "wegAbAnker_km": 80.6,
+    "km": 1057.6
+   },
+   {
+    "name": "Bevrijdingsdok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1064,
+    "andocken_m": 1034,
+    "wegAbAnker_km": 83.1,
+    "km": 1060.1
+   },
+   {
+    "name": "Kanaaldok B1",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1066,
+    "andocken_m": 265,
+    "wegAbAnker_km": 85.7,
+    "km": 1062.7
+   },
+   {
+    "name": "Churchilldok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1068,
+    "andocken_m": 373,
+    "wegAbAnker_km": 89.1,
+    "km": 1066.1
+   },
+   {
+    "name": "Zesde Havendok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1069,
+    "andocken_m": 199,
+    "wegAbAnker_km": 89.2,
+    "km": 1066.2
+   },
+   {
+    "name": "Hansadok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1069,
+    "andocken_m": 235,
+    "wegAbAnker_km": 90.6,
+    "km": 1067.6
+   },
+   {
+    "name": "Marshalldok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1069,
+    "andocken_m": 129,
+    "wegAbAnker_km": 89.6,
+    "km": 1066.6
+   },
+   {
+    "name": "Leopolddok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1069,
+    "andocken_m": 647,
+    "wegAbAnker_km": 91.5,
+    "km": 1068.5
+   },
+   {
+    "name": "Industriedok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1071,
+    "andocken_m": 196,
+    "wegAbAnker_km": 92.3,
+    "km": 1069.3
+   },
+   {
+    "name": "Vierde Havendok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1070,
+    "andocken_m": 166,
+    "wegAbAnker_km": 92.2,
+    "km": 1069.2
+   },
+   {
+    "name": "Vijfde Havendok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1071,
+    "andocken_m": 184,
+    "wegAbAnker_km": 92.8,
+    "km": 1069.8
+   },
+   {
+    "name": "Albertdok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1071,
+    "andocken_m": 159,
+    "wegAbAnker_km": 94.2,
+    "km": 1071.2
+   },
+   {
+    "name": "Amerikadok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1072,
+    "andocken_m": 161,
+    "wegAbAnker_km": 94.5,
+    "km": 1071.5
+   },
+   {
+    "name": "Derde Havendok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1071,
+    "andocken_m": 354,
+    "wegAbAnker_km": 95,
+    "km": 1072
+   },
+   {
+    "name": "Tweede Havendok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1072,
+    "andocken_m": 303,
+    "wegAbAnker_km": 95.3,
+    "km": 1072.3
+   },
+   {
+    "name": "Noordkasteeldok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1072,
+    "andocken_m": 131,
+    "wegAbAnker_km": 94.3,
+    "km": 1071.3
+   },
+   {
+    "name": "Suezdok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1073,
+    "andocken_m": 52,
+    "wegAbAnker_km": 97.2,
+    "km": 1074.2
+   },
+   {
+    "name": "Straatsburgdok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1073,
+    "andocken_m": 87,
+    "wegAbAnker_km": 95.7,
+    "km": 1072.7
+   },
+   {
+    "name": "Asiadok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1074,
+    "andocken_m": 50,
+    "wegAbAnker_km": 96.7,
+    "km": 1073.7
+   },
+   {
+    "name": "Houtdok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1074,
+    "andocken_m": 173,
+    "wegAbAnker_km": 96.9,
+    "km": 1073.9
+   },
+   {
+    "name": "Kattendijkdok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1074,
+    "andocken_m": 69,
+    "wegAbAnker_km": 96.6,
+    "km": 1073.6
+   },
+   {
+    "name": "Kempisch dok",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1074,
+    "andocken_m": 101,
+    "wegAbAnker_km": 97,
+    "km": 1074
+   },
+   {
+    "name": "Lobroekdok (Albertkanaal)",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1075,
+    "andocken_m": 333,
+    "wegAbAnker_km": 97.8,
+    "km": 1074.8
+   },
+   {
+    "name": "Waaslandkanaal (Linkeroever)",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1072,
+    "andocken_m": 50,
+    "wegAbAnker_km": 93.5,
+    "km": 1070.5
+   },
+   {
+    "name": "Deurganckdok (Linkeroever)",
+    "gruppe": "antwerpen",
+    "ersatzKm": 1070,
+    "andocken_m": 1198,
+    "wegAbAnker_km": 92.3,
+    "km": 1069.3
+   },
+   {
+    "name": "Afrikahaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 968,
+    "andocken_m": 173,
+    "wegAbAnker_km": 93.4,
+    "km": 1006.8
+   },
+   {
+    "name": "Zanzibarhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 968,
+    "andocken_m": 104,
+    "wegAbAnker_km": 93.5,
+    "km": 1006.9
+   },
+   {
+    "name": "Amerikahaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 970,
+    "andocken_m": 210,
+    "wegAbAnker_km": 92.3,
+    "km": 1005.7
+   },
+   {
+    "name": "Australiëhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 971,
+    "andocken_m": 173,
+    "wegAbAnker_km": 93.6,
+    "km": 1007
+   },
+   {
+    "name": "Aziëhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 972,
+    "andocken_m": 603,
+    "wegAbAnker_km": 95.1,
+    "km": 1008.5
+   },
+   {
+    "name": "ADM-haven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 973,
+    "andocken_m": 140,
+    "wegAbAnker_km": 88.3,
+    "km": 1001.7
+   },
+   {
+    "name": "Westhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 975,
+    "andocken_m": 342,
+    "wegAbAnker_km": 89.6,
+    "km": 1003
+   },
+   {
+    "name": "Hornhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 976,
+    "andocken_m": 211,
+    "wegAbAnker_km": 90.9,
+    "km": 1004.3
+   },
+   {
+    "name": "Mainhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 976,
+    "andocken_m": 175,
+    "wegAbAnker_km": 91.2,
+    "km": 1004.6
+   },
+   {
+    "name": "Suezhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 976,
+    "andocken_m": 399,
+    "wegAbAnker_km": 91.4,
+    "km": 1004.8
+   },
+   {
+    "name": "Usselincxhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 978,
+    "andocken_m": 127,
+    "wegAbAnker_km": 86,
+    "km": 999.4
+   },
+   {
+    "name": "Jan van Riebeeckhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 979,
+    "andocken_m": 116,
+    "wegAbAnker_km": 86.3,
+    "km": 999.7
+   },
+   {
+    "name": "Petroleumhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 980,
+    "andocken_m": 170,
+    "wegAbAnker_km": 84.9,
+    "km": 998.3
+   },
+   {
+    "name": "Vlothaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 982,
+    "andocken_m": 359,
+    "wegAbAnker_km": 84.7,
+    "km": 998.1
+   },
+   {
+    "name": "Coenhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 981,
+    "andocken_m": 100,
+    "wegAbAnker_km": 83.9,
+    "km": 997.3
+   },
+   {
+    "name": "Mercuriushaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 982,
+    "andocken_m": 67,
+    "wegAbAnker_km": 83.2,
+    "km": 996.6
+   },
+   {
+    "name": "Minervahaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 983,
+    "andocken_m": 259,
+    "wegAbAnker_km": 83.4,
+    "km": 996.8
+   },
+   {
+    "name": "Houthaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 985,
+    "andocken_m": 167,
+    "wegAbAnker_km": 81.5,
+    "km": 994.9
+   },
+   {
+    "name": "IJhaven",
+    "gruppe": "amsterdam",
+    "ersatzKm": 990,
+    "andocken_m": 76,
+    "wegAbAnker_km": 80.1,
+    "km": 993.5
+   }
+  ]
+ },
+ "muehlenweide": [
+  {
+   "name": "Mühlenweide, Dammstraße, Ruhrort, Homberg/Ruhrort/Baerl, Duisburg, Nordrhein-Westfalen, 47119, Deutschland",
+   "lat": 51.4567398,
+   "lon": 6.7282424,
+   "typ": "bus_stop"
+  },
+  {
+   "name": "Mühlenweide, Leinpfad, Laar, Meiderich/Beeck, Duisburg, Nordrhein-Westfalen, 47119, Deutschland",
+   "lat": 51.4594178,
+   "lon": 6.7257206,
+   "typ": "viewpoint"
+  },
+  {
+   "name": "Biergarten Mühlenweide, Dammstraße, Ruhrort, Homberg/Ruhrort/Baerl, Duisburg, Nordrhein-Westfalen, 47119, Deutschland",
+   "lat": 51.4578548,
+   "lon": 6.7269994,
+   "typ": "biergarten"
+  }
+ ]
 }
