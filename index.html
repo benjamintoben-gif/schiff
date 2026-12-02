@@ -2594,6 +2594,8 @@ function schiffSymbol(t){
     : '<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="' + farbe + '" stroke="#102030" stroke-width="1.5"/></svg>';
   return L.divIcon({html, className: '', iconSize: faehrt ? [22, 22] : [14, 14], iconAnchor: faehrt ? [11, 11] : [7, 7]});
 }
+// EuRIS gibt bei manchen Schiffen den Namen nicht frei, dann steht dort nur „Track 123456“
+function ohneName(t){ return !t.name || /^track\s*\d+$/i.test(String(t.name).trim()); }
 async function holeSchiffe(){
   const el = $('k_schiffe');
   if (!karte || !schiffSchicht) return;
@@ -2620,14 +2622,15 @@ async function holeSchiffe(){
       const masse = t.length ? Math.round(t.length) + (t.beam ? ' × ' + String(Math.round(t.beam * 10) / 10).replace('.', ',') : '') + ' m' : '';
       const zeit = t.positionMeasuredAt ? new Date(t.positionMeasuredAt).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : '';
       L.marker([t.lat, t.lon], {icon: schiffSymbol(t), keyboard: false})
-        .bindPopup('<b>' + escB(t.name || 'ohne Namen') + '</b>' + (masse ? '<br>' + masse : '') + '<br>' + (t.isMoving ? 'in Fahrt' : 'liegt / steht') +
+        .bindPopup((ohneName(t) ? '<i>Name nicht freigegeben</i>' : '<b>' + escB(t.name) + '</b>') + (masse ? '<br>' + masse : '') + '<br>' + (t.isMoving ? 'in Fahrt' : 'liegt / steht') +
           (t.numberOfCones > 0 ? '<br>' + t.numberOfCones + ' blaue' + (t.numberOfCones > 1 ? ' Kegel' : 'r Kegel') : '') +
           (t.eni ? '<br>ENI ' + escB(t.eni) : '') + (zeit ? '<br><span class="klein">Position von ' + zeit + ' Uhr</span>' : ''))
         .addTo(schiffSchicht);
       n++;
     }
     schiffeZeit = Date.now();
-    el.textContent = n + ' andere Schiffe im Ausschnitt · Stand ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' · Quelle: EuRIS';
+    const ohne = liste.filter(t => t.lat != null && !t.isLost && ohneName(t)).length;
+    el.textContent = n + ' andere Schiffe im Ausschnitt' + (ohne ? ' (' + ohne + ' ohne freigegebenen Namen)' : '') + ' · Stand ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' · Quelle: EuRIS';
   } catch(e){
     el.textContent = 'Andere Schiffe: gerade nicht abrufbar' + (e instanceof TypeError ? ' (keine Verbindung?)' : ' (' + e.message + ')') + '.';
   } finally { schiffeLaeuft = false; }
