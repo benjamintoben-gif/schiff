@@ -431,6 +431,8 @@ const NETZ_OBER = '47.50,7.45,49.40,8.55';   // Rhein Rheinfelden/Basel – Mann
 const NETZ_URSPRUNG_OBER = {lat: 47.5590, lon: 7.7940};   // Nullpunkt bei ganzer Linie: Rheinfelden, Rhein-km 149,1
 const NETZ_URSPRUNG_OBER_KM = 149.1;
 const NETZ_MAX_ABSTAND = 5000;
+// Hafengebiete: Hafenbecken, Hafenkanäle und Docks zusätzlich zur Fahrwasser-Linie (Süd, West, Nord, Ost)
+const HAFEN_GEBIETE = ['51.36,6.66,51.53,6.83', '51.20,4.20,51.40,4.45', '51.85,3.95,51.99,4.55', '52.36,4.65,52.44,4.95'];   // Duisburg, Antwerpen, Rotterdam, Amsterdam
 const OVERPASS_SERVER = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 // Fragt die Kartendaten ab; ist ein Server überlastet, wird der nächste versucht
 // Abfragen laufen nacheinander (gleichzeitige Abfragen lehnt der Server oft ab)
@@ -632,7 +634,120 @@ const ORTE = [
   // Amsterdam: ab Tiel über den Amsterdam-Rijnkanaal, Strecken-km = 913,5 + (72 – Kanal-km), ungefähr
   {name:'Wijk bij Duurstede (Amsterdam-Rijnkanaal)', km:927.5, strecke:true, zweig:'amsterdam', lat0:51.9750, lon0:5.3400},
   {name:'Utrecht (Amsterdam-Rijnkanaal)',            km:950.0, strecke:true, zweig:'amsterdam', lat0:52.0800, lon0:5.0800},
-  {name:'Amsterdam Hafen (Westpoort)',              km:993.0, strecke:true, zweig:'amsterdam', lat0:52.4050, lon0:4.8150}
+  {name:'Amsterdam Hafen (Westpoort)',              km:993.0, strecke:true, zweig:'amsterdam', lat0:52.4050, lon0:4.8150},
+  // ===== HÄFEN (Lage aus OpenStreetMap; km wird beim Rechnen über den Wasserweg bestimmt, die Zahl hier ist nur der Ersatzwert) =====
+  // Duisburg: km = Rhein-km der Einfahrt
+  {name:'Hafenmund Ruhrort', km:780, lat:51.45426, lon:6.72885, hafen:true, gruppe:'duisburg'},
+  {name:'Vinckekanal', km:780, lat:51.45325, lon:6.73859, hafen:true, gruppe:'duisburg'},
+  {name:'Hafenkanal', km:780, lat:51.44992, lon:6.74428, hafen:true, gruppe:'duisburg'},
+  {name:'Werfthafen', km:780, lat:51.45156, lon:6.74117, hafen:true, gruppe:'duisburg'},
+  {name:'Bunkerhafen', km:780, lat:51.45297, lon:6.74305, hafen:true, gruppe:'duisburg'},
+  {name:'Südhafen Ruhrort', km:780, lat:51.45475, lon:6.74863, hafen:true, gruppe:'duisburg'},
+  {name:'Hafenbecken A', km:780, lat:51.45187, lon:6.7559, hafen:true, gruppe:'duisburg'},
+  {name:'Hafenbecken B', km:780, lat:51.4524, lon:6.76213, hafen:true, gruppe:'duisburg'},
+  {name:'Hafenbecken C', km:780, lat:51.45367, lon:6.77041, hafen:true, gruppe:'duisburg'},
+  {name:'Kanalhafen', km:780, lat:51.45333, lon:6.78305, hafen:true, gruppe:'duisburg'},
+  {name:'Eisenbahnhafen Ruhrort', km:781, lat:51.4586, lon:6.7292, hafen:true, gruppe:'duisburg'},
+  {name:'Ruhrhafen Neuenkamp', km:780, lat:51.44287, lon:6.74062, hafen:true, gruppe:'duisburg'},
+  {name:'Außenhafen', km:780, lat:51.42947, lon:6.73858, hafen:true, gruppe:'duisburg'},
+  {name:'Parallelhafen', km:780, lat:51.42936, lon:6.72875, hafen:true, gruppe:'duisburg'},
+  {name:'Innenhafen', km:780, lat:51.43769, lon:6.76043, hafen:true, gruppe:'duisburg'},
+  {name:'Ruhr (Duisburg-Meiderich)', km:780, lat:51.44961, lon:6.79088, hafen:true, gruppe:'duisburg'},
+  {name:'Rhein-Herne-Kanal (Duisburg)', km:780, lat:51.46651, lon:6.79983, hafen:true, gruppe:'duisburg'},
+  {name:'Eisenbahnhafen Homberg', km:781, lat:51.45639, lon:6.71872, hafen:true, gruppe:'duisburg'},
+  {name:'Rheinpreußenhafen Homberg', km:781, lat:51.45964, lon:6.71987, hafen:true, gruppe:'duisburg'},
+  {name:'Hafen Mevissen', km:775, lat:51.43354, lon:6.71119, hafen:true, gruppe:'duisburg'},
+  {name:'Kultushafen', km:772, lat:51.40701, lon:6.7486, hafen:true, gruppe:'duisburg'},
+  {name:'Südhafen (bei Kultushafen)', km:772, lat:51.4023, lon:6.74741, hafen:true, gruppe:'duisburg'},
+  {name:'Werkshafen HKM', km:768, lat:51.37393, lon:6.71713, hafen:true, gruppe:'duisburg'},
+  {name:'Werkshafen Schwelgern', km:789, lat:51.50697, lon:6.72894, hafen:true, gruppe:'duisburg'},
+  {name:'Südhafen Walsum', km:791, lat:51.51739, lon:6.72174, hafen:true, gruppe:'duisburg'},
+  {name:'Nordhafen Walsum', km:793, lat:51.52987, lon:6.70437, hafen:true, gruppe:'duisburg'},
+  {name:'Mühlenweide (Ruhrort)', km:780, adresse:'Mühlenweide, 47119 Duisburg', hafen:true, gruppe:'duisburg'},
+  // Rotterdam, Antwerpen, Amsterdam: Strecken-km wie bei den übrigen Orten dort
+  {name:'Maashaven', km:999, lat:51.89791, lon:4.48079, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Rijnhaven', km:999, lat:51.9033, lon:4.48555, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Merwehaven', km:1001, lat:51.906, lon:4.41521, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Keilehaven', km:1001, lat:51.90503, lon:4.42754, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Lekhaven', km:1001, lat:51.90432, lon:4.4302, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'IJsselhaven', km:1001, lat:51.90437, lon:4.43563, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Eemhaven', km:1005, lat:51.88773, lon:4.40351, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prinses Beatrixhaven', km:1005, lat:51.88007, lon:4.41755, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prins Willem-Alexanderhaven', km:1005, lat:51.88076, lon:4.40111, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'2e Petroleumhaven', km:1007, lat:51.89211, lon:4.37244, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Wilhelminahaven (Schiedam)', km:1006, lat:51.90124, lon:4.39182, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Koningin Wilhelminahaven (Vlaardingen)', km:1008, lat:51.90434, lon:4.35533, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'1e Petroleumhaven', km:1009, lat:51.88736, lon:4.34473, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'3e Petroleumhaven', km:1012, lat:51.87827, lon:4.29921, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Sint-Laurenshaven', km:1013, lat:51.88867, lon:4.27532, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Chemiehaven', km:1013, lat:51.87711, lon:4.27452, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Brittanniëhaven', km:1016, lat:51.89505, lon:4.23901, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Seinehaven', km:1016, lat:51.8807, lon:4.2419, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Neckarhaven', km:1017, lat:51.89725, lon:4.22263, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'7e Petroleumhaven', km:1020, lat:51.91999, lon:4.20849, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Donauhaven', km:1021, lat:51.9244, lon:4.19831, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Wezerhaven', km:1022, lat:51.93344, lon:4.1874, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Calandkanaal', km:1024, lat:51.93249, lon:4.17199, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'5e Petroleumhaven', km:1024, lat:51.94185, lon:4.16744, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'4e Petroleumhaven', km:1026, lat:51.95424, lon:4.14373, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Beneluxhaven', km:1026, lat:51.95227, lon:4.13099, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Hartelkanaal', km:1020, lat:51.87494, lon:4.26323, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Hartelhaven', km:1036, lat:51.93936, lon:4.03492, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Mississippihaven', km:1034, lat:51.93749, lon:4.05936, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Amazonehaven', km:1033, lat:51.94801, lon:4.06091, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Europahaven', km:1033, lat:51.96112, lon:4.05196, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Yangtzehaven', km:1035, lat:51.96858, lon:4.04294, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prinses Amaliahaven', km:1038, lat:51.95006, lon:3.99206, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prinses Margriethaven', km:1037, lat:51.95946, lon:4.00747, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Kanaaldok B3', km:1060, lat:51.3586, lon:4.2877, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Wachtdok Zandvliet', km:1060, lat:51.37161, lon:4.30335, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Kanaaldok B2', km:1063, lat:51.33043, lon:4.30676, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Insteekdok 1', km:1064, lat:51.31666, lon:4.30743, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Insteekdok 2', km:1063, lat:51.32528, lon:4.30161, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Insteekdok 3', km:1062, lat:51.33785, lon:4.29411, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Bevrijdingsdok', km:1064, lat:51.32594, lon:4.32787, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Kanaaldok B1', km:1066, lat:51.29539, lon:4.3322, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Churchilldok', km:1068, lat:51.28062, lon:4.36671, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Zesde Havendok', km:1069, lat:51.27181, lon:4.36019, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Hansadok', km:1069, lat:51.26024, lon:4.35059, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Marshalldok', km:1069, lat:51.26241, lon:4.33152, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Leopolddok', km:1069, lat:51.26023, lon:4.36939, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Industriedok', km:1071, lat:51.24885, lon:4.35123, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Vierde Havendok', km:1070, lat:51.25437, lon:4.37197, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Vijfde Havendok', km:1071, lat:51.24828, lon:4.37214, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Albertdok', km:1071, lat:51.25434, lon:4.39925, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Amerikadok', km:1072, lat:51.24557, lon:4.39769, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Derde Havendok', km:1071, lat:51.25902, lon:4.40962, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Tweede Havendok', km:1072, lat:51.25457, lon:4.41004, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Noordkasteeldok', km:1072, lat:51.24919, lon:4.39113, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Suezdok', km:1073, lat:51.24096, lon:4.40628, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Straatsburgdok', km:1073, lat:51.24142, lon:4.41399, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Asiadok', km:1074, lat:51.23572, lon:4.41856, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Houtdok', km:1074, lat:51.2367, lon:4.41322, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Kattendijkdok', km:1074, lat:51.23581, lon:4.40709, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Kempisch dok', km:1074, lat:51.23406, lon:4.41545, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Lobroekdok (Albertkanaal)', km:1075, lat:51.23182, lon:4.43552, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Waaslandkanaal (Linkeroever)', km:1072, lat:51.26383, lon:4.28329, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Deurganckdok (Linkeroever)', km:1070, lat:51.29192, lon:4.26078, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Afrikahaven', km:968, lat:52.42144, lon:4.74745, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Zanzibarhaven', km:968, lat:52.41952, lon:4.744, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Amerikahaven', km:970, lat:52.41383, lon:4.77188, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Australiëhaven', km:971, lat:52.41015, lon:4.78715, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Aziëhaven', km:972, lat:52.40282, lon:4.78431, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'ADM-haven', km:973, lat:52.42027, lon:4.80292, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Westhaven', km:975, lat:52.40852, lon:4.81627, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Hornhaven', km:976, lat:52.39663, lon:4.81493, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Mainhaven', km:976, lat:52.39387, lon:4.82339, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Suezhaven', km:976, lat:52.39906, lon:4.82791, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Usselincxhaven', km:978, lat:52.41282, lon:4.83843, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Jan van Riebeeckhaven', km:979, lat:52.41128, lon:4.84639, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Petroleumhaven', km:980, lat:52.41347, lon:4.85692, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Vlothaven', km:982, lat:52.40117, lon:4.86025, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Coenhaven', km:981, lat:52.41, lon:4.86604, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Mercuriushaven', km:982, lat:52.40183, lon:4.87082, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Minervahaven', km:983, lat:52.40042, lon:4.8732, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Houthaven', km:985, lat:52.39547, lon:4.88669, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'IJhaven', km:990, lat:52.37667, lon:4.93121, hafen:true, strecke:true, zweig:'amsterdam'}
 ];
 
 // ===== FUNKKANÄLE STRECKE (Handbuch Binnenschifffahrtsfunk 2025) =====
@@ -944,6 +1059,7 @@ function lageZuKm(k){
 
 // ----- Fahrwasser-Netz laden und Routen-Kilometer berechnen -----
 let netz = null;
+let netzVersion = 0;   // zählt hoch, wenn die Linie neu gebaut wird (Knoten-Nummern ändern sich)
 function netzAusDaten(teile){
   const idx = new Map(), lat = [], lon = [], kanten = [];
   const knoten = (a, o)=>{
@@ -979,11 +1095,12 @@ function netzAusDaten(teile){
 }
 let netzLaedt = false;
 async function ladeNetz(){
-  const g = ls.get('fahrnetz5');
-  if (g && g.lat && g.lat.length > 100 && Date.now() - g.zeit < 30*864e5){ baueNetz(g.lat, g.lon, g.kanten, true, true); netz.mitAdam = true; zeigeKmInfo(); return; }
-  // Übergang: bisherige Linie sofort benutzen, bis die ganze (mit Rotterdam/Amsterdam) da ist
-  const g4 = ls.get('fahrnetz4'), g3 = ls.get('fahrnetz3'), alt = ls.get('fahrnetz');
-  if (!netz && g4 && g4.lat && g4.lat.length > 100) baueNetz(g4.lat, g4.lon, g4.kanten, true, true);
+  const g = ls.get('fahrnetz6');
+  if (g && g.lat && g.lat.length > 100 && Date.now() - g.zeit < 30*864e5){ baueNetz(g.lat, g.lon, g.kanten, true, true); netz.mitAdam = true; netz.mitHafen = true; zeigeKmInfo(); return; }
+  // Übergang: bisherige Linie sofort benutzen, bis die ganze (mit den Häfen) da ist
+  const g5 = ls.get('fahrnetz5'), g4 = ls.get('fahrnetz4'), g3 = ls.get('fahrnetz3'), alt = ls.get('fahrnetz');
+  if (!netz && g5 && g5.lat && g5.lat.length > 100){ baueNetz(g5.lat, g5.lon, g5.kanten, true, true); netz.mitAdam = true; }
+  else if (!netz && g4 && g4.lat && g4.lat.length > 100) baueNetz(g4.lat, g4.lon, g4.kanten, true, true);
   else if (!netz && g3 && g3.lat && g3.lat.length > 100) baueNetz(g3.lat, g3.lon, g3.kanten, true, false);
   else if (!netz && alt && alt.lat && alt.lat.length > 100) baueNetz(alt.lat, alt.lon, alt.kanten, false, false);
   if (!navigator.onLine || netzLaedt){ zeigeKmInfo(); return; }
@@ -1000,17 +1117,21 @@ async function ladeNetz(){
     'way["waterway"~"^(river|canal|fairway)$"]["name"~"^(Rhein|Rhin|Le Rhin|Grand Canal d.Alsace|Rheinseitenkanal)"](' + NETZ_OBER + ');' +
     'way["waterway"~"^(canal|fairway)$"]["CEMT"](' + NETZ_OBER + ');' +
     ');out geom;';
-  let jn = null, js = null, jo = null;
+  // Häfen: Hafenbecken, Hafenkanäle und Docks (auch ohne Wasserstraßen-Klasse)
+  const qHafen = '[out:json][timeout:120];(' + HAFEN_GEBIETE.map(bb =>
+    'way["waterway"~"^(river|canal|fairway|dock)$"]["name"~"haven|hafen|dok|dock|gat$|ruhr|kanal",i](' + bb + ');').join('') + ');out geom;';
+  let jn = null, js = null, jo = null, jh = null;
   try { jn = await holeOverpass(qNord); } catch(e) {}
   try { js = await holeOverpass(qSued); } catch(e) {}
   try { jo = await holeOverpass(qOber); } catch(e) {}
+  try { jh = await holeOverpass(qHafen); } catch(e) {}
   if (jn){
-    const n = netzAusDaten([jn, js, jo].filter(Boolean));
+    const n = netzAusDaten([jn, js, jo, jh].filter(Boolean));
     if (n.lat.length > 100){
       if (js && jo){
-        try { localStorage.removeItem('fahrnetz4'); localStorage.removeItem('fahrnetz3'); localStorage.removeItem('fahrnetz'); } catch(e) {}
-        ls.set('fahrnetz5', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten});
-        baueNetz(n.lat, n.lon, n.kanten, true, true); netz.mitAdam = true;
+        try { localStorage.removeItem('fahrnetz4'); localStorage.removeItem('fahrnetz3'); localStorage.removeItem('fahrnetz'); if (jh) localStorage.removeItem('fahrnetz5'); } catch(e) {}
+        ls.set(jh ? 'fahrnetz6' : 'fahrnetz5', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten});
+        baueNetz(n.lat, n.lon, n.kanten, true, true); netz.mitAdam = true; netz.mitHafen = !!jh;
       } else if (js){ try { localStorage.removeItem('fahrnetz'); } catch(e) {} ls.set('fahrnetz3', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten}); baueNetz(n.lat, n.lon, n.kanten, true, false); }
       else { ls.set('fahrnetz', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten}); baueNetz(n.lat, n.lon, n.kanten, false, false); }
     }
@@ -1026,6 +1147,7 @@ function baueNetz(lat, lon, kanten, mitSued, mitOber){
     adj[a].push(b, d); adj[b].push(a, d);
   }
   netz = {lat, lon, adj, mitSued: !!mitSued, mitOber: false};
+  netzVersion++;
   if (mitOber){
     // ab Rheinfelden zählen – aber nur, wenn die Linie von dort bis Mannheim und Köln durchgehend ist
     netz.routenM = dijkstra(naechsterKnoten(NETZ_URSPRUNG_OBER.lat, NETZ_URSPRUNG_OBER.lon).i);
@@ -1061,16 +1183,57 @@ function dijkstra(start){
   return dist;
 }
 // Routen-Kilometer: Strecke entlang der Fahrwasser-Linie ab Rheinfelden bzw. Mannheim (steigt Richtung Antwerpen)
-function routenKm(la, lo){
+function routenKm(la, lo, k){
   if (!netz || !netz.routenM) return null;
-  const k = naechsterKnoten(la, lo);
+  k = k || naechsterKnoten(la, lo);
   if (k.d > NETZ_MAX_ABSTAND || !isFinite(netz.routenM[k.i])) return null;
   return (netz.routenM[k.i] + k.d) / 1000;
+}
+// Echte Strecke durchs Wasser zwischen zwei Punkten (auch aus Hafenbecken und Seitenarmen heraus), in km
+function wasserweg(a, b){
+  if (!netz || !netz.routenM || a.lat == null || b.lat == null) return null;
+  const ka = naechsterKnoten(a.lat, a.lon), kb = naechsterKnoten(b.lat, b.lon);
+  if (ka.d > NETZ_MAX_ABSTAND || kb.d > NETZ_MAX_ABSTAND) return null;
+  const dist = dijkstra(ka.i);
+  return isFinite(dist[kb.i]) ? (dist[kb.i] + ka.d + kb.d) / 1000 : null;
+}
+// Rhein-km für einen Punkt abseits des Rheins (z. B. Hafenbecken C): die nächste Kilometertafel auf dem Wasserweg
+let tafelRaster = null, tafelRasterN = -1;
+function kmUeberNetz(la, lo){
+  if (!netz || !netz.routenM || kmTafeln.length < 2) return null;
+  const k = naechsterKnoten(la, lo);
+  if (k.d > NETZ_MAX_ABSTAND) return null;
+  if (tafelRasterN !== kmTafeln.length){
+    tafelRaster = new Map();
+    kmTafeln.forEach(t => { const z = Math.floor(t.lat / 0.01) + ':' + Math.floor(t.lon / 0.01); if (!tafelRaster.has(z)) tafelRaster.set(z, []); tafelRaster.get(z).push(t); });
+    tafelRasterN = kmTafeln.length;
+  }
+  const dist = dijkstra(k.i);
+  let best = null;
+  for (let i = 0; i < dist.length; i++){
+    const d0 = dist[i];
+    if (!(d0 < 40000) || (best && d0 >= best.d)) continue;
+    const za = Math.floor(netz.lat[i] / 0.01), zo = Math.floor(netz.lon[i] / 0.01);
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (const t of (tafelRaster.get((za + x) + ':' + (zo + y)) || [])){
+      const d = distanz(netz.lat[i], netz.lon[i], t.lat, t.lon);
+      if (d < 600 && (!best || d0 + d < best.d)) best = {d: d0 + d, km: t.km};
+    }
+  }
+  return best ? best.km : null;
+}
+// Strecken-km für Häfen in Holland/Belgien: Abzweig-km + Weg durchs Wasser ab dem Abzweig
+const HAFEN_ANKER = {rotterdam: {lat: 51.81557, lon: 4.65981, km: 977}, antwerpen: {lat: 51.81557, lon: 4.65981, km: 977}, amsterdam: {lat: 51.8830, lon: 5.4270, km: 913.4}};
+function hafenKm(o, lat, lon){
+  if (o.zweig && HAFEN_ANKER[o.zweig]){
+    const a = HAFEN_ANKER[o.zweig], w = wasserweg(a, {lat, lon});
+    return w != null ? Math.round((a.km + w) * 10) / 10 : o.km;
+  }
+  return kmUeberNetz(lat, lon) ?? o.km;
 }
 function zeigeKmInfo(){
   const teile = [];
   teile.push(kmTafeln.length ? kmTafeln.length + ' Kilometertafeln' : '❗ Kilometertafeln fehlen');
-  teile.push(netz ? (netz.mitOber ? 'Fahrwasser-Linie Rheinfelden – Antwerpen/Rotterdam' + (netz.mitAdam ? '/Amsterdam' : ' (Amsterdam wird nachgeladen)') + ' geladen' : netz.mitSued ? 'Fahrwasser-Linie Mannheim–Antwerpen geladen (Oberrhein bis Basel wird nachgeladen)' : 'Fahrwasser-Linie Köln–Antwerpen geladen (Rest wird nachgeladen)') : '❗ Fahrwasser-Linie fehlt – Strecken nur nach Rhein-km');
+  teile.push(netz ? (netz.mitOber ? 'Fahrwasser-Linie Rheinfelden – Antwerpen/Rotterdam' + (netz.mitAdam ? '/Amsterdam' : ' (Amsterdam wird nachgeladen)') + (netz.mitHafen ? ' mit Häfen Duisburg, Antwerpen, Rotterdam, Amsterdam' : ' (Hafenbecken werden nachgeladen)') + ' geladen' : netz.mitSued ? 'Fahrwasser-Linie Mannheim–Antwerpen geladen (Oberrhein bis Basel wird nachgeladen)' : 'Fahrwasser-Linie Köln–Antwerpen geladen (Rest wird nachgeladen)') : '❗ Fahrwasser-Linie fehlt – Strecken nur nach Rhein-km');
   $('kminfo').textContent = teile.join(' · ') + ' – Quelle: OpenStreetMap.';
 }
 
@@ -1078,7 +1241,7 @@ function zeigeKmInfo(){
 let aktuelleKmh = null;      // gemessenes Tempo, null = noch keine Messung, 0 = Schiff steht
 const tempoListe = [];
 let vorherPos = null;
-let aktKm = null, aktRoutenKm = null, richtung = null;   // 'Tal' (Richtung Meer/Antwerpen) oder 'Berg'
+let aktKm = null, aktRoutenKm = null, richtung = null, aktKnoten = null;   // 'Tal' (Richtung Meer/Antwerpen) oder 'Berg'
 const verlauf = [];
 let letzteRoutenRechnung = 0;
 
@@ -1319,13 +1482,19 @@ function fuelleOrte(){
     if (s.options.length) return;
     // von der Quelle zur Mündung sortiert; die Zweige in Holland/Belgien jeweils als eigene Gruppe
     const eintrag = i => { const o = ORTE[i]; return '<option value="' + i + '">' + o.name +
-      (o.km != null && !o.strecke && !/km/.test(o.name) ? ' (km ' + kmText(o.km) + ')' : (o.km != null || o.lat != null || o.adresse) ? '' : ' ❗ km fehlt') + '</option>'; };
-    const sortiert = f => ORTE.map((o, i) => i).filter(i => f(ORTE[i])).sort((x, y) => (ORTE[x].km ?? 99999) - (ORTE[y].km ?? 99999) || ORTE[x].name.localeCompare(ORTE[y].name, 'de'));
+      (o.km != null && !o.strecke && !o.hafen && !/km/.test(o.name) ? ' (km ' + kmText(o.km) + ')' : (o.km != null || o.lat != null || o.adresse) ? '' : ' ❗ km fehlt') + '</option>'; };
+    // Orte nach km, Hafenbecken nach Namen (A–Z)
+    const sortiert = f => ORTE.map((o, i) => i).filter(i => f(ORTE[i])).sort((x, y) => ORTE[x].hafen ? ORTE[x].name.localeCompare(ORTE[y].name, 'de', {numeric: true})
+      : (ORTE[x].km ?? 99999) - (ORTE[y].km ?? 99999) || ORTE[x].name.localeCompare(ORTE[y].name, 'de'));
     const gruppen = [
-      ['Rhein: Rheinfelden – Dordrecht', o => !o.zweig],
-      ['Weiter Richtung Rotterdam', o => o.zweig === 'rotterdam'],
-      ['Weiter Richtung Amsterdam (ab Tiel)', o => o.zweig === 'amsterdam'],
-      ['Weiter Richtung Antwerpen', o => o.zweig === 'antwerpen']
+      ['Rhein: Rheinfelden – Dordrecht', o => !o.zweig && !o.hafen],
+      ['Häfen Duisburg', o => o.gruppe === 'duisburg'],
+      ['Weiter Richtung Rotterdam', o => o.zweig === 'rotterdam' && !o.hafen],
+      ['Häfen Rotterdam', o => o.zweig === 'rotterdam' && o.hafen],
+      ['Weiter Richtung Amsterdam (ab Tiel)', o => o.zweig === 'amsterdam' && !o.hafen],
+      ['Häfen Amsterdam', o => o.zweig === 'amsterdam' && o.hafen],
+      ['Weiter Richtung Antwerpen', o => o.zweig === 'antwerpen' && !o.hafen],
+      ['Häfen Antwerpen', o => o.zweig === 'antwerpen' && o.hafen]
     ];
     s.innerHTML = '<option value="">– Ort wählen –</option><option value="pos">Aktuelle Position</option>' +
       gruppen.map(([titel, f]) => { const l = sortiert(f); return l.length ? '<optgroup label="' + titel + '">' + l.map(eintrag).join('') + '</optgroup>' : ''; }).join('');
@@ -1335,7 +1504,7 @@ function fuelleOrte(){
         if (!letztePos) alert('Deine Position ist noch nicht bekannt. Erst „Start“ drücken und kurz warten.');
       } else if (s.value !== ''){
         const o = ORTE[+s.value];
-        feld.value = (o.km != null && !o.strecke) ? kmText(o.km) : '';
+        feld.value = (o.km != null && !o.strecke && !o.hafen) ? kmText(o.km) : '';
         if (o.km == null && o.lat == null && !o.adresse) alert('Für ' + o.name + ' fehlt noch der Rheinkilometer. Bitte selbst eintippen.');
       }
     };
@@ -1353,9 +1522,14 @@ async function sucheAdresse(adresse){
 }
 async function ortLage(id){
   const s = $(id), feld = $(id + 'km');
-  if (s.value === 'pos') return letztePos ? {lat: letztePos.latitude, lon: letztePos.longitude, km: aktKm} : null;
+  if (s.value === 'pos') return letztePos ? {lat: letztePos.latitude, lon: letztePos.longitude, km: aktKm ?? (letztePos.longitude > 5 ? kmUeberNetz(letztePos.latitude, letztePos.longitude) : null)} : null;
   if (s.value !== ''){
     const o = ORTE[+s.value];
+    if (o.hafen){
+      let p = o.lat != null ? {lat: o.lat, lon: o.lon} : (o.adresse ? await sucheAdresse(o.adresse) : null);
+      if (p) return {lat: p.lat, lon: p.lon, km: hafenKm(o, p.lat, p.lon)};
+      return o.km != null ? lageZuKm(o.km) : null;
+    }
     if (o.lat != null) return {lat: o.lat, lon: o.lon, km: o.km};
     if (o.km != null){ const l = lageZuKm(o.km); if (l.lat == null && o.lat0 != null){ l.lat = o.lat0; l.lon = o.lon0; } return l; }
     if (o.adresse){ const p = await sucheAdresse(o.adresse); return p ? {lat: p.lat, lon: p.lon, km: null} : null; }
@@ -1531,7 +1705,7 @@ async function berechneFahrt(){
   let strecke = null, wie = '', ri = null;
   if (netz && a.lat != null && b.lat != null){
     const ra = routenKm(a.lat, a.lon), rb = routenKm(b.lat, b.lon);
-    if (ra != null && rb != null){ strecke = Math.abs(rb - ra); ri = rb > ra ? 'Tal' : 'Berg'; wie = 'entlang der Fahrwasser-Linie'; }
+    if (ra != null && rb != null){ const w = wasserweg(a, b); strecke = w ?? Math.abs(rb - ra); ri = rb > ra ? 'Tal' : 'Berg'; wie = 'entlang der Fahrwasser-Linie'; }
   }
   if (strecke == null && a.km != null && b.km != null){ strecke = Math.abs(b.km - a.km); ri = b.km > a.km ? 'Tal' : 'Berg'; wie = 'nach Rhein-km'; }
   if (strecke == null){ $('r_ergebnis').innerHTML = '<span class="orange">❗ Strecke nicht berechenbar – die Fahrwasser-Linie fehlt noch. Die App einmal mit Internet öffnen und kurz warten.</span>'; return; }
@@ -1558,6 +1732,8 @@ async function berechneFahrt(){
   nfbZusammenfassung = true; zeigeNfB(); if (!nfbDaten) holeNfB(true); else sageNfBZusammenfassung();
 
   fahrtZiel = {lage: b, name: ortName('r_nach'), tal: ri === 'Tal', km: kB};
+  // Restweg unterwegs: einmal alle Wege zum Ziel ausrechnen (stimmt auch aus Hafenbecken heraus)
+  if (netz && netz.routenM && b.lat != null){ const kz = naechsterKnoten(b.lat, b.lon); if (kz.d <= NETZ_MAX_ABSTAND){ fahrtZiel.netzDist = dijkstra(kz.i); fahrtZiel.zd = kz.d; fahrtZiel.v = netzVersion; } }
   const min = fahrMin + schl.length * SCHLEUSE_MIN;
   const dauer = dauerText(min);
   const abf = abfahrtLesen();
@@ -2613,6 +2789,10 @@ function schnittTempo(){
 function restStrecke(){
   if (!fahrtZiel) return null;
   const z = fahrtZiel.lage;
+  if (fahrtZiel.netzDist && fahrtZiel.v === netzVersion && aktKnoten && aktKnoten.v === netzVersion){
+    const d = fahrtZiel.netzDist[aktKnoten.i];
+    if (isFinite(d)) return (d + aktKnoten.d + fahrtZiel.zd) / 1000;
+  }
   if (aktRoutenKm != null && z && z.lat != null){ const zr = routenKm(z.lat, z.lon); if (zr != null) return Math.abs(zr - aktRoutenKm); }
   const pos = funkPosition();
   if (pos != null && fahrtZiel.km != null) return Math.abs(fahrtZiel.km - pos);
@@ -2643,7 +2823,7 @@ const SIM_KM_PRO_SEK = 1.0;
 function probefahrtStop(){
   clearInterval(simTimer); simLaeuft = false;
   $('probefahrt').textContent = '▶ Probefahrt';
-  aktKm = null; aktRoutenKm = null; richtung = null; aktuelleKmh = null;
+  aktKm = null; aktRoutenKm = null; richtung = null; aktuelleKmh = null; aktKnoten = null;
   $('status').textContent = 'Probefahrt beendet';
   aktualisiereFahrpanel();
 }
@@ -2660,7 +2840,7 @@ $('probefahrt').onclick = ()=>{
   simTimer = setInterval(()=>{
     km += (tal ? 1 : -1) * SIM_KM_PRO_SEK / 2;
     if (tal ? km > ziel : km < ziel){ probefahrtStop(); sprichKanal('Ziel erreicht. Probefahrt beendet.'); return; }
-    aktKm = km; aktRoutenKm = km - netzUrsprungKm;
+    aktKm = km; aktRoutenKm = km - netzUrsprungKm; aktKnoten = null;
     const l = lageZuKm(km);
     if (l.lat != null){ letztePos = {latitude: l.lat, longitude: l.lon, accuracy: 10}; karteStandort(l.lat, l.lon, 10); }
     $('status').textContent = 'PROBEFAHRT – km ' + kmText(km);
@@ -2729,7 +2909,7 @@ function pruefe(pos){
 
   // Rheinkilometer, Routen-Kilometer (höchstens alle 15 s) und Fahrtrichtung
   aktKm = rheinKm(la, lo);
-  if (netz && Date.now() - letzteRoutenRechnung > 15000){ letzteRoutenRechnung = Date.now(); aktRoutenKm = routenKm(la, lo); }
+  if (netz && Date.now() - letzteRoutenRechnung > 15000){ letzteRoutenRechnung = Date.now(); const k = naechsterKnoten(la, lo); aktKnoten = k.d <= NETZ_MAX_ABSTAND ? {i: k.i, d: k.d, v: netzVersion} : null; aktRoutenKm = routenKm(la, lo, k); }
   const wert = aktRoutenKm ?? aktKm;
   if (wert != null){
     verlauf.push({w: wert, t: pos.timestamp});
@@ -2784,6 +2964,10 @@ function findeOrt(t){
   for (const [re, anfang] of ORT_WORTE){
     if (re.test(t)){ const i = ORTE.findIndex(o => o.name.startsWith(anfang)); if (i >= 0) return i; }
   }
+  // ganzer Name (z. B. „Hafenbecken C“), der längste passende gewinnt
+  let ganz = -1;
+  ORTE.forEach((o, i) => { const n = o.name.split(' (')[0].toLowerCase(); if (t.includes(n) && (ganz < 0 || n.length > ORTE[ganz].name.split(' (')[0].length)) ganz = i; });
+  if (ganz >= 0) return ganz;
   const i = ORTE.findIndex(o => t.includes(o.name.split(/[ (–-]/)[0].toLowerCase()));
   return i >= 0 ? i : null;
 }
