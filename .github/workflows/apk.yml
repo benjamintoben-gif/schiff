@@ -29,9 +29,9 @@ jobs:
           cat > $P/app/build.gradle <<'E'
           plugins { id 'com.android.application' }
           android {
-            namespace 'de.bentoben.rheinplaner'
+            namespace 'de.rheinnavigation.app'
             compileSdk 34
-            defaultConfig { applicationId 'de.bentoben.rheinplaner'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0' }
+            defaultConfig { applicationId 'de.rheinnavigation.app'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0' }
           }
           dependencies {
             implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
@@ -68,10 +68,10 @@ jobs:
         run: cd /tmp/app && gradle assembleDebug --no-daemon
       - name: APK speichern
         run: |
-          cp /tmp/app/app/build/outputs/apk/debug/app-debug.apk rhein-planer.apk
+          cp /tmp/app/app/build/outputs/apk/debug/app-debug.apk rhein-navigation.apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add rhein-planer.apk
+          git add rhein-navigation.apk
           git commit -m "Android-App gebaut"
           git pull --rebase
           git push
