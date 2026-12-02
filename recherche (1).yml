@@ -1,0 +1,179 @@
+name: Recherche
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/recherche.yml']
+permissions:
+  contents: write
+jobs:
+  recherche:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Daten sammeln
+        env:
+          EURIS_TOKEN: ${{ secrets.EURIS_TOKEN }}
+        run: |
+          cat > /tmp/r.mjs <<'E'
+          import fs from 'fs';
+          const erg = {zeit: new Date().toISOString(), euris: {}, netz: {}};
+          const T = process.env.EURIS_TOKEN || '';
+          const UA = {'User-Agent': 'Rhein-Navigation Recherche (GitHub Actions)'};
+          async function holen(url, opt = {}){
+            try { const r = await fetch(url, {...opt, headers: {...UA, ...(opt.headers || {})}, signal: AbortSignal.timeout(180000)}); return {status: r.status, text: await r.text()}; }
+            catch(e){ return {status: 0, fehler: e.message, text: ''}; }
+          }
+          function aufbau(x, t = 0){
+            if (Array.isArray(x)) return {liste: x.length, erstes: x.length ? aufbau(x[0], t + 1) : null};
+            if (x && typeof x === 'object'){ const o = {}; for (const [k, v] of Object.entries(x).slice(0, 60)) o[k] = t < 3 ? aufbau(v, t + 1) : typeof v; return o; }
+            return typeof x;
+          }
+          // ===== EuRIS Tracks =====
+          const B = 'https://www.eurisportal.eu';
+          for (const name of ['Tracks_v3', 'Tracks_v2', 'AisTracks']){
+            const r = await holen(B + '/swagger/docs/' + name);
+            const e = {status: r.status};
+            try {
+              const j = JSON.parse(r.text);
+              e.server = j.servers || j.host || j.basePath || null;
+              e.wege = {};
+              for (const [p, m] of Object.entries(j.paths || {})) for (const [v, d] of Object.entries(m))
+                e.wege[v.toUpperCase() + ' ' + p] = {text: (d.summary || d.description || '').slice(0, 300), parameter: (d.parameters || []).map(q => q.name + (q.required ? '*' : '') + '(' + q.in + '):' + (q.schema?.type || q.type || '') + (q.description ? ' – ' + q.description.slice(0, 120) : ''))};
+              e.sicherheit = j.security || j.components?.securitySchemes || j.securityDefinitions || null;
+              e.schemas = Object.keys(j.components?.schemas || j.definitions || {}).slice(0, 40);
+              // Aufrufe testen: nur GET mit einfachen Parametern, Gebiet Duisburg
+              e.tests = [];
+              const basis = (Array.isArray(j.servers) && j.servers[0]?.url) ? (j.servers[0].url.startsWith('http') ? j.servers[0].url : B + j.servers[0].url) : B + (j.basePath || '');
+              const werte = n => {
+                n = n.toLowerCase();
+                if (/minlat|latmin|south|lat1|miny|ymin/.test(n)) return '51.40';
+                if (/maxlat|latmax|north|lat2|maxy|ymax/.test(n)) return '51.48';
+                if (/minlon|lonmin|minlng|west|lon1|minx|xmin/.test(n)) return '6.68';
+                if (/maxlon|lonmax|maxlng|east|lon2|maxx|xmax/.test(n)) return '6.80';
+                if (/bbox|boundingbox|extent/.test(n)) return '6.68,51.40,6.80,51.48';
+                if (/from|start|since|begin/.test(n)) return new Date(Date.now() - 3600e3).toISOString();
+                if (/^to$|end|until/.test(n)) return new Date().toISOString();
+                if (/top|amount|limit|count|max/.test(n)) return '20';
+                return null;
+              };
+              for (const [p, m] of Object.entries(j.paths || {})){
+                if (!m.get) continue;
+                const q = new URLSearchParams(); let ok = true;
+                for (const par of (m.get.parameters || [])){
+                  if (par.in === 'path'){ ok = false; break; }
+                  if (par.in !== 'query') continue;
+                  const w = werte(par.name); if (w != null) q.set(par.name, w); else if (par.required){ ok = false; break; }
+                }
+                if (!ok){ e.tests.push({weg: p, uebersprungen: 'Pflichtparameter unbekannt'}); continue; }
+                for (const mitToken of [false, true]){
+                  if (mitToken && !T) continue;
+                  const r2 = await holen(basis + p + (q.toString() ? '?' + q : ''), {headers: {Accept: 'application/json', ...(mitToken ? {Authorization: 'Bearer ' + T} : {})}});
+                  let a; try { a = aufbau(JSON.parse(r2.text)); } catch(x){ a = r2.text.slice(0, 200); }
+                  e.tests.push({weg: p, abfrage: q.toString(), mitToken, status: r2.status, aufbau: a});
+                }
+              }
+            } catch(x){ e.anfang = r.text.slice(0, 500); }
+            erg.euris[name] = e;
+          }
+          // ===== Fahrwasser-Netz wie in der App, mit Häfen =====
+          const OV = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+          async function overpass(q){
+            for (let runde = 0; runde < 2; runde++) for (const s of OV){
+              const r = await holen(s, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+              if (r.status === 200) try { return JSON.parse(r.text); } catch(e){}
+              await new Promise(t => setTimeout(t, 10000));
+            }
+            return null;
+          }
+          function distanz(a1,o1,a2,o2){
+            const R=6371000, r=Math.PI/180;
+            const dA=(a2-a1)*r, dO=(o2-o1)*r;
+            const x=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;
+            return 2*R*Math.asin(Math.sqrt(x));
+          }
+          function netzAusDaten(teile){
+            const idx = new Map(), lat = [], lon = [], kanten = [];
+            const knoten = (a, o)=>{
+              const k = a.toFixed(4) + ',' + o.toFixed(4);
+              let i = idx.get(k);
+              if (i === undefined){ i = lat.length; idx.set(k, i); lat.push(+a.toFixed(4)); lon.push(+o.toFixed(4)); }
+              return i;
+            };
+            teile.forEach(j => j.elements.forEach(w=>{
+              if (!w.geometry) return;
+              let vor = null;
+              w.geometry.forEach(p=>{ const i = knoten(p.lat, p.lon); if (vor !== null && vor !== i) kanten.push(vor, i); vor = i; });
+            }));
+            // Lücken schließen: lose Enden mit dem nächsten Punkt (bis 400 m) verbinden
+            const grad = new Array(lat.length).fill(0);
+            for (let k = 0; k < kanten.length; k++) grad[kanten[k]]++;
+            const raster = new Map();
+            lat.forEach((a,i)=>{ const z = Math.floor(a/0.005) + ':' + Math.floor(lon[i]/0.005); if (!raster.has(z)) raster.set(z, []); raster.get(z).push(i); });
+            lat.forEach((a,i)=>{
+              if (grad[i] !== 1) return;
+              let best = null;
+              const za = Math.floor(a/0.005), zo = Math.floor(lon[i]/0.005);
+              for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++){
+                (raster.get((za+x) + ':' + (zo+y)) || []).forEach(j2=>{
+                  if (j2 === i) return;
+                  const d = distanz(a, lon[i], lat[j2], lon[j2]);
+                  if (d > 1 && d < 400 && (!best || d < best.d)) best = {j: j2, d};
+                });
+              }
+              if (best) kanten.push(i, best.j);
+            });
+            return {lat, lon, kanten};
+          }
+          function dijkstra(start){
+            const n = netz.lat.length, dist = new Float64Array(n).fill(Infinity), heap = [];
+            const push = (d, u)=>{ heap.push([d,u]); let i = heap.length-1; while (i > 0){ const p = (i-1)>>1; if (heap[p][0] <= heap[i][0]) break; [heap[p],heap[i]] = [heap[i],heap[p]]; i = p; } };
+            const pop = ()=>{ const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let i = 0; for(;;){ const l = 2*i+1, r = l+1; let s = i; if (l < heap.length && heap[l][0] < heap[s][0]) s = l; if (r < heap.length && heap[r][0] < heap[s][0]) s = r; if (s === i) break; [heap[s],heap[i]] = [heap[i],heap[s]]; i = s; } } return top; };
+            dist[start] = 0; push(0, start);
+            while (heap.length){
+              const [d, u] = pop();
+              if (d > dist[u]) continue;
+              const a = netz.adj[u];
+              for (let k = 0; k < a.length; k += 2){ const v = a[k], nd = d + a[k+1]; if (nd < dist[v]){ dist[v] = nd; push(nd, v); } }
+            }
+            return dist;
+          }
+          const NETZ_GEBIET = '50.85,3.9,52.45,6.95';
+          const namen = '^(Rhein|Rijn|Boven-Rijn|Bovenrijn|Bijlands Kanaal|Pannerdensch Kanaal|Waal|Boven-Merwede|Beneden-Merwede|Merwede|Dordtsche Kil|Hollandsch Diep|Volkerak|Schelde-Rijnkanaal|Schelde-Rijnverbinding|Kanaaldok|Noord|Nieuwe Maas|Oude Maas|Nieuwe Waterweg|Scheur|Calandkanaal|Amsterdam-Rijnkanaal|Lek|IJ$|Noordzeekanaal)';
+          const HAFEN_GEBIETE = ['51.36,6.66,51.53,6.83', '51.20,4.20,51.40,4.45', '51.85,3.95,51.99,4.55', '52.36,4.65,52.44,4.95'];
+          const qNord = '[out:json][timeout:180];(way["waterway"~"^(river|canal|fairway)$"]["CEMT"](' + NETZ_GEBIET + ');way["waterway"~"^(river|canal|fairway)$"]["name"~"' + namen + '"](' + NETZ_GEBIET + '););out geom;';
+          const qHafen = '[out:json][timeout:120];(' + HAFEN_GEBIETE.map(bb => 'way["waterway"~"^(river|canal|fairway|dock)$"]["name"~"haven|hafen|dok|dock|gat$|ruhr|kanal",i](' + bb + ');').join('') + ');out geom;';
+          const jn = await overpass(qNord), jh = await overpass(qHafen);
+          erg.netz.nord = jn ? jn.elements.length : 'Fehler'; erg.netz.hafen = jh ? jh.elements.length : 'Fehler';
+          const mue = await holen('https://nominatim.openstreetmap.org/search?format=json&limit=3&q=' + encodeURIComponent('Mühlenweide, 47119 Duisburg'));
+          try { erg.muehlenweide = JSON.parse(mue.text).map(x => ({name: x.display_name, lat: +x.lat, lon: +x.lon, typ: x.type})); } catch(e){ erg.muehlenweide = mue.status; }
+          if (jn){
+            const n = netzAusDaten([jn, jh].filter(Boolean));
+            const adj = Array.from({length: n.lat.length}, () => []);
+            for (let k = 0; k < n.kanten.length; k += 2){ const a = n.kanten[k], b = n.kanten[k + 1], d = distanz(n.lat[a], n.lon[a], n.lat[b], n.lon[b]); adj[a].push(b, d); adj[b].push(a, d); }
+            globalThis.netz = {lat: n.lat, lon: n.lon, adj};
+            const naechst = (la, lo, nur) => { let best = 0, bd = Infinity; const c = Math.cos(la * Math.PI / 180); for (let i = 0; i < n.lat.length; i++){ if (nur && !isFinite(nur[i])) continue; const dy = n.lat[i] - la, dx = (n.lon[i] - lo) * c, d = dy * dy + dx * dx; if (d < bd){ bd = d; best = i; } } return {i: best, d: distanz(la, lo, n.lat[best], n.lon[best])}; };
+            const koeln = dijkstra(naechst(50.94, 6.97).i);
+            erg.netz.knoten = n.lat.length; erg.netz.erreichbar = koeln.filter(isFinite).length;
+            const anker = {duisburg: {lat: 51.4555, lon: 6.7275, km: 780.2}, rotterdam: {lat: 51.81557, lon: 4.65981, km: 977}, antwerpen: {lat: 51.81557, lon: 4.65981, km: 977}, amsterdam: {lat: 51.8830, lon: 5.4270, km: 913.4}};
+            const distAnker = {};
+            for (const [z, a] of Object.entries(anker)){ const k = naechst(a.lat, a.lon, koeln); distAnker[z] = {k, dist: dijkstra(k.i)}; }
+            const HAEFEN = [{"n": "Hafenmund Ruhrort", "km": 780.0, "lat": 51.45426, "lon": 6.72885, "z": "duisburg"}, {"n": "Vinckekanal", "km": 780.0, "lat": 51.45325, "lon": 6.73859, "z": "duisburg"}, {"n": "Hafenkanal", "km": 780.0, "lat": 51.44992, "lon": 6.74428, "z": "duisburg"}, {"n": "Werfthafen", "km": 780.0, "lat": 51.45156, "lon": 6.74117, "z": "duisburg"}, {"n": "Bunkerhafen", "km": 780.0, "lat": 51.45297, "lon": 6.74305, "z": "duisburg"}, {"n": "Südhafen Ruhrort", "km": 780.0, "lat": 51.45475, "lon": 6.74863, "z": "duisburg"}, {"n": "Hafenbecken A", "km": 780.0, "lat": 51.45187, "lon": 6.7559, "z": "duisburg"}, {"n": "Hafenbecken B", "km": 780.0, "lat": 51.4524, "lon": 6.76213, "z": "duisburg"}, {"n": "Hafenbecken C", "km": 780.0, "lat": 51.45367, "lon": 6.77041, "z": "duisburg"}, {"n": "Kanalhafen", "km": 780.0, "lat": 51.45333, "lon": 6.78305, "z": "duisburg"}, {"n": "Eisenbahnhafen Ruhrort", "km": 781.0, "lat": 51.4586, "lon": 6.7292, "z": "duisburg"}, {"n": "Ruhrhafen Neuenkamp", "km": 780.0, "lat": 51.44287, "lon": 6.74062, "z": "duisburg"}, {"n": "Außenhafen", "km": 780.0, "lat": 51.42947, "lon": 6.73858, "z": "duisburg"}, {"n": "Parallelhafen", "km": 780.0, "lat": 51.42936, "lon": 6.72875, "z": "duisburg"}, {"n": "Innenhafen", "km": 780.0, "lat": 51.43769, "lon": 6.76043, "z": "duisburg"}, {"n": "Ruhr (Duisburg-Meiderich)", "km": 780.0, "lat": 51.44961, "lon": 6.79088, "z": "duisburg"}, {"n": "Rhein-Herne-Kanal (Duisburg)", "km": 780.0, "lat": 51.46651, "lon": 6.79983, "z": "duisburg"}, {"n": "Eisenbahnhafen Homberg", "km": 781.0, "lat": 51.45639, "lon": 6.71872, "z": "duisburg"}, {"n": "Rheinpreußenhafen Homberg", "km": 781.0, "lat": 51.45964, "lon": 6.71987, "z": "duisburg"}, {"n": "Hafen Mevissen", "km": 775.0, "lat": 51.43354, "lon": 6.71119, "z": "duisburg"}, {"n": "Kultushafen", "km": 772.0, "lat": 51.40701, "lon": 6.7486, "z": "duisburg"}, {"n": "Südhafen (bei Kultushafen)", "km": 772.0, "lat": 51.4023, "lon": 6.74741, "z": "duisburg"}, {"n": "Werkshafen HKM", "km": 768.0, "lat": 51.37393, "lon": 6.71713, "z": "duisburg"}, {"n": "Werkshafen Schwelgern", "km": 789.0, "lat": 51.50697, "lon": 6.72894, "z": "duisburg"}, {"n": "Südhafen Walsum", "km": 791.0, "lat": 51.51739, "lon": 6.72174, "z": "duisburg"}, {"n": "Nordhafen Walsum", "km": 793.0, "lat": 51.52987, "lon": 6.70437, "z": "duisburg"}, {"n": "Maashaven", "km": 999.0, "lat": 51.89791, "lon": 4.48079, "z": "rotterdam"}, {"n": "Rijnhaven", "km": 999.0, "lat": 51.9033, "lon": 4.48555, "z": "rotterdam"}, {"n": "Merwehaven", "km": 1001.0, "lat": 51.906, "lon": 4.41521, "z": "rotterdam"}, {"n": "Keilehaven", "km": 1001.0, "lat": 51.90503, "lon": 4.42754, "z": "rotterdam"}, {"n": "Lekhaven", "km": 1001.0, "lat": 51.90432, "lon": 4.4302, "z": "rotterdam"}, {"n": "IJsselhaven", "km": 1001.0, "lat": 51.90437, "lon": 4.43563, "z": "rotterdam"}, {"n": "Eemhaven", "km": 1005.0, "lat": 51.88773, "lon": 4.40351, "z": "rotterdam"}, {"n": "Prinses Beatrixhaven", "km": 1005.0, "lat": 51.88007, "lon": 4.41755, "z": "rotterdam"}, {"n": "Prins Willem-Alexanderhaven", "km": 1005.0, "lat": 51.88076, "lon": 4.40111, "z": "rotterdam"}, {"n": "2e Petroleumhaven", "km": 1007.0, "lat": 51.89211, "lon": 4.37244, "z": "rotterdam"}, {"n": "Wilhelminahaven (Schiedam)", "km": 1006.0, "lat": 51.90124, "lon": 4.39182, "z": "rotterdam"}, {"n": "Koningin Wilhelminahaven (Vlaardingen)", "km": 1008.0, "lat": 51.90434, "lon": 4.35533, "z": "rotterdam"}, {"n": "1e Petroleumhaven", "km": 1009.0, "lat": 51.88736, "lon": 4.34473, "z": "rotterdam"}, {"n": "3e Petroleumhaven", "km": 1012.0, "lat": 51.87827, "lon": 4.29921, "z": "rotterdam"}, {"n": "Sint-Laurenshaven", "km": 1013.0, "lat": 51.88867, "lon": 4.27532, "z": "rotterdam"}, {"n": "Chemiehaven", "km": 1013.0, "lat": 51.87711, "lon": 4.27452, "z": "rotterdam"}, {"n": "Brittanniëhaven", "km": 1016.0, "lat": 51.89505, "lon": 4.23901, "z": "rotterdam"}, {"n": "Seinehaven", "km": 1016.0, "lat": 51.8807, "lon": 4.2419, "z": "rotterdam"}, {"n": "Neckarhaven", "km": 1017.0, "lat": 51.89725, "lon": 4.22263, "z": "rotterdam"}, {"n": "7e Petroleumhaven", "km": 1020.0, "lat": 51.91999, "lon": 4.20849, "z": "rotterdam"}, {"n": "Donauhaven", "km": 1021.0, "lat": 51.9244, "lon": 4.19831, "z": "rotterdam"}, {"n": "Wezerhaven", "km": 1022.0, "lat": 51.93344, "lon": 4.1874, "z": "rotterdam"}, {"n": "Calandkanaal", "km": 1024.0, "lat": 51.93249, "lon": 4.17199, "z": "rotterdam"}, {"n": "5e Petroleumhaven", "km": 1024.0, "lat": 51.94185, "lon": 4.16744, "z": "rotterdam"}, {"n": "4e Petroleumhaven", "km": 1026.0, "lat": 51.95424, "lon": 4.14373, "z": "rotterdam"}, {"n": "Beneluxhaven", "km": 1026.0, "lat": 51.95227, "lon": 4.13099, "z": "rotterdam"}, {"n": "Hartelkanaal", "km": 1020.0, "lat": 51.87494, "lon": 4.26323, "z": "rotterdam"}, {"n": "Hartelhaven", "km": 1036.0, "lat": 51.93936, "lon": 4.03492, "z": "rotterdam"}, {"n": "Mississippihaven", "km": 1034.0, "lat": 51.93749, "lon": 4.05936, "z": "rotterdam"}, {"n": "Amazonehaven", "km": 1033.0, "lat": 51.94801, "lon": 4.06091, "z": "rotterdam"}, {"n": "Europahaven", "km": 1033.0, "lat": 51.96112, "lon": 4.05196, "z": "rotterdam"}, {"n": "Yangtzehaven", "km": 1035.0, "lat": 51.96858, "lon": 4.04294, "z": "rotterdam"}, {"n": "Prinses Amaliahaven", "km": 1038.0, "lat": 51.95006, "lon": 3.99206, "z": "rotterdam"}, {"n": "Prinses Margriethaven", "km": 1037.0, "lat": 51.95946, "lon": 4.00747, "z": "rotterdam"}, {"n": "Kanaaldok B3", "km": 1060.0, "lat": 51.3586, "lon": 4.2877, "z": "antwerpen"}, {"n": "Wachtdok Zandvliet", "km": 1060.0, "lat": 51.37161, "lon": 4.30335, "z": "antwerpen"}, {"n": "Kanaaldok B2", "km": 1063.0, "lat": 51.33043, "lon": 4.30676, "z": "antwerpen"}, {"n": "Insteekdok 1", "km": 1064.0, "lat": 51.31666, "lon": 4.30743, "z": "antwerpen"}, {"n": "Insteekdok 2", "km": 1063.0, "lat": 51.32528, "lon": 4.30161, "z": "antwerpen"}, {"n": "Insteekdok 3", "km": 1062.0, "lat": 51.33785, "lon": 4.29411, "z": "antwerpen"}, {"n": "Bevrijdingsdok", "km": 1064.0, "lat": 51.32594, "lon": 4.32787, "z": "antwerpen"}, {"n": "Kanaaldok B1", "km": 1066.0, "lat": 51.29539, "lon": 4.3322, "z": "antwerpen"}, {"n": "Churchilldok", "km": 1068.0, "lat": 51.28062, "lon": 4.36671, "z": "antwerpen"}, {"n": "Zesde Havendok", "km": 1069.0, "lat": 51.27181, "lon": 4.36019, "z": "antwerpen"}, {"n": "Hansadok", "km": 1069.0, "lat": 51.26024, "lon": 4.35059, "z": "antwerpen"}, {"n": "Marshalldok", "km": 1069.0, "lat": 51.26241, "lon": 4.33152, "z": "antwerpen"}, {"n": "Leopolddok", "km": 1069.0, "lat": 51.26023, "lon": 4.36939, "z": "antwerpen"}, {"n": "Industriedok", "km": 1071.0, "lat": 51.24885, "lon": 4.35123, "z": "antwerpen"}, {"n": "Vierde Havendok", "km": 1070.0, "lat": 51.25437, "lon": 4.37197, "z": "antwerpen"}, {"n": "Vijfde Havendok", "km": 1071.0, "lat": 51.24828, "lon": 4.37214, "z": "antwerpen"}, {"n": "Albertdok", "km": 1071.0, "lat": 51.25434, "lon": 4.39925, "z": "antwerpen"}, {"n": "Amerikadok", "km": 1072.0, "lat": 51.24557, "lon": 4.39769, "z": "antwerpen"}, {"n": "Derde Havendok", "km": 1071.0, "lat": 51.25902, "lon": 4.40962, "z": "antwerpen"}, {"n": "Tweede Havendok", "km": 1072.0, "lat": 51.25457, "lon": 4.41004, "z": "antwerpen"}, {"n": "Noordkasteeldok", "km": 1072.0, "lat": 51.24919, "lon": 4.39113, "z": "antwerpen"}, {"n": "Suezdok", "km": 1073.0, "lat": 51.24096, "lon": 4.40628, "z": "antwerpen"}, {"n": "Straatsburgdok", "km": 1073.0, "lat": 51.24142, "lon": 4.41399, "z": "antwerpen"}, {"n": "Asiadok", "km": 1074.0, "lat": 51.23572, "lon": 4.41856, "z": "antwerpen"}, {"n": "Houtdok", "km": 1074.0, "lat": 51.2367, "lon": 4.41322, "z": "antwerpen"}, {"n": "Kattendijkdok", "km": 1074.0, "lat": 51.23581, "lon": 4.40709, "z": "antwerpen"}, {"n": "Kempisch dok", "km": 1074.0, "lat": 51.23406, "lon": 4.41545, "z": "antwerpen"}, {"n": "Lobroekdok (Albertkanaal)", "km": 1075.0, "lat": 51.23182, "lon": 4.43552, "z": "antwerpen"}, {"n": "Waaslandkanaal (Linkeroever)", "km": 1072.0, "lat": 51.26383, "lon": 4.28329, "z": "antwerpen"}, {"n": "Deurganckdok (Linkeroever)", "km": 1070.0, "lat": 51.29192, "lon": 4.26078, "z": "antwerpen"}, {"n": "Afrikahaven", "km": 968.0, "lat": 52.42144, "lon": 4.74745, "z": "amsterdam"}, {"n": "Zanzibarhaven", "km": 968.0, "lat": 52.41952, "lon": 4.744, "z": "amsterdam"}, {"n": "Amerikahaven", "km": 970.0, "lat": 52.41383, "lon": 4.77188, "z": "amsterdam"}, {"n": "Australiëhaven", "km": 971.0, "lat": 52.41015, "lon": 4.78715, "z": "amsterdam"}, {"n": "Aziëhaven", "km": 972.0, "lat": 52.40282, "lon": 4.78431, "z": "amsterdam"}, {"n": "ADM-haven", "km": 973.0, "lat": 52.42027, "lon": 4.80292, "z": "amsterdam"}, {"n": "Westhaven", "km": 975.0, "lat": 52.40852, "lon": 4.81627, "z": "amsterdam"}, {"n": "Hornhaven", "km": 976.0, "lat": 52.39663, "lon": 4.81493, "z": "amsterdam"}, {"n": "Mainhaven", "km": 976.0, "lat": 52.39387, "lon": 4.82339, "z": "amsterdam"}, {"n": "Suezhaven", "km": 976.0, "lat": 52.39906, "lon": 4.82791, "z": "amsterdam"}, {"n": "Usselincxhaven", "km": 978.0, "lat": 52.41282, "lon": 4.83843, "z": "amsterdam"}, {"n": "Jan van Riebeeckhaven", "km": 979.0, "lat": 52.41128, "lon": 4.84639, "z": "amsterdam"}, {"n": "Petroleumhaven", "km": 980.0, "lat": 52.41347, "lon": 4.85692, "z": "amsterdam"}, {"n": "Vlothaven", "km": 982.0, "lat": 52.40117, "lon": 4.86025, "z": "amsterdam"}, {"n": "Coenhaven", "km": 981.0, "lat": 52.41, "lon": 4.86604, "z": "amsterdam"}, {"n": "Mercuriushaven", "km": 982.0, "lat": 52.40183, "lon": 4.87082, "z": "amsterdam"}, {"n": "Minervahaven", "km": 983.0, "lat": 52.40042, "lon": 4.8732, "z": "amsterdam"}, {"n": "Houthaven", "km": 985.0, "lat": 52.39547, "lon": 4.88669, "z": "amsterdam"}, {"n": "IJhaven", "km": 990.0, "lat": 52.37667, "lon": 4.93121, "z": "amsterdam"}];
+            erg.netz.haefen = HAEFEN.map(h => {
+              const k = naechst(h.lat, h.lon, koeln), da = distAnker[h.z];
+              const w = da.dist[k.i];
+              return {name: h.n, gruppe: h.z, ersatzKm: h.km, andocken_m: Math.round(k.d), wegAbAnker_km: isFinite(w) ? Math.round((w + k.d + da.k.d) / 100) / 10 : null, km: isFinite(w) ? Math.round((anker[h.z].km + (w + k.d + da.k.d) / 1000) * 10) / 10 : null};
+            });
+          }
+          fs.writeFileSync('recherche.json', JSON.stringify(erg, null, 1));
+          console.log('fertig');
+          E
+          node /tmp/r.mjs
+      - name: Speichern
+        run: |
+          git config user.name recherche-bot
+          git config user.email recherche-bot@users.noreply.github.com
+          git add recherche.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Recherche-Ergebnis 2"
+          git pull --rebase -q || true
+          git push
