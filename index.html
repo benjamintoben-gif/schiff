@@ -181,7 +181,6 @@
       <button id="k_mit" style="font-size:16px;padding:8px 12px">Mitfahren: an</button>
       <button id="k_route" style="font-size:16px;padding:8px 12px">Strecke zeigen</button>
     </div>
-    <div id="k_schiffe" class="klein" style="text-align:center;margin-top:4px"></div>
   </details>
 
   <div class="kasten blatt">
@@ -320,7 +319,7 @@
     <p style="margin:6px 0 0"><b>Standort (GPS):</b> Der Standort wird nur auf deinem Gerät verwendet, um Kilometer, Hinweise und die Karte anzuzeigen. Er wird nicht an mich gesendet und nicht gespeichert. Du kannst die Standortfreigabe jederzeit in den Einstellungen deines Handys entziehen.</p>
     <p style="margin:6px 0 0"><b>Schiffsdaten und Einstellungen</b> (z.&nbsp;B. Schiffsname, Maße, ENI, MMSI, Erfahrungswerte, eigene Listen) werden nur im Speicher deines Browsers bzw. Handys abgelegt. Sie werden nicht an mich übertragen. Löschen: Browserdaten der Seite löschen oder die App deinstallieren.</p>
     <p style="margin:6px 0 0"><b>Keine Werbung, kein Tracking, keine Analyse-Dienste, keine Cookies zu Werbezwecken.</b></p>
-    <p style="margin:6px 0 0"><b>Abruf von Daten bei Dritten:</b> Damit Pegel, Karte und Strecke angezeigt werden, ruft dein Gerät direkt Daten bei den unten genannten Anbietern ab. Dabei wird technisch bedingt deine IP-Adresse an diese Anbieter übermittelt (Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an der Bereitstellung der App). Für die Suche nach Orten wird der eingegebene Ortsname an Nominatim (OpenStreetMap) gesendet; für die Streckenberechnung wird ein Kartenausschnitt bei Overpass-Servern angefragt. Falls PEGELONLINE den Pegel Basel-Rheinhalle nicht liefert, wird er bei Open Data Basel-Stadt (data.bs.ch) abgefragt. Für die Wetterwarnungen werden die Koordinaten fester Orte auf deiner Strecke (nicht dein GPS-Standort) und die Uhrzeit an Bright Sky (api.brightsky.dev) gesendet. Für die anderen Schiffe auf der Karte werden die Ecken des sichtbaren Kartenausschnitts an EuRIS (eurisportal.eu) gesendet; das lässt sich unter „Funktionen ein/aus“ abschalten. Es gelten die Datenschutzhinweise der jeweiligen Anbieter.</p>
+    <p style="margin:6px 0 0"><b>Abruf von Daten bei Dritten:</b> Damit Pegel, Karte und Strecke angezeigt werden, ruft dein Gerät direkt Daten bei den unten genannten Anbietern ab. Dabei wird technisch bedingt deine IP-Adresse an diese Anbieter übermittelt (Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an der Bereitstellung der App). Für die Suche nach Orten wird der eingegebene Ortsname an Nominatim (OpenStreetMap) gesendet; für die Streckenberechnung wird ein Kartenausschnitt bei Overpass-Servern angefragt. Falls PEGELONLINE den Pegel Basel-Rheinhalle nicht liefert, wird er bei Open Data Basel-Stadt (data.bs.ch) abgefragt. Für die Wetterwarnungen werden die Koordinaten fester Orte auf deiner Strecke (nicht dein GPS-Standort) und die Uhrzeit an Bright Sky (api.brightsky.dev) gesendet. Es gelten die Datenschutzhinweise der jeweiligen Anbieter.</p>
     <p style="margin:6px 0 0"><b>Hosting:</b> Die App wird über GitHub Pages (GitHub Inc., USA) bereitgestellt. GitHub kann beim Aufruf Zugriffsdaten wie die IP-Adresse verarbeiten. Siehe die Datenschutzerklärung von GitHub.</p>
     <p style="margin:6px 0 0"><b>Deine Rechte:</b> Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z.&nbsp;B. Die Landesbeauftragte für den Datenschutz Niedersachsen). Anfragen an die E-Mail im Impressum.</p>
 
@@ -330,7 +329,6 @@
       <li><b>Pegel Basel-Rheinhalle (Schweiz):</b> PEGELONLINE bzw. Bundesamt für Umwelt BAFU über Open Data Basel-Stadt (data.bs.ch, freie Nutzung). Fahrrinne Rheinfelden–Basel nach NfB 20/24 CH/D (Schweizerische Rheinhäfen).</li>
       <li><b>Pegel Niederlande:</b> <a href="https://waterinfo.rws.nl" target="_blank" rel="noopener">Rijkswaterstaat</a> (Waterinfo), Open Data / Publiek domein.</li>
       <li><b>Meldungen für die Binnenschifffahrt:</b> API/Service NtS incorporated from EuRIS (<a href="https://www.eurisportal.eu" target="_blank" rel="noopener">eurisportal.eu</a>).</li>
-      <li><b>Andere Schiffe auf der Karte:</b> API/Service Tracks incorporated from EuRIS (<a href="https://www.eurisportal.eu" target="_blank" rel="noopener">eurisportal.eu</a>). Es werden nur die Daten gezeigt, die EuRIS öffentlich freigibt.</li>
       <li><b>Fahrrinnentiefen und Gleichwertige Wasserstände:</b> nach Angaben von <a href="https://www.elwis.de" target="_blank" rel="noopener">ELWIS</a> (WSV).</li>
       <li><b>Karte, Kilometer, Fahrwasser, Ortssuche:</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Lizenz ODbL; Abfragen über Overpass API und Nominatim.</li>
       <li><b>Seezeichen:</b> <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>, Lizenz CC BY-SA.</li>
@@ -346,7 +344,7 @@
 
 
   <div class="klein" id="kminfo"></div>
-  <div class="klein" style="margin-top:14px;opacity:.9">© 2026 Rhein-Navigation · Alle Rechte vorbehalten.<br>Nur Navigationshilfe – ersetzt keine vorgeschriebenen, zugelassenen Geräte. Alle Angaben ohne Gewähr.<br>Kopieren, Nutzung oder Weitergabe nur mit Erlaubnis des Inhabers (siehe Impressum).<br><span style="opacity:.8">Daten: PEGELONLINE (WSV, dl-de/zero-2-0), Rijkswaterstaat, API/Service NtS and Tracks incorporated from EuRIS (eurisportal.eu), ELWIS, © OpenStreetMap-Mitwirkende, OpenSeaMap · Impressum, Datenschutz &amp; Quellen siehe oben</span></div>
+  <div class="klein" style="margin-top:14px;opacity:.9">© 2026 Rhein-Navigation · Alle Rechte vorbehalten.<br>Nur Navigationshilfe – ersetzt keine vorgeschriebenen, zugelassenen Geräte. Alle Angaben ohne Gewähr.<br>Kopieren, Nutzung oder Weitergabe nur mit Erlaubnis des Inhabers (siehe Impressum).<br><span style="opacity:.8">Daten: PEGELONLINE (WSV, dl-de/zero-2-0), Rijkswaterstaat, API/Service NtS incorporated from EuRIS (eurisportal.eu), ELWIS, © OpenStreetMap-Mitwirkende, OpenSeaMap · Impressum, Datenschutz &amp; Quellen siehe oben</span></div>
   </section>
 
   <nav class="tableiste" aria-label="Bereiche"><button class="tab" data-tab="karte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Karte</span></button><button class="tab" data-tab="fahrt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Fahrt</span></button><button class="tab" data-tab="meldungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><span>Meldungen</span></button><button class="tab" data-tab="mehr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Mehr</span></button></nav>
@@ -390,8 +388,7 @@ const FUNKTIONEN = [
   {k:'sprache',    text:'🔊 Sprachansagen (Stimme)',                  info:'Aus = nur Anzeige und Vibration, keine Stimme'},
   {k:'vibration',  text:'📳 Vibration',                               info:'Handy vibriert bei Hinweisen'},
   {k:'hochwasser', text:'🌊 Hochwasser / Niedrigwasser prüfen',       info:'Bei „Fahrt berechnen“: Marke I/II und Pegel unter GlW'},
-  {k:'wetter',     text:'🌦️ Wetter prüfen',                          info:'Bei „Fahrt berechnen“: Nebel, Wind, Starkregen, Schnee, Gewitter'},
-  {k:'schiffe',    text:'🚢 Andere Schiffe auf der Karte',             info:'Positionen von EuRIS, jede Minute neu, nur solange die Karte offen ist'}
+  {k:'wetter',     text:'🌦️ Wetter prüfen',                          info:'Bei „Fahrt berechnen“: Nebel, Wind, Starkregen, Schnee, Gewitter'}
 ];
 let funktionen = (()=>{ try { const g = JSON.parse(localStorage.getItem('funktionen') || 'null'); if (g && typeof g === 'object') return g; } catch(e) {} return {}; })();
 function an(k){ return funktionen[k] !== false; }   // Standard: alles an
@@ -408,7 +405,6 @@ function zeigeSchalter(){
       const f = FUNKTIONEN.find(x => x.k === c.dataset.k);
       if (typeof meldung === 'function') meldung((f ? f.text.replace(/^\S+\s/, '') : 'Funktion') + (c.checked ? ' eingeschaltet' : ' ausgeschaltet'));
       if (!c.checked && c.dataset.k === 'sprache' && 'speechSynthesis' in window) speechSynthesis.cancel();
-      if (c.dataset.k === 'schiffe' && typeof holeSchiffe === 'function') holeSchiffe();
     });
   }
 }
@@ -667,91 +663,91 @@ const ORTE = [
   {name:'Werkshafen Schwelgern', km:789, lat:51.50697, lon:6.72894, hafen:true, gruppe:'duisburg'},
   {name:'Südhafen Walsum', km:791, lat:51.51739, lon:6.72174, hafen:true, gruppe:'duisburg'},
   {name:'Nordhafen Walsum', km:793, lat:51.52987, lon:6.70437, hafen:true, gruppe:'duisburg'},
-  {name:'Mühlenweide (Ruhrort)', km:780.5, lat:51.4590, lon:6.7262, hafen:true, gruppe:'duisburg'},
+  {name:'Mühlenweide (Ruhrort)', km:780, adresse:'Mühlenweide, 47119 Duisburg', hafen:true, gruppe:'duisburg'},
   // Rotterdam, Antwerpen, Amsterdam: Strecken-km wie bei den übrigen Orten dort
-  {name:'Maashaven', km:1001, lat:51.89791, lon:4.48079, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Rijnhaven', km:1000, lat:51.9033, lon:4.48555, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Merwehaven', km:1004, lat:51.906, lon:4.41521, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Keilehaven', km:1003, lat:51.90503, lon:4.42754, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Lekhaven', km:1003, lat:51.90432, lon:4.4302, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'IJsselhaven', km:1002, lat:51.90437, lon:4.43563, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Eemhaven', km:1006, lat:51.88773, lon:4.40351, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Prinses Beatrixhaven', km:1008, lat:51.88007, lon:4.41755, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Prins Willem-Alexanderhaven', km:1007, lat:51.88076, lon:4.40111, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'2e Petroleumhaven', km:1009, lat:51.89211, lon:4.37244, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Maashaven', km:999, lat:51.89791, lon:4.48079, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Rijnhaven', km:999, lat:51.9033, lon:4.48555, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Merwehaven', km:1001, lat:51.906, lon:4.41521, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Keilehaven', km:1001, lat:51.90503, lon:4.42754, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Lekhaven', km:1001, lat:51.90432, lon:4.4302, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'IJsselhaven', km:1001, lat:51.90437, lon:4.43563, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Eemhaven', km:1005, lat:51.88773, lon:4.40351, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prinses Beatrixhaven', km:1005, lat:51.88007, lon:4.41755, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prins Willem-Alexanderhaven', km:1005, lat:51.88076, lon:4.40111, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'2e Petroleumhaven', km:1007, lat:51.89211, lon:4.37244, hafen:true, strecke:true, zweig:'rotterdam'},
   {name:'Wilhelminahaven (Schiedam)', km:1006, lat:51.90124, lon:4.39182, hafen:true, strecke:true, zweig:'rotterdam'},
   {name:'Koningin Wilhelminahaven (Vlaardingen)', km:1008, lat:51.90434, lon:4.35533, hafen:true, strecke:true, zweig:'rotterdam'},
   {name:'1e Petroleumhaven', km:1009, lat:51.88736, lon:4.34473, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'3e Petroleumhaven', km:1010, lat:51.87827, lon:4.29921, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Sint-Laurenshaven', km:1012, lat:51.88867, lon:4.27532, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Chemiehaven', km:1011, lat:51.87711, lon:4.27452, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Brittanniëhaven', km:1014, lat:51.89505, lon:4.23901, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Seinehaven', km:1012, lat:51.8807, lon:4.2419, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Neckarhaven', km:1013, lat:51.89725, lon:4.22263, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'7e Petroleumhaven', km:1016, lat:51.91999, lon:4.20849, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Donauhaven', km:1017, lat:51.9244, lon:4.19831, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Wezerhaven', km:1018, lat:51.93344, lon:4.1874, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Calandkanaal', km:1019, lat:51.93249, lon:4.17199, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'5e Petroleumhaven', km:1020, lat:51.94185, lon:4.16744, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'4e Petroleumhaven', km:1022, lat:51.95424, lon:4.14373, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Beneluxhaven', km:1024, lat:51.95227, lon:4.13099, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Hartelkanaal', km:1012, lat:51.87494, lon:4.26323, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Hartelhaven', km:1029, lat:51.93936, lon:4.03492, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Mississippihaven', km:1026, lat:51.93749, lon:4.05936, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Amazonehaven', km:1027, lat:51.94801, lon:4.06091, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Europahaven', km:1030, lat:51.96112, lon:4.05196, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Yangtzehaven', km:1030, lat:51.96858, lon:4.04294, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Prinses Amaliahaven', km:1036, lat:51.95006, lon:3.99206, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Prinses Margriethaven', km:1036, lat:51.95946, lon:4.00747, hafen:true, strecke:true, zweig:'rotterdam'},
-  {name:'Kanaaldok B3', km:1057, lat:51.3586, lon:4.2877, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Wachtdok Zandvliet', km:1054, lat:51.37161, lon:4.30335, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Kanaaldok B2', km:1058, lat:51.33043, lon:4.30676, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Insteekdok 1', km:1060, lat:51.31666, lon:4.30743, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Insteekdok 2', km:1059, lat:51.32528, lon:4.30161, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Insteekdok 3', km:1058, lat:51.33785, lon:4.29411, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Bevrijdingsdok', km:1060, lat:51.32594, lon:4.32787, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Kanaaldok B1', km:1063, lat:51.29539, lon:4.3322, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Churchilldok', km:1066, lat:51.28062, lon:4.36671, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Zesde Havendok', km:1066, lat:51.27181, lon:4.36019, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Hansadok', km:1068, lat:51.26024, lon:4.35059, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Marshalldok', km:1067, lat:51.26241, lon:4.33152, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Leopolddok', km:1068, lat:51.26023, lon:4.36939, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Industriedok', km:1069, lat:51.24885, lon:4.35123, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Vierde Havendok', km:1069, lat:51.25437, lon:4.37197, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Vijfde Havendok', km:1070, lat:51.24828, lon:4.37214, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'3e Petroleumhaven', km:1012, lat:51.87827, lon:4.29921, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Sint-Laurenshaven', km:1013, lat:51.88867, lon:4.27532, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Chemiehaven', km:1013, lat:51.87711, lon:4.27452, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Brittanniëhaven', km:1016, lat:51.89505, lon:4.23901, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Seinehaven', km:1016, lat:51.8807, lon:4.2419, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Neckarhaven', km:1017, lat:51.89725, lon:4.22263, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'7e Petroleumhaven', km:1020, lat:51.91999, lon:4.20849, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Donauhaven', km:1021, lat:51.9244, lon:4.19831, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Wezerhaven', km:1022, lat:51.93344, lon:4.1874, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Calandkanaal', km:1024, lat:51.93249, lon:4.17199, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'5e Petroleumhaven', km:1024, lat:51.94185, lon:4.16744, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'4e Petroleumhaven', km:1026, lat:51.95424, lon:4.14373, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Beneluxhaven', km:1026, lat:51.95227, lon:4.13099, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Hartelkanaal', km:1020, lat:51.87494, lon:4.26323, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Hartelhaven', km:1036, lat:51.93936, lon:4.03492, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Mississippihaven', km:1034, lat:51.93749, lon:4.05936, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Amazonehaven', km:1033, lat:51.94801, lon:4.06091, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Europahaven', km:1033, lat:51.96112, lon:4.05196, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Yangtzehaven', km:1035, lat:51.96858, lon:4.04294, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prinses Amaliahaven', km:1038, lat:51.95006, lon:3.99206, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Prinses Margriethaven', km:1037, lat:51.95946, lon:4.00747, hafen:true, strecke:true, zweig:'rotterdam'},
+  {name:'Kanaaldok B3', km:1060, lat:51.3586, lon:4.2877, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Wachtdok Zandvliet', km:1060, lat:51.37161, lon:4.30335, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Kanaaldok B2', km:1063, lat:51.33043, lon:4.30676, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Insteekdok 1', km:1064, lat:51.31666, lon:4.30743, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Insteekdok 2', km:1063, lat:51.32528, lon:4.30161, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Insteekdok 3', km:1062, lat:51.33785, lon:4.29411, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Bevrijdingsdok', km:1064, lat:51.32594, lon:4.32787, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Kanaaldok B1', km:1066, lat:51.29539, lon:4.3322, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Churchilldok', km:1068, lat:51.28062, lon:4.36671, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Zesde Havendok', km:1069, lat:51.27181, lon:4.36019, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Hansadok', km:1069, lat:51.26024, lon:4.35059, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Marshalldok', km:1069, lat:51.26241, lon:4.33152, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Leopolddok', km:1069, lat:51.26023, lon:4.36939, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Industriedok', km:1071, lat:51.24885, lon:4.35123, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Vierde Havendok', km:1070, lat:51.25437, lon:4.37197, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Vijfde Havendok', km:1071, lat:51.24828, lon:4.37214, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Albertdok', km:1071, lat:51.25434, lon:4.39925, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Amerikadok', km:1072, lat:51.24557, lon:4.39769, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Derde Havendok', km:1072, lat:51.25902, lon:4.40962, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Derde Havendok', km:1071, lat:51.25902, lon:4.40962, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Tweede Havendok', km:1072, lat:51.25457, lon:4.41004, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Noordkasteeldok', km:1071, lat:51.24919, lon:4.39113, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Suezdok', km:1074, lat:51.24096, lon:4.40628, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Noordkasteeldok', km:1072, lat:51.24919, lon:4.39113, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Suezdok', km:1073, lat:51.24096, lon:4.40628, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Straatsburgdok', km:1073, lat:51.24142, lon:4.41399, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Asiadok', km:1074, lat:51.23572, lon:4.41856, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Houtdok', km:1074, lat:51.2367, lon:4.41322, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Kattendijkdok', km:1074, lat:51.23581, lon:4.40709, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Kempisch dok', km:1074, lat:51.23406, lon:4.41545, hafen:true, strecke:true, zweig:'antwerpen'},
   {name:'Lobroekdok (Albertkanaal)', km:1075, lat:51.23182, lon:4.43552, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Waaslandkanaal (Linkeroever)', km:1070, lat:51.26383, lon:4.28329, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Deurganckdok (Linkeroever)', km:1069, lat:51.29192, lon:4.26078, hafen:true, strecke:true, zweig:'antwerpen'},
-  {name:'Afrikahaven', km:1007, lat:52.42144, lon:4.74745, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Zanzibarhaven', km:1007, lat:52.41952, lon:4.744, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Amerikahaven', km:1006, lat:52.41383, lon:4.77188, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Australiëhaven', km:1007, lat:52.41015, lon:4.78715, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Aziëhaven', km:1008, lat:52.40282, lon:4.78431, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'ADM-haven', km:1002, lat:52.42027, lon:4.80292, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Westhaven', km:1003, lat:52.40852, lon:4.81627, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Hornhaven', km:1004, lat:52.39663, lon:4.81493, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Mainhaven', km:1005, lat:52.39387, lon:4.82339, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Suezhaven', km:1005, lat:52.39906, lon:4.82791, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Usselincxhaven', km:999, lat:52.41282, lon:4.83843, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Jan van Riebeeckhaven', km:1000, lat:52.41128, lon:4.84639, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Petroleumhaven', km:998, lat:52.41347, lon:4.85692, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Vlothaven', km:998, lat:52.40117, lon:4.86025, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Coenhaven', km:997, lat:52.41, lon:4.86604, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Mercuriushaven', km:997, lat:52.40183, lon:4.87082, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Minervahaven', km:997, lat:52.40042, lon:4.8732, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'Houthaven', km:995, lat:52.39547, lon:4.88669, hafen:true, strecke:true, zweig:'amsterdam'},
-  {name:'IJhaven', km:994, lat:52.37667, lon:4.93121, hafen:true, strecke:true, zweig:'amsterdam'}
+  {name:'Waaslandkanaal (Linkeroever)', km:1072, lat:51.26383, lon:4.28329, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Deurganckdok (Linkeroever)', km:1070, lat:51.29192, lon:4.26078, hafen:true, strecke:true, zweig:'antwerpen'},
+  {name:'Afrikahaven', km:968, lat:52.42144, lon:4.74745, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Zanzibarhaven', km:968, lat:52.41952, lon:4.744, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Amerikahaven', km:970, lat:52.41383, lon:4.77188, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Australiëhaven', km:971, lat:52.41015, lon:4.78715, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Aziëhaven', km:972, lat:52.40282, lon:4.78431, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'ADM-haven', km:973, lat:52.42027, lon:4.80292, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Westhaven', km:975, lat:52.40852, lon:4.81627, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Hornhaven', km:976, lat:52.39663, lon:4.81493, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Mainhaven', km:976, lat:52.39387, lon:4.82339, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Suezhaven', km:976, lat:52.39906, lon:4.82791, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Usselincxhaven', km:978, lat:52.41282, lon:4.83843, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Jan van Riebeeckhaven', km:979, lat:52.41128, lon:4.84639, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Petroleumhaven', km:980, lat:52.41347, lon:4.85692, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Vlothaven', km:982, lat:52.40117, lon:4.86025, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Coenhaven', km:981, lat:52.41, lon:4.86604, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Mercuriushaven', km:982, lat:52.40183, lon:4.87082, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Minervahaven', km:983, lat:52.40042, lon:4.8732, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'Houthaven', km:985, lat:52.39547, lon:4.88669, hafen:true, strecke:true, zweig:'amsterdam'},
+  {name:'IJhaven', km:990, lat:52.37667, lon:4.93121, hafen:true, strecke:true, zweig:'amsterdam'}
 ];
 
 // ===== FUNKKANÄLE STRECKE (Handbuch Binnenschifffahrtsfunk 2025) =====
@@ -2581,57 +2577,6 @@ $('be_standard').onclick = ()=>{
 // ----- Karte (Leaflet + OpenStreetMap + OpenSeaMap) -----
 const ORTE_AUF_KARTE = false;   // gelbe Ortspunkte: nicht nötig
 let karte = null, posMarker = null, posKreis = null, routeLinie = null, ortSchicht = null, mitfahren = true, ersteFix = true;
-// ----- Andere Schiffe (EuRIS Tracks, ohne Token abrufbar) -----
-let schiffSchicht = null, schiffeWarte = null, schiffeLaeuft = false, schiffeZeit = 0;
-const SCHIFFE_URL = 'https://www.eurisportal.eu/api/v3/tracks/bounding-box';
-const SCHIFFE_MIN_ZOOM = 10;   // weiter rausgezoomt wäre der Ausschnitt zu groß
-function schiffSymbol(t){
-  const faehrt = t.isMoving && t.courseGround != null && t.courseGround >= 0 && t.courseGround < 360;
-  const farbe = t.numberOfCones > 0 ? '#4aa3ff' : (faehrt ? '#ffb347' : '#9aa7b4');
-  const html = faehrt
-    ? '<svg width="22" height="22" viewBox="0 0 22 22" style="transform:rotate(' + Math.round(t.courseGround) + 'deg)"><path d="M11 2 L17 19 L11 15 L5 19 Z" fill="' + farbe + '" stroke="#102030" stroke-width="1.5"/></svg>'
-    : '<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="' + farbe + '" stroke="#102030" stroke-width="1.5"/></svg>';
-  return L.divIcon({html, className: '', iconSize: faehrt ? [22, 22] : [14, 14], iconAnchor: faehrt ? [11, 11] : [7, 7]});
-}
-async function holeSchiffe(){
-  const el = $('k_schiffe');
-  if (!karte || !schiffSchicht) return;
-  if (!an('schiffe')){ schiffSchicht.clearLayers(); el.textContent = ''; return; }
-  if (document.hidden || !$('kartenkasten').open) return;
-  if (karte.getZoom() < SCHIFFE_MIN_ZOOM){ schiffSchicht.clearLayers(); el.textContent = 'Andere Schiffe: zum Anzeigen näher heranzoomen.'; return; }
-  if (schiffeLaeuft) return;
-  schiffeLaeuft = true;
-  try {
-    const b = karte.getBounds(), liste = [];
-    const q = 'minLon=' + b.getWest().toFixed(4) + '&minLat=' + b.getSouth().toFixed(4) + '&maxLon=' + b.getEast().toFixed(4) + '&maxLat=' + b.getNorth().toFixed(4) + '&pageSize=100';
-    for (let skip = 0; skip < 400; skip += 100){
-      const r = await fetch(SCHIFFE_URL + '?' + q + '&skip=' + skip, {headers: {Accept: 'application/json'}, cache: 'no-store'});
-      if (!r.ok) throw new Error('EuRIS antwortet ' + r.status);
-      const j = await r.json(), teil = j.items || [];
-      liste.push(...teil);
-      if (teil.length < 100) break;
-    }
-    schiffSchicht.clearLayers();
-    let n = 0;
-    for (const t of liste){
-      if (t.lat == null || t.lon == null || t.isLost) continue;
-      if (letztePos && distanz(t.lat, t.lon, letztePos.latitude, letztePos.longitude) < 25) continue;   // das eigene Schiff nicht doppelt
-      const masse = t.length ? Math.round(t.length) + (t.beam ? ' × ' + String(Math.round(t.beam * 10) / 10).replace('.', ',') : '') + ' m' : '';
-      const zeit = t.positionMeasuredAt ? new Date(t.positionMeasuredAt).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) : '';
-      L.marker([t.lat, t.lon], {icon: schiffSymbol(t), keyboard: false})
-        .bindPopup('<b>' + escB(t.name || 'ohne Namen') + '</b>' + (masse ? '<br>' + masse : '') + '<br>' + (t.isMoving ? 'in Fahrt' : 'liegt / steht') +
-          (t.numberOfCones > 0 ? '<br>' + t.numberOfCones + ' blaue' + (t.numberOfCones > 1 ? ' Kegel' : 'r Kegel') : '') +
-          (t.eni ? '<br>ENI ' + escB(t.eni) : '') + (zeit ? '<br><span class="klein">Position von ' + zeit + ' Uhr</span>' : ''))
-        .addTo(schiffSchicht);
-      n++;
-    }
-    schiffeZeit = Date.now();
-    el.textContent = n + ' andere Schiffe im Ausschnitt · Stand ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ' · Quelle: EuRIS';
-  } catch(e){
-    el.textContent = 'Andere Schiffe: EuRIS gerade nicht erreichbar' + (e instanceof TypeError ? ' (Abruf vom Handy blockiert?)' : ' (' + e.message + ')') + '.';
-  } finally { schiffeLaeuft = false; }
-}
-setInterval(()=>{ if (Date.now() - schiffeZeit > 55000) holeSchiffe(); }, 60000);
 function ladeLeaflet(){
   return new Promise((ok, fehler)=>{
     if (window.L) return ok();
@@ -2651,11 +2596,7 @@ async function baueKarte(){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL)'}).addTo(karte);
   L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {maxZoom: 18, attribution: 'Seezeichen: <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a> (CC BY-SA)'}).addTo(karte);
   ortSchicht = L.layerGroup().addTo(karte);
-  schiffSchicht = L.layerGroup().addTo(karte);
-  karte.attributionControl.addAttribution('Schiffe: API/Service Tracks incorporated from EuRIS');
   karte.on('dragstart', ()=> setzeMitfahren(false));
-  karte.on('moveend', ()=>{ clearTimeout(schiffeWarte); schiffeWarte = setTimeout(holeSchiffe, 1500); });
-  setTimeout(holeSchiffe, 2000);
   zeichneOrte();
   if (letztePos) karteStandort(letztePos.latitude, letztePos.longitude, letztePos.accuracy);
 }
