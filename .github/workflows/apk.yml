@@ -26,7 +26,7 @@ jobs:
           cat > $P/settings.gradle <<'E'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          rootProject.name = 'RheinPlaner'
+          rootProject.name = 'RheinNavigation'
           include ':app'
           E
           echo "plugins { id 'com.android.application' version '8.5.2' apply false }" > $P/build.gradle

@@ -23,6 +23,5 @@ const c=x.replace(/\\u003c/gi,'<').replace(/\\u003e/gi,'>').replace(/\\"/g,'"').
 if(!e.km.length)e.km=kt(e.titelOrig);e.v3=true;M.push(e)}
 const so=v=>v.sort((x,y)=>String(x.id).localeCompare(String(y.id)));so(M);
 if(JSON.stringify(M)===JSON.stringify(so(Object.values(alt)))){console.log('keine Änderung');process.exit(0)}
-fs.writeFileSync('nfb-roh.json',JSON.stringify(roh,null,1));
 fs.writeFileSync('nfb.json',JSON.stringify({stand:new Date().toISOString(),anzahl:M.length,meldungen:M}));
 console.log(M.length,'gespeichert');

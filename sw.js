@@ -1,11 +1,14 @@
 // Rhein-Navigation – macht die Seite installierbar und hält die App offline bereit.
 // Eigene Dateien: erst aus dem Netz (immer aktuell), ohne Netz aus dem Speicher.
-const SPEICHER = 'rheinplaner-v2';
+const SPEICHER = 'rhein-navigation-v3';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'])).catch(() => {}));
   self.skipWaiting();
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+// Alte Speicher (z. B. „rheinplaner-v2“) beim Aktivieren löschen
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(namen => Promise.all(namen.filter(n => n !== SPEICHER).map(n => caches.delete(n)))).then(() => self.clients.claim())
+));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;   // Karten, Pegel usw. direkt aus dem Netz

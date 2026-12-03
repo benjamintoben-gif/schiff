@@ -143,7 +143,6 @@
   <label>Schiffstyp (z. B. Tankschiff Typ C)<input id="f_typ" type="text"></label>
   <label>ENI-Nummer (8 Ziffern)<input id="f_eni" type="text" inputmode="numeric"></label>
   <label>MMSI (9 Ziffern)<input id="f_mmsi" type="text" inputmode="numeric"></label>
-  <label>EuRIS-Token (nicht nötig – bitte leer lassen. Die Meldungen kommen automatisch.)<input id="f_euris" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="eyJ…"></label>
   <label>Länge (m) *<input id="f_laenge" type="text" inputmode="decimal"></label>
   <label>Breite (m) *<input id="f_breite" type="text" inputmode="decimal"></label>
   <label>Tiefgang leer (m) *<input id="f_tiefgang" type="text" inputmode="decimal"></label>
@@ -391,10 +390,8 @@ window.alert = meldung;
 
 // ===== HIER DIE PUNKTE PFLEGEN =====
 // km = Rheinkilometer, lat/lon = Koordinaten, text = Hinweis
-const PUNKTE = [
-  {km: 0.0, lat: 51.0000, lon: 6.0000, text: "PLATZHALTER – ersetzen"},
-  {km: 0.0, lat: 51.0100, lon: 6.0100, text: "PLATZHALTER – ersetzen"}
-];
+// Beispiel: {km: 754.0, lat: 51.3300, lon: 6.6800, text: "Hinweis"} – zurzeit keine eigenen Warnpunkte
+const PUNKTE = [];
 const ABSTAND_METER = 300;   // ab wie nah gewarnt wird
 const RESET_METER = 1000;    // ab wie weit ein Punkt wieder scharf wird
 const ANSAGE_AN = false;     // Sprachansage: aus (false) – stört beim Funken
@@ -1028,6 +1025,8 @@ Object.assign(UEBERSETZUNG_PL, {
   "Geregelte Begegnung": "Regulowane mijanie", "geregelte Begegnung": "regulowane mijanie",
   "☀️ Bildschirm anlassen": "☀️ Nie wygaszaj ekranu", "Bildschirm wird nicht dunkel, solange die App offen ist": "Ekran nie gaśnie, dopóki aplikacja jest otwarta",
   "🛰️ Luftbild": "🛰️ Zdjęcie lotnicze", "🗺️ Karte": "🗺️ Mapa", "Luftbild:": "Zdjęcie lotnicze:",
+  "Keine Verbindung – letzte Meldungen bleiben stehen.": "Brak połączenia – ostatnie komunikaty pozostają.",
+  "Meldungen gerade nicht abrufbar – letzte Meldungen bleiben stehen.": "Komunikaty chwilowo niedostępne – ostatnie komunikaty pozostają.",
   "3D-Ansicht konnte nicht geladen werden (kein Internet?).": "Nie udało się wczytać widoku 3D (brak internetu?).", "3D-Ansicht:": "Widok 3D:",
   "Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt.": "Gdy włączysz widok 3D, urządzenie pobiera program mapowy MapLibre z unpkg.com, dane mapy z OpenFreeMap (openfreemap.org) i dane wysokościowe z Amazon Web Services (s3.amazonaws.com) dla widocznego fragmentu.",
   "Stand dieser Hinweise: 03.12.2026": "Stan tych informacji: 03.12.2026",
@@ -1159,7 +1158,6 @@ const NAMEN = {name:'Schiffsname', typ:'Schiffstyp', eni:'ENI-Nummer', mmsi:'MMS
 let schiff = null;
 
 function zeigeSetup(){
-  $('f_euris').value = ls.get('euris_token') || '';
   FELDER.forEach(f=>{ $('f_'+f).value = (schiff && schiff[f] !== '' && schiff[f] != null) ? String(schiff[f]).replace('.', ',') : ''; });
   $('haupt').style.display = 'none';
   $('setup').style.display = 'block';
@@ -1196,8 +1194,6 @@ $('speichern').onclick = ()=>{
   }
   if (d.eni && !/^\d{8}$/.test(d.eni)){ alert('Die ENI-Nummer hat 8 Ziffern.'); return; }
   if (d.mmsi && !/^\d{9}$/.test(d.mmsi)){ alert('Die MMSI hat 9 Ziffern.'); return; }
-  const tok = $('f_euris').value.trim().replace(/^Bearer\s+/i, '');
-  ls.set('euris_token', tok || null);
   if (!ls.set('schiffsdaten', d)) alert('Speichern auf dem Handy hat nicht geklappt (privater Modus?). Die Daten gelten nur bis zum Schließen.');
   schiff = d; zeigeHaupt();
   holeNfB(true);
@@ -2562,67 +2558,24 @@ $('st_test').onclick = ()=>{ stimmeSpeichern(); sprichKanal('Kanal 18 auf Kanal 
 $('st_standard').onclick = ()=>{ try { localStorage.removeItem('stimme'); } catch(e) {} fuelleStimmen(); sprichKanal('Standardstimme.', true); };
 
 
-// ----- Meldungen für die Binnenschifffahrt (NfB) direkt von EuRIS -----
-// Token liegt nur im Handy-Speicher (Schiffsdaten). NFB_RELAIS = optionale Zwischenstation, falls EuRIS den direkten Abruf sperrt.
-const NFB_API = 'https://www.eurisportal.eu/visuris/api/NtSV2/';
-const NFB_RELAIS = 'nfb.json';   // wird von GitHub (Workflow „NfB holen“) alle 15 Min. aktualisiert
+// ----- Meldungen für die Binnenschifffahrt (NfB) von EuRIS -----
+// GitHub holt die Meldungen alle 15 Min. bei EuRIS ab (Workflow „NfB holen“, Token nur als GitHub-Geheimnis) und legt sie als nfb.json ab.
+const NFB_RELAIS = 'nfb.json';
 const NFB_INTERVALL_MIN = 10;
-const NFB_WASSER = /Rhein|Rhine|Rhin\b|Alsace|Rijn|Waal|Nieuwe Maas|Oude Maas|Nieuwe Waterweg|Rotterdam|Amsterdam|Lek\b|Merwede|Dordtsche|Hollandsch|Volkerak|Schelde|Kreekrak|Antwerpen|Kanaaldok|Noord/i;
-const NFB_HOLLAND = /Merwede|Dordtsche|Hollandsch|Volkerak|Schelde|Kreekrak|Antwerpen|Kanaaldok|Noord|Dordrecht/i;
 let nfbDaten = null, nfbFehler = '', nfbStand = null, nfbAenderung = null, nfbZusammenfassung = false;
 let nfbStrecke = null;   // Strecke für die Meldungen – erst nach „Berechnen“ gesetzt
-const nfbDetail = ls.get('nfb_detail') || {};      // id -> {km, text}
 const nfbBekannt = new Set(ls.get('nfb_bekannt') || []);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const nfbListe = x => Array.isArray(x) ? x : (x && (x.items || x.value)) || [];
-async function nfbHol(pfad, tok){
-  const r = await fetch(NFB_API + pfad, {headers: {'Authorization': 'Bearer ' + tok, 'Accept': 'application/json'}, cache: 'no-store'});
-  if (r.status === 401 || r.status === 403) throw new Error('TOKEN');
-  if (!r.ok) throw new Error('EuRIS antwortet ' + r.status);
-  return r.json();
-}
-function nfbAusXml(xml){
-  const km = [], seen = new Set();
-  for (const t of String(xml || '').matchAll(/\b[A-Z]{2}[A-Z0-9]{13}(\d{5})\b/g)){ const k = +t[1] / 10; if (k > 0 && !seen.has(k)){ seen.add(k); km.push(k); } }
-  const c = String(xml || '').match(/<contents>([\s\S]*?)<\/contents>/);
-  return {km, text: c ? c[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500) : ''};
-}
+// Reste des früheren Direktabrufs (Token und Zwischenspeicher) vom Handy entfernen
+try { localStorage.removeItem('euris_token'); localStorage.removeItem('nfb_detail'); } catch(e) {}
 async function holeNfB(manuell){
-  const tok = ls.get('euris_token');
   if (!navigator.onLine){ nfbFehler = 'Kein Internet – letzte Meldungen bleiben stehen.'; zeigeNfB(); return; }
-  if (!tok && !NFB_RELAIS){ nfbFehler = 'TOKENFEHLT'; zeigeNfB(); return; }
   if (manuell) $('nfbliste').innerHTML = 'Werden geladen…';
   try {
-    let meldungen;
-    if (NFB_RELAIS){
-      const r = await fetch(NFB_RELAIS + '?t=' + Date.now(), {cache: 'no-store'});
-      if (!r.ok) throw new Error('RELAIS');
-      const j = await r.json();
-      meldungen = j.meldungen || []; nfbAenderung = j.stand ? new Date(j.stand) : null;
-    } else {
-      const jetzt = Date.now();
-      const alle = nfbListe(await nfbHol('GetMostRecentNtSMessages?amount=400', tok));
-      meldungen = alle.filter(m => {
-        const text = [m.title || '', ...(m.relatedFairways || [])].join(' ');
-        const ende = m.dateEnd ? Date.parse(m.dateEnd) : Infinity;
-        return /^(DE|NL|BE|FR|CH)$/i.test(m.countryCode || '') && NFB_WASSER.test(text) && !(ende < jetzt);
-      }).map(m => ({id: m.internalId || m.headerID, nr: m.number ? m.year + '/' + m.number : '', titel: m.title || '',
-        wasser: (m.relatedFairways || []).join(', '), land: m.countryCode, start: m.dateStart, ende: m.dateEnd,
-        einschr: m.limitations || [], version: m.versionId || m.modificationTimeInVisuRIS || ''}));
-      // Details (km, Text) nur für neue/geänderte Meldungen holen, max. 25 pro Durchlauf
-      let n = 0;
-      for (const e of meldungen){
-        const d = nfbDetail[e.id];
-        if (d && d.v === e.version){ Object.assign(e, {km: d.km, text: d.text}); continue; }
-        if (n++ >= 25){ e.km = []; e.text = ''; continue; }
-        try { const x = nfbAusXml((await nfbHol('GetNtSMessage?identifier=' + encodeURIComponent(e.id), tok)).xml);
-              nfbDetail[e.id] = {v: e.version, km: x.km, text: x.text}; Object.assign(e, x); }
-        catch (err) { if (err.message === 'TOKEN') throw err; e.km = []; e.text = ''; }
-      }
-      const ids = new Set(meldungen.map(e => e.id));
-      Object.keys(nfbDetail).forEach(k => { if (!ids.has(k)) delete nfbDetail[k]; });
-      ls.set('nfb_detail', nfbDetail);
-    }
+    const r = await fetch(NFB_RELAIS + '?t=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('RELAIS');
+    const j = await r.json();
+    const meldungen = j.meldungen || []; nfbAenderung = j.stand ? new Date(j.stand) : null;
     const ersteLadung = !nfbDaten;
     nfbDaten = meldungen; nfbFehler = ''; nfbStand = new Date();
     // Neue Meldungen auf der Strecke ansagen (nicht beim allerersten Laden)
@@ -2632,7 +2585,7 @@ async function holeNfB(manuell){
     ls.set('nfb_bekannt', [...nfbBekannt].slice(-800));
     if (nfbZusammenfassung) sageNfBZusammenfassung();
   } catch (err) {
-    nfbFehler = err.message === 'TOKEN' ? 'TOKENUNGUELTIG' : err.message === 'RELAIS' ? 'RELAIS' : (err instanceof TypeError ? 'GESPERRT' : err.message);
+    nfbFehler = err.message === 'RELAIS' ? 'RELAIS' : (err instanceof TypeError ? 'Keine Verbindung – letzte Meldungen bleiben stehen.' : err.message);
   }
   zeigeNfB(); aktualisiereFahrpanel();
 }
@@ -2751,11 +2704,8 @@ function pruefeNfBVoraus(){
 
 function zeigeNfB(){
   const el = $('nfbliste');
-  if (nfbFehler === 'TOKENFEHLT'){ el.innerHTML = '<div class="orange">❗ Noch kein EuRIS-Token eingetragen. Über „Schiffsdaten ändern“ ganz unten einfügen und speichern.</div>'; return; }
-  if (nfbFehler === 'TOKENUNGUELTIG'){ el.innerHTML = '<div class="rot">❗ EuRIS lehnt den Token ab (abgelaufen oder falsch kopiert). Neuen Token bei EuRIS erstellen und unter „Schiffsdaten ändern“ einfügen.</div>'; return; }
   if (nfbFehler === 'RELAIS' && !nfbDaten){ el.innerHTML = '<div class="orange">❗ Noch keine Meldungen von GitHub da. Der automatische Abruf („NfB holen“) muss einmal gelaufen sein – danach alle 15 Minuten.</div>'; return; }
-  if (nfbFehler === 'GESPERRT' && !nfbDaten){ el.innerHTML = '<div class="rot">❗ EuRIS lässt den direkten Abruf aus dem Browser nicht zu. Dafür ist die Zwischenstation nötig.</div>'; return; }
-  let html = nfbFehler && nfbFehler !== 'GESPERRT' ? '<div class="orange">' + esc(nfbFehler) + '</div>' : '';
+  let html = nfbFehler ? '<div class="orange">' + esc(nfbFehler === 'RELAIS' ? 'Meldungen gerade nicht abrufbar – letzte Meldungen bleiben stehen.' : nfbFehler) + '</div>' : '';
   if (!nfbDaten){ el.innerHTML = html || 'Werden geladen…'; return; }
   if (!nfbStrecke){
     $('nfbtitel').textContent = 'Meldungen für die Binnenschifffahrt (NfB)';
@@ -3712,11 +3662,6 @@ window.addEventListener('appinstalled', () => { $('installieren').hidden = true;
 $('installieren').onclick = async () => { if (!installHinweis) return; installHinweis.prompt(); await installHinweis.userChoice; installHinweis = null; $('installieren').hidden = true; };
 
 // ----- Beim Öffnen -----
-// Token per Link übernehmen (…/schiff/#token=…) – wird nur auf dem Handy gespeichert, nicht an GitHub geschickt
-(function(){
-  const m = location.hash.match(/token=([A-Za-z0-9._-]+)/);
-  if (m){ ls.set('euris_token', m[1]); history.replaceState(null, '', location.pathname); setTimeout(()=> meldung('EuRIS-Token gespeichert. Die Meldungen werden jetzt geladen.'), 500); }
-})();
 // Fahrrinnentiefe NL/BE: Standard 3,00 m; unsinnige alte Werte (6 m und mehr) werden ersetzt
 try { const t = ls.get('nltiefe'), n = zahl(t || ''); $('r_nltiefe').value = (n > 0 && n < 6) ? t : '3,00'; } catch(e) { $('r_nltiefe').value = '3,00'; }
 // Feld für die Fahrrinnentiefe NL/BE nur zeigen, wenn Start oder Ziel in Holland/Belgien liegt (ab Rhein-km 857,7)
