@@ -1,0 +1,67 @@
+name: Recherche MGD
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/recherche.yml']
+permissions:
+  contents: write
+jobs:
+  recherche:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Schnittstelle für Minst Gepeilde Diepte suchen
+        run: |
+          cat > /tmp/r.mjs <<'E'
+          import fs from 'fs';
+          const B = 'https://www.vaarweginformatie.nl';
+          const UA = {'User-Agent': 'Mozilla/5.0 (Rhein-Navigation Recherche)', 'Accept': '*/*'};
+          const erg = {zeit: new Date().toISOString(), seiten: [], skripte: [], treffer: {}, tests: []};
+          async function holen(url){ try { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(60000)}); return {status: r.status, typ: r.headers.get('content-type') || '', text: await r.text()}; } catch(e){ return {status: 0, fehler: e.message, text: ''}; } }
+          function aufbau(x, t = 0){
+            if (Array.isArray(x)) return {liste: x.length, erstes: x.length ? aufbau(x[0], t + 1) : null};
+            if (x && typeof x === 'object'){ const o = {}; for (const [k, v] of Object.entries(x).slice(0, 40)) o[k] = t < 4 ? aufbau(v, t + 1) : typeof v; return o; }
+            return typeof x === 'string' ? 'text:' + x.slice(0, 40) : x;
+          }
+          // 1. Webseiten der Fahrwasser-App laden und Skript-Dateien finden
+          const skripte = new Set();
+          for (const p of ['/frp/main/', '/frp/main/index.html', '/fdd/main/', '/']){
+            const r = await holen(B + p);
+            erg.seiten.push({p, status: r.status, laenge: r.text.length});
+            for (const m of r.text.matchAll(/(?:src|href)="([^"]+\.js)"/g)){ const u = m[1].startsWith('http') ? m[1] : new URL(m[1], B + p).href; skripte.add(u); }
+          }
+          // 2. In den Skripten nach Adressen und Stichworten zur MGD suchen
+          const adressen = new Set();
+          for (const u of [...skripte].slice(0, 25)){
+            const r = await holen(u);
+            erg.skripte.push({u, status: r.status, laenge: r.text.length});
+            for (const m of r.text.matchAll(/["'`](\/?(?:frp|fdd|api|ws|services?)[\/][A-Za-z0-9_\-\/{}.:?=&]{3,120})["'`]/g)) adressen.add(m[1]);
+            for (const wort of ['mgd', 'minstGepeilde', 'leastSounded', 'leastDepth', 'minimumDepth', 'waterdepth', 'waterDepth', 'soundedDepth', 'depthInfo']){
+              const re = new RegExp('.{0,120}' + wort + '.{0,120}', 'gi'); const f = r.text.match(re);
+              if (f) (erg.treffer[wort] ||= []).push(...f.slice(0, 6).map(x => x.replace(/\s+/g, ' ')));
+            }
+          }
+          erg.adressen = [...adressen].sort();
+          // 3. Adressen mit passenden Stichworten probieren
+          const kandidaten = erg.adressen.filter(a => /mgd|depth|diepte|sound|hydro/i.test(a) && !/[{}]/.test(a)).slice(0, 30);
+          for (const k of ['/frp/api/mgd', '/frp/api/hydro/mgd', '/frp/api/minstgepeildediepte', '/frp/api/webcontent/mgd']) kandidaten.push(k);
+          for (const a of [...new Set(kandidaten)]){
+            const url = a.startsWith('http') ? a : B + (a.startsWith('/') ? a : '/' + a);
+            const r = await holen(url);
+            let au = null; try { au = aufbau(JSON.parse(r.text)); } catch(e){ au = r.text.slice(0, 300); }
+            erg.tests.push({url, status: r.status, typ: r.typ, aufbau: au});
+          }
+          for (const k of Object.keys(erg.treffer)) erg.treffer[k] = [...new Set(erg.treffer[k])].slice(0, 12);
+          fs.writeFileSync('recherche-mgd.json', JSON.stringify(erg, null, 1));
+          console.log('fertig', skripte.size, 'Skripte', adressen.size, 'Adressen');
+          E
+          node /tmp/r.mjs
+      - name: Speichern
+        run: |
+          git config user.name recherche-bot
+          git config user.email recherche-bot@users.noreply.github.com
+          git add recherche-mgd.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Recherche MGD"
+          git pull --rebase -q || true
+          git push
