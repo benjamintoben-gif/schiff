@@ -20,7 +20,7 @@ jobs:
         run: |
           # fester Signatur-Schlüssel (GitHub-Geheimnis), damit Android die App der Webseite zuordnen kann und die Adressleiste verschwindet
           if [ -z "$SCHLUESSEL" ]; then echo "Geheimnis ANDROID_KEYSTORE fehlt"; exit 1; fi
-          mkdir -p /tmp/app && echo "$SCHLUESSEL" | base64 -d > /tmp/app/rhein.jks
+          mkdir -p /tmp/app && printf '%s' "$SCHLUESSEL" | tr -d ' \r\n' | base64 -d > /tmp/app/rhein.jks
           P=/tmp/app; R=$P/app/src/main; mkdir -p $R/res/values $R/res/mipmap-xxxhdpi
           cp icon-512.png $R/res/mipmap-xxxhdpi/ic_launcher.png || convert -size 512x512 xc:"#1e5a8c" $R/res/mipmap-xxxhdpi/ic_launcher.png
           cat > $P/settings.gradle <<'E'
@@ -74,7 +74,10 @@ jobs:
       - name: APK bauen
         env:
           KS_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: cd /tmp/app && gradle assembleRelease --no-daemon
+        run: |
+          # Leerzeichen und Zeilenumbrüche, die beim Kopieren ins Geheimnis mitgerutscht sind, entfernen
+          export KS_PW="$(printf '%s' "$KS_PW" | tr -d ' \r\n')"
+          cd /tmp/app && gradle assembleRelease --no-daemon
       - name: APK speichern
         run: |
           cp /tmp/app/app/build/outputs/apk/release/app-release.apk rhein-navigation.apk
