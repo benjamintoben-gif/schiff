@@ -77,6 +77,12 @@
  #kartenkasten{padding:6px}
  #kartenkasten>summary{display:none}
  #karte{height:40vh!important;min-height:260px;border-radius:14px!important}
+ #karte3d{position:absolute;inset:0;z-index:750}
+ #kartenkasten.voll #karte .leaflet-top.leaflet-right{top:auto;right:auto;left:0;bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+ #kartenkasten.voll #karte .k_knopfbox{align-items:flex-start}
+ #karte.drei .leaflet-control-zoom,#karte.drei .leaflet-control-attribution{display:none}
+ #karte .k_knopfbox{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+ .drei_schiff{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
  #karte .k_luftknopf{background:#fff;color:#102030;border:2px solid rgba(0,0,0,.3);border-radius:8px;font-size:16px;padding:6px 10px;margin:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
  :root.nacht #karte:not(.luftbild) .leaflet-tile-pane .leaflet-layer:first-child{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
  #k_leiste{display:flex;gap:6px;justify-content:center;margin-top:6px}
@@ -328,6 +334,7 @@
     <p style="margin:6px 0 0"><b>Keine Werbung, kein Tracking, keine Analyse-Dienste, keine Cookies zu Werbezwecken.</b></p>
     <p style="margin:6px 0 0"><b>Abruf von Daten bei Dritten:</b> Damit Pegel, Karte und Strecke angezeigt werden, ruft dein Gerät direkt Daten bei den unten genannten Anbietern ab. Dabei wird technisch bedingt deine IP-Adresse an diese Anbieter übermittelt (Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an der Bereitstellung der App). Für die Suche nach Orten wird der eingegebene Ortsname an Nominatim (OpenStreetMap) gesendet; für die Streckenberechnung wird ein Kartenausschnitt bei Overpass-Servern angefragt. Falls PEGELONLINE den Pegel Basel-Rheinhalle nicht liefert, wird er bei Open Data Basel-Stadt (data.bs.ch) abgefragt. Für die Wetterwarnungen werden die Koordinaten fester Orte auf deiner Strecke (nicht dein GPS-Standort) und die Uhrzeit an Bright Sky (api.brightsky.dev) gesendet. Für die anderen Schiffe auf der Karte werden die Ecken des sichtbaren Kartenausschnitts über eine Zwischenstation bei Cloudflare (Cloudflare Inc., USA) an EuRIS (eurisportal.eu) gesendet; das lässt sich unter „Funktionen ein/aus“ abschalten. Es gelten die Datenschutzhinweise der jeweiligen Anbieter.</p>
     <p style="margin:6px 0 0"><b>Luftbild:</b> Wenn du auf der Karte das Luftbild einschaltest, werden die sichtbaren Kartenausschnitte bei den Vermessungsverwaltungen der Länder (Baden-Württemberg, Rheinland-Pfalz, Hessen, Nordrhein-Westfalen), bei PDOK (Niederlande), bei Digitaal Vlaanderen (Belgien) und bei EOX IT Services (Österreich) abgerufen. Digitaal Vlaanderen speichert dabei nach eigenen Angaben die IP-Adresse bis zu 90 Tage.</p>
+    <p style="margin:6px 0 0"><b>3D-Ansicht:</b> Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt.</p>
     <p style="margin:6px 0 0"><b>Hosting:</b> Die App wird über GitHub Pages (GitHub Inc., USA) bereitgestellt. GitHub kann beim Aufruf Zugriffsdaten wie die IP-Adresse verarbeiten. Siehe die Datenschutzerklärung von GitHub.</p>
     <p style="margin:6px 0 0"><b>Deine Rechte:</b> Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z.&nbsp;B. Die Landesbeauftragte für den Datenschutz Niedersachsen). Anfragen an die E-Mail im Impressum.</p>
 
@@ -344,6 +351,7 @@
       <li><b>Seezeichen:</b> <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>, Lizenz CC BY-SA.</li>
       <li><b>Luftbild:</b> Baden-Württemberg: LGL-BW (2026) Datenlizenz Deutschland – Namensnennung – Version 2.0, <a href="https://www.lgl-bw.de" target="_blank" rel="noopener">www.lgl-bw.de</a> · Rheinland-Pfalz: ©GeoBasis-DE / LVermGeoRP (2026), dl-de/by-2-0, <a href="http://www.lvermgeo.rlp.de" target="_blank" rel="noopener">www.lvermgeo.rlp.de</a> · Hessen: Geobasisdaten © Hessische Verwaltung für Bodenmanagement und Geoinformation (HVBG) · Nordrhein-Westfalen: © GeoBasis-DE / NRW, dl-de/zero-2.0 · Niederlande: Luchtfoto © Beeldmateriaal.nl / PDOK, CC BY 4.0 · Flandern: © Digitaal Vlaanderen – Orthofotomozaïek Vlaanderen, Modellicentie Gratis Hergebruik · Übrige Gebiete: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), CC BY 4.0.</li>
       <li><b>Kartendarstellung:</b> <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Lizenz).</li>
+      <li><b>3D-Ansicht:</b> <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre GL JS</a> (BSD-3-Lizenz); Karte: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © OpenMapTiles, Daten © OpenStreetMap-Mitwirkende (ODbL); Höhen: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen/Linux Foundation, offene Daten bei Amazon Web Services).</li>
       <li><b>Funkkanäle:</b> nach dem Handbuch Binnenschifffahrtsfunk, Regionaler Teil Rhein, Ausgabe 2025; Oberrhein/Hochrhein ergänzt nach Ausgabe 2021 und WSA Oberrhein; Amsterdam-Rijnkanaal nach Rijkswaterstaat-Angaben; Schelde (VTS Zandvliet) nach Mitteilung VTS Schelde, gültig ab 22.11.2026.</li>
       <li><b>Wetter:</b> Deutscher Wetterdienst (DWD, Lizenz CC BY 4.0), abgerufen über <a href="https://brightsky.dev" target="_blank" rel="noopener">Bright Sky</a>.</li>
       <li><b>Hochwassermarken, Risikostrecken:</b> Rheinschifffahrtspolizeiverordnung § 10.01, Rheinschiffspersonalverordnung. Tiefe Staustrecke Basel–Iffezheim: BAW.</li>
@@ -1020,6 +1028,8 @@ Object.assign(UEBERSETZUNG_PL, {
   "Geregelte Begegnung": "Regulowane mijanie", "geregelte Begegnung": "regulowane mijanie",
   "☀️ Bildschirm anlassen": "☀️ Nie wygaszaj ekranu", "Bildschirm wird nicht dunkel, solange die App offen ist": "Ekran nie gaśnie, dopóki aplikacja jest otwarta",
   "🛰️ Luftbild": "🛰️ Zdjęcie lotnicze", "🗺️ Karte": "🗺️ Mapa", "Luftbild:": "Zdjęcie lotnicze:",
+  "3D-Ansicht konnte nicht geladen werden (kein Internet?).": "Nie udało się wczytać widoku 3D (brak internetu?).", "3D-Ansicht:": "Widok 3D:",
+  "Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt.": "Gdy włączysz widok 3D, urządzenie pobiera program mapowy MapLibre z unpkg.com, dane mapy z OpenFreeMap (openfreemap.org) i dane wysokościowe z Amazon Web Services (s3.amazonaws.com) dla widocznego fragmentu.",
   "Stand dieser Hinweise: 03.12.2026": "Stan tych informacji: 03.12.2026",
   "Wenn du auf der Karte das Luftbild einschaltest, werden die sichtbaren Kartenausschnitte bei den Vermessungsverwaltungen der Länder (Baden-Württemberg, Rheinland-Pfalz, Hessen, Nordrhein-Westfalen), bei PDOK (Niederlande), bei Digitaal Vlaanderen (Belgien) und bei EOX IT Services (Österreich) abgerufen. Digitaal Vlaanderen speichert dabei nach eigenen Angaben die IP-Adresse bis zu 90 Tage.": "Gdy włączysz na mapie zdjęcie lotnicze, widoczne fragmenty mapy są pobierane z urzędów geodezyjnych krajów związkowych (Badenia-Wirtembergia, Nadrenia-Palatynat, Hesja, Nadrenia Północna-Westfalia), z PDOK (Holandia), z Digitaal Vlaanderen (Belgia) i z EOX IT Services (Austria). Digitaal Vlaanderen według własnych informacji przechowuje przy tym adres IP do 90 dni.",
   "Niederlande (BPR)": "Holandia (BPR)", "Belgien": "Belgia",
@@ -2955,13 +2965,16 @@ async function baueKarte(){
   L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {maxZoom: 18, zIndex: 20, attribution: 'Seezeichen: <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a> (CC BY-SA)'}).addTo(karte);
   // Knopf oben rechts: Karte / Luftbild (auch in der Fahransicht sichtbar)
   const LuftKnopf = L.Control.extend({options: {position: 'topright'}, onAdd: () => {
-    const b = L.DomUtil.create('button', 'k_luftknopf');
-    b.type = 'button';
-    const beschriften = () => { b.textContent = kartenArt() === 'luft' ? '🗺️ Karte' : '🛰️ Luftbild'; };
+    const box = L.DomUtil.create('div', 'k_knopfbox');
+    const b = L.DomUtil.create('button', 'k_luftknopf', box);
+    const d = L.DomUtil.create('button', 'k_luftknopf k_dreiknopf', box);
+    b.type = 'button'; d.type = 'button';
+    const beschriften = () => { b.textContent = kartenArt() === 'luft' ? '🗺️ Karte' : '🛰️ Luftbild'; d.textContent = dreiAn ? '▭ 2D' : '🧊 3D'; };
     beschriften();
-    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.disableClickPropagation(box);
     L.DomEvent.on(b, 'click', e => { L.DomEvent.stop(e); wechsleKartenArt(); beschriften(); });
-    return b;
+    L.DomEvent.on(d, 'click', async e => { L.DomEvent.stop(e); if (dreiAn) dreiAus(); else await dreiEin(); beschriften(); });
+    return box;
   }});
   new LuftKnopf().addTo(karte);
   karte.on('moveend', luftQuellen);
@@ -3024,7 +3037,130 @@ function wechsleKartenArt(){
   else { karte.removeLayer(luftbildKarte); strassenKarte.addTo(karte); }
   $('karte').classList.toggle('luftbild', luft);
   luftQuellen();
+  dreiStilWechseln();
 }
+
+// ----- 3D-Ansicht (MapLibre, wird erst beim ersten Antippen von „3D“ geladen) -----
+// Gelände: AWS Terrain Tiles (offene Daten), Grundkarte: OpenFreeMap, Luftbild: dieselben amtlichen Dienste wie oben.
+// Liegt über der flachen Karte im selben Kasten; Fahrpanel, Ansagen usw. laufen unverändert weiter.
+const DREI_HOEHE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+let drei = null, dreiAn = false, dreiFolgen = true, dreiPfad = null, dreiLetzte = null, dreiKurs = 0, dreiMarker = null;
+function ladeMapLibre(){
+  return new Promise((ok, fehler)=>{
+    if (window.maplibregl) return ok();
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    js.onload = ()=> ok(); js.onerror = ()=> fehler();
+    document.head.appendChild(js);
+  });
+}
+// Kartenstil: Luftbild (amtliche Dienste) oder OpenFreeMap-Karte
+function dreiStil(){
+  if (kartenArt() !== 'luft') return 'https://tiles.openfreemap.org/styles/liberty';
+  const q = LUFT_QUELLEN, bb = b => [b[0][1], b[0][0], b[1][1], b[1][0]];
+  const wms = (url, layer) => url + '?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + layer + '&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true';
+  const quellen = {
+    eox:  {type: 'raster', tileSize: 256, maxzoom: 15, tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], attribution: q[0].text},
+    nl:   {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[1].bounds), tiles: ['https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_ortho25/EPSG:3857/{z}/{x}/{y}.jpeg'], attribution: q[1].text},
+    bw:   {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[2].bounds), tiles: [wms('https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C', 'IMAGES_DOP_20_RGB')], attribution: q[2].text},
+    rlp:  {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[3].bounds), tiles: [wms('https://geo4.service24.rlp.de/wms/rp_dop20.fcgi', 'rp_dop20')], attribution: q[3].text},
+    he:   {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[4].bounds), tiles: [wms('https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows', 'he_dop_rgb')], attribution: q[4].text},
+    nrw:  {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[5].bounds), tiles: [wms('https://www.wms.nrw.de/geobasis/wms_nw_dop', 'nw_dop_rgb')], attribution: q[5].text},
+    vl:   {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[6].bounds), tiles: ['https://geo.api.vlaanderen.be/OMWRGBMRVL/wmts/1.0.0/omwrgbmrvl/default/GoogleMapsVL/{z}/{y}/{x}.png'], attribution: q[6].text}
+  };
+  return {version: 8, sources: quellen, layers: Object.keys(quellen).map(k => ({id: 'luft_' + k, type: 'raster', source: k}))};
+}
+// Gelände, Seezeichen, Strecke und Schiff auf den Stil setzen (nach jedem Stilwechsel nötig)
+function dreiEbenen(){
+  if (!drei) return;
+  if (!drei.getSource('hoehe')) drei.addSource('hoehe', {type: 'raster-dem', tiles: [DREI_HOEHE], encoding: 'terrarium', tileSize: 256, maxzoom: 14,
+    attribution: 'Höhen: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>'});
+  drei.setTerrain({source: 'hoehe', exaggeration: 1.5});
+  if (!drei.getSource('seezeichen')){
+    drei.addSource('seezeichen', {type: 'raster', tileSize: 256, maxzoom: 18, tiles: ['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'], attribution: 'Seezeichen: OpenSeaMap (CC BY-SA)'});
+    drei.addLayer({id: 'seezeichen', type: 'raster', source: 'seezeichen'});
+  }
+  if (!drei.getSource('strecke')){
+    drei.addSource('strecke', {type: 'geojson', data: dreiStreckeDaten()});
+    drei.addLayer({id: 'strecke', type: 'line', source: 'strecke', paint: {'line-color': '#ff9f1a', 'line-width': 6, 'line-opacity': 0.9}, layout: {'line-cap': 'round', 'line-join': 'round'}});
+  }
+}
+function dreiStreckeDaten(){
+  return {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: (dreiPfad || []).map(p => [p[1], p[0]])}};
+}
+function dreiRoute(pfad){
+  dreiPfad = pfad;
+  if (drei && drei.getSource('strecke')) drei.getSource('strecke').setData(dreiStreckeDaten());
+}
+// Fahrtrichtung aus der Bewegung (erst ab 15 m Weg, damit GPS-Zittern die Karte nicht dreht)
+function dreiStandort(la, lo){
+  if (dreiLetzte){
+    const d = distanz(dreiLetzte[0], dreiLetzte[1], la, lo);
+    if (d < 15 && dreiMarker) { dreiMarker.setLngLat([lo, la]); return; }
+    if (d >= 15){
+      const r = Math.PI / 180, y = Math.sin((lo - dreiLetzte[1]) * r) * Math.cos(la * r);
+      const x = Math.cos(dreiLetzte[0] * r) * Math.sin(la * r) - Math.sin(dreiLetzte[0] * r) * Math.cos(la * r) * Math.cos((lo - dreiLetzte[1]) * r);
+      dreiKurs = (Math.atan2(y, x) / r + 360) % 360;
+      dreiLetzte = [la, lo];
+    }
+  } else dreiLetzte = [la, lo];
+  if (!drei) return;
+  if (!dreiMarker){
+    const el = document.createElement('div');
+    el.className = 'drei_schiff';
+    el.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 L33 35 L20 28 L7 35 Z" fill="#1e88ff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+    dreiMarker = new maplibregl.Marker({element: el, rotationAlignment: 'map', pitchAlignment: 'map'}).setLngLat([lo, la]).addTo(drei);
+  }
+  dreiMarker.setLngLat([lo, la]).setRotation(dreiKurs);
+  if (dreiAn && dreiFolgen) dreiKamera(true);
+}
+function dreiKamera(animiert){
+  if (!drei || !dreiLetzte) return;
+  const oben = fahrmodus && !$('fahrpanel').hidden ? Math.min($('fahrpanel').offsetHeight + 20, drei.getContainer().offsetHeight * 0.45) : 0;
+  const ziel = {center: [dreiLetzte[1], dreiLetzte[0]], bearing: dreiKurs, pitch: 65, zoom: Math.max(drei.getZoom(), 14.5), padding: {top: oben, bottom: 0, left: 0, right: 0}};
+  if (animiert) drei.easeTo({...ziel, duration: 900}); else drei.jumpTo(ziel);
+}
+async function dreiEin(){
+  try { await ladeMapLibre(); }
+  catch(e){ meldung('3D-Ansicht konnte nicht geladen werden (kein Internet?).'); return false; }
+  let box = $('karte3d');
+  if (!box){
+    box = document.createElement('div');
+    box.id = 'karte3d';
+    $('karte').appendChild(box);
+    L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box);
+  }
+  box.hidden = false;
+  $('karte').classList.add('drei');
+  dreiAn = true;
+  if (!drei){
+    const m = karte.getCenter();
+    drei = new maplibregl.Map({container: box, style: dreiStil(), center: [m.lng, m.lat], zoom: Math.max(karte.getZoom(), 13), pitch: 65, maxPitch: 80,
+      attributionControl: {compact: true}});
+    drei.on('style.load', dreiEbenen);
+    // Quellenangabe zugeklappt (ⓘ antippen zeigt sie); volle Angaben unter „Impressum, Datenschutz & Quellen“
+    drei.on('load', () => { const a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
+    drei.on('dragstart', () => { dreiFolgen = false; });
+    drei.on('rotatestart', e => { if (e.originalEvent) dreiFolgen = false; });
+  } else {
+    drei.resize();
+    const m = karte.getCenter(); if (!dreiLetzte) drei.jumpTo({center: [m.lng, m.lat]});
+  }
+  dreiFolgen = true;
+  if (letztePos) dreiStandort(letztePos.latitude, letztePos.longitude);
+  if (dreiLetzte) dreiKamera(false);
+  return true;
+}
+function dreiAus(){
+  dreiAn = false;
+  if ($('karte3d')) $('karte3d').hidden = true;
+  $('karte').classList.remove('drei');
+  if (karte) karte.invalidateSize();
+}
+function dreiStilWechseln(){ if (drei){ drei.setStyle(dreiStil()); } }   // nach Karte/Luftbild-Wechsel; Ebenen kommen über 'style.load' wieder
 
 // Bereiche der Begegnungsregeln als Punkte an den vollen Kilometern (grün = geregelte Begegnung, blau = blaue Tafel)
 var begegnungSchicht = null;
@@ -3062,6 +3198,7 @@ function zeichneOrte(){
   });
 }
 function karteStandort(la, lo, genau){
+  dreiStandort(la, lo);
   if (!karte) return;
   if (!posMarker){
     posKreis = L.circle([la, lo], {radius: genau || 20, color: '#4aa3ff', weight: 1, fillOpacity: 0.15}).addTo(karte);
@@ -3146,6 +3283,7 @@ function zeigeRouteAufKarte(a, b){
   let pfad = kartenPfad(a, b);
   if (!pfad && a.lat != null && b.lat != null) pfad = [[a.lat, a.lon], [b.lat, b.lon]];   // Notlösung: gerade Linie
   if (!pfad){ meldung('Strecke kann nicht auf der Karte gezeigt werden – für einen der Orte fehlt die Lage.'); return; }
+  dreiRoute(pfad);
   if (!netz) meldung('Fahrwasser-Linie noch nicht geladen – Strecke vorerst als gerade Linie.');
   routeLinie = L.polyline(pfad, {color: '#ff9f1a', weight: 5, opacity: 0.9}).addTo(karte);
   setzeMitfahren(false);
@@ -3168,6 +3306,7 @@ function fahrmodusAn(){
     if (!karte) return;
     karte.invalidateSize();
     if (letztePos) karte.setView([letztePos.latitude, letztePos.longitude], FAHR_ZOOM);
+    if (drei){ drei.resize(); dreiFolgen = true; dreiKamera(false); }
   }, 150);
   aktualisiereFahrpanel();
 }
@@ -3178,12 +3317,13 @@ function fahrmodusAus(){
   $('fahrpanel').hidden = true; $('fp_knoepfe').hidden = true;
   document.body.style.overflow = '';
   try { if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } catch(e) {}
-  if (karte) setTimeout(()=> karte.invalidateSize(), 150);
+  if (karte) setTimeout(()=>{ karte.invalidateSize(); if (drei) drei.resize(); }, 150);
 }
 $('k_voll').onclick = fahrmodusAn;
 $('fp_raus').onclick = fahrmodusAus;
 $('fp_mitte').onclick = ()=>{
   mitfahren = true; $('k_mit').textContent = 'Mitfahren: an';
+  if (dreiAn){ dreiFolgen = true; dreiKamera(true); }
   if (karte && letztePos) karte.setView([letztePos.latitude, letztePos.longitude], FAHR_ZOOM);
   else alert('Dein Standort ist noch nicht bekannt – kurz warten.');
 };
