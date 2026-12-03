@@ -1,83 +1,47 @@
-name: Recherche MGD
+name: MGD holen
+# Minst Gepeilde Diepte (Rijkswaterstaat, vaarweginformatie.nl) – wird täglich zwischen 9.00 und 9.30 Uhr aktualisiert
 on:
   workflow_dispatch:
   push:
     paths: ['.github/workflows/recherche.yml']
+  schedule:
+    - cron: '50 8,10,13 * * *'
 permissions:
   contents: write
 jobs:
-  recherche:
+  mgd:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Schnittstelle für Minst Gepeilde Diepte suchen
+      - name: MGD abrufen
         run: |
-          cat > /tmp/r.mjs <<'E'
+          cat > /tmp/m.mjs <<'E'
           import fs from 'fs';
-          const B = 'https://www.vaarweginformatie.nl';
-          const UA = {'User-Agent': 'Mozilla/5.0 (Rhein-Navigation Recherche)', 'Accept': '*/*'};
-          const erg = {zeit: new Date().toISOString(), seiten: [], skripte: [], treffer: {}, tests: []};
-          async function holen(url){ try { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(60000)}); return {status: r.status, typ: r.headers.get('content-type') || '', text: await r.text()}; } catch(e){ return {status: 0, fehler: e.message, text: ''}; } }
-          function aufbau(x, t = 0){
-            if (Array.isArray(x)) return {liste: x.length, erstes: x.length ? aufbau(x[0], t + 1) : null};
-            if (x && typeof x === 'object'){ const o = {}; for (const [k, v] of Object.entries(x).slice(0, 40)) o[k] = t < 4 ? aufbau(v, t + 1) : typeof v; return o; }
-            return typeof x === 'string' ? 'text:' + x.slice(0, 40) : x;
-          }
-          // 1. Webseiten der Fahrwasser-App laden und Skript-Dateien finden
-          const skripte = new Set();
-          for (const p of ['/frp/main/', '/fdd/main/']){
-            const r = await holen(B + p);
-            const basis = (r.text.match(/<base\s+href="([^"]*)"/i) || [])[1];
-            erg.seiten.push({p, status: r.status, laenge: r.text.length, basis, anfang: r.text.slice(0, 2500)});
-            for (const m of r.text.matchAll(/(?:src|href)="([^"]+\.js)"/g)){
-              if (m[1].startsWith('http')) { skripte.add(m[1]); continue; }
-              for (const grund of [basis ? new URL(basis, B + p).href : null, B + p, B + '/frp/', B + '/']) if (grund) skripte.add(new URL(m[1], grund).href);
+          const B = 'https://www.vaarweginformatie.nl/frp/api/';
+          const UA = {'User-Agent': 'Mozilla/5.0 (Rhein-Navigation)', 'Accept': 'application/json'};
+          async function holen(url){ try { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(60000)}); return {status: r.status, text: await r.text()}; } catch(e){ return {status: 0, text: e.message}; } }
+          const erg = {zeit: new Date().toISOString(), quelle: 'Rijkswaterstaat, vaarweginformatie.nl (Minst Gepeilde Diepte)', versuche: []};
+          for (const art of ['mgd', 'vmgd']){
+            for (const vor of ['report', 'reports', 'hydro/report', 'hydro', 'rapport', 'rapportage', 'webcontent/report']){
+              const url = B + vor + '/' + art + '/values';
+              const r = await holen(url);
+              erg.versuche.push({url, status: r.status, laenge: r.text.length});
+              if (r.status === 200){ try { erg[art] = JSON.parse(r.text); erg[art + 'Url'] = url; break; } catch(e){ erg[art + 'Text'] = r.text.slice(0, 2000); } }
             }
           }
-          // 2. In den Skripten nach Adressen und Stichworten zur MGD suchen
-          const adressen = new Set();
-          // nachgeladene Programmteile (import("./chunk-…js")) ebenfalls holen
-          const gesehen = new Set();
-          const warteschlange = [...skripte].filter(u => u.includes('/frp/'));
-          while (warteschlange.length && gesehen.size < 150){
-            const u = warteschlange.shift(); if (gesehen.has(u)) continue; gesehen.add(u);
-            const r = await holen(u); if (r.status !== 200) continue;
-            for (const m of r.text.matchAll(/["'`(]\.?\/?(chunk-[A-Za-z0-9_\-]+\.js)["'`)]/g)){ const n = B + '/frp/' + m[1]; if (!gesehen.has(n)) warteschlange.push(n); }
-            for (const m of r.text.matchAll(/.{0,160}(?:api\/|apiUrl|baseUrl|geodynamic|leastSounded|minstGepeild|\bmgd\b|MGD).{0,160}/g)) (erg.treffer.kontext ||= []).push(u.split('/').pop() + ': ' + m[0].replace(/\s+/g, ' '));
-          }
-          erg.chunksGesamt = gesehen.size;
-          for (const u of [...skripte].slice(0, 80)){
-            const r = await holen(u);
-            erg.skripte.push({u, status: r.status, laenge: r.text.length});
-            if (r.status !== 200) continue;
-            for (const m of r.text.matchAll(/["'`]([^"'`\s]{0,60}\/api\/[A-Za-z0-9_\-\/{}.:?=&$]{2,120})["'`]/g)) adressen.add(m[1]);
-            for (const m of r.text.matchAll(/["'`](\/?(?:frp|fdd|api|ws|services?)[\/][A-Za-z0-9_\-\/{}.:?=&]{3,120})["'`]/g)) adressen.add(m[1]);
-            for (const wort of ['mgd', 'minstGepeilde', 'leastSounded', 'leastDepth', 'minimumDepth', 'waterdepth', 'waterDepth', 'soundedDepth', 'depthInfo']){
-              const re = new RegExp('.{0,120}' + wort + '.{0,120}', 'gi'); const f = r.text.match(re);
-              if (f) (erg.treffer[wort] ||= []).push(...f.slice(0, 6).map(x => x.replace(/\s+/g, ' ')));
-            }
-          }
-          erg.adressen = [...adressen].sort();
-          // 3. Adressen mit passenden Stichworten probieren
-          const kandidaten = erg.adressen.filter(a => /mgd|depth|diepte|sound|hydro/i.test(a) && !/[{}]/.test(a)).slice(0, 30);
-          for (const k of ['/frp/api/mgd', '/frp/api/hydro/mgd', '/frp/api/minstgepeildediepte', '/frp/api/webcontent/mgd']) kandidaten.push(k);
-          for (const a of [...new Set(kandidaten)]){
-            const url = a.startsWith('http') ? a : B + (a.startsWith('/') ? a : '/' + a);
-            const r = await holen(url);
-            let au = null; try { au = aufbau(JSON.parse(r.text)); } catch(e){ au = r.text.slice(0, 300); }
-            erg.tests.push({url, status: r.status, typ: r.typ, aufbau: au});
-          }
-          for (const k of Object.keys(erg.treffer)) erg.treffer[k] = [...new Set(erg.treffer[k])].slice(0, k === 'kontext' ? 200 : 12);
-          fs.writeFileSync('recherche-mgd.json', JSON.stringify(erg, null, 1));
-          console.log('fertig', skripte.size, 'Skripte', adressen.size, 'Adressen');
+          const alt = fs.existsSync('mgd.json') ? fs.readFileSync('mgd.json', 'utf8') : '';
+          const neu = JSON.stringify(erg, null, 1);
+          const ohneZeit = s => s.replace(/"zeit": "[^"]*",?/, '');
+          if (ohneZeit(alt) !== ohneZeit(neu)) fs.writeFileSync('mgd.json', neu);
+          console.log(erg.versuche.map(v => v.status + ' ' + v.url).join('\n'));
           E
-          node /tmp/r.mjs
+          node /tmp/m.mjs
       - name: Speichern
         run: |
-          git config user.name recherche-bot
-          git config user.email recherche-bot@users.noreply.github.com
-          git add recherche-mgd.json
+          git config user.name mgd-bot
+          git config user.email mgd-bot@users.noreply.github.com
+          git add mgd.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
-          git commit -m "Recherche MGD 3"
+          git commit -m "MGD aktualisiert"
           git pull --rebase -q || true
           git push
