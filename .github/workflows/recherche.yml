@@ -36,6 +36,16 @@ jobs:
           }
           // 2. In den Skripten nach Adressen und Stichworten zur MGD suchen
           const adressen = new Set();
+          // nachgeladene Programmteile (import("./chunk-…js")) ebenfalls holen
+          const gesehen = new Set();
+          const warteschlange = [...skripte].filter(u => u.includes('/frp/'));
+          while (warteschlange.length && gesehen.size < 150){
+            const u = warteschlange.shift(); if (gesehen.has(u)) continue; gesehen.add(u);
+            const r = await holen(u); if (r.status !== 200) continue;
+            for (const m of r.text.matchAll(/["'`(]\.?\/?(chunk-[A-Za-z0-9_\-]+\.js)["'`)]/g)){ const n = B + '/frp/' + m[1]; if (!gesehen.has(n)) warteschlange.push(n); }
+            for (const m of r.text.matchAll(/.{0,160}(?:api\/|apiUrl|baseUrl|geodynamic|leastSounded|minstGepeild|\bmgd\b|MGD).{0,160}/g)) (erg.treffer.kontext ||= []).push(u.split('/').pop() + ': ' + m[0].replace(/\s+/g, ' '));
+          }
+          erg.chunksGesamt = gesehen.size;
           for (const u of [...skripte].slice(0, 80)){
             const r = await holen(u);
             erg.skripte.push({u, status: r.status, laenge: r.text.length});
@@ -57,7 +67,7 @@ jobs:
             let au = null; try { au = aufbau(JSON.parse(r.text)); } catch(e){ au = r.text.slice(0, 300); }
             erg.tests.push({url, status: r.status, typ: r.typ, aufbau: au});
           }
-          for (const k of Object.keys(erg.treffer)) erg.treffer[k] = [...new Set(erg.treffer[k])].slice(0, 12);
+          for (const k of Object.keys(erg.treffer)) erg.treffer[k] = [...new Set(erg.treffer[k])].slice(0, k === 'kontext' ? 200 : 12);
           fs.writeFileSync('recherche-mgd.json', JSON.stringify(erg, null, 1));
           console.log('fertig', skripte.size, 'Skripte', adressen.size, 'Adressen');
           E
@@ -68,6 +78,6 @@ jobs:
           git config user.email recherche-bot@users.noreply.github.com
           git add recherche-mgd.json
           git diff --cached --quiet && exit 0
-          git commit -m "Recherche MGD 2"
+          git commit -m "Recherche MGD 3"
           git pull --rebase -q || true
           git push
