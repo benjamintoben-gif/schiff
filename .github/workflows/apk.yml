@@ -15,7 +15,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.9'}
       - name: Projekt anlegen
+        env:
+          SCHLUESSEL: ${{ secrets.ANDROID_KEYSTORE }}
         run: |
+          # fester Signatur-Schlüssel (GitHub-Geheimnis), damit Android die App der Webseite zuordnen kann und die Adressleiste verschwindet
+          if [ -z "$SCHLUESSEL" ]; then echo "Geheimnis ANDROID_KEYSTORE fehlt"; exit 1; fi
+          mkdir -p /tmp/app && echo "$SCHLUESSEL" | base64 -d > /tmp/app/rhein.jks
           P=/tmp/app; R=$P/app/src/main; mkdir -p $R/res/values $R/res/mipmap-xxxhdpi
           cp icon-512.png $R/res/mipmap-xxxhdpi/ic_launcher.png || convert -size 512x512 xc:"#1e5a8c" $R/res/mipmap-xxxhdpi/ic_launcher.png
           cat > $P/settings.gradle <<'E'
@@ -31,7 +36,9 @@ jobs:
           android {
             namespace 'de.rheinnavigation.app'
             compileSdk 34
-            defaultConfig { applicationId 'de.rheinnavigation.app'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0' }
+            defaultConfig { applicationId 'de.rheinnavigation.app'; minSdk 21; targetSdk 34; versionCode 2; versionName '1.1' }
+            signingConfigs { fest { storeFile file('/tmp/app/rhein.jks'); storePassword System.getenv('KS_PW'); keyAlias 'rhein'; keyPassword System.getenv('KS_PW'); storeType 'pkcs12' } }
+            buildTypes { release { signingConfig signingConfigs.fest; minifyEnabled false } }
           }
           dependencies {
             implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
@@ -65,10 +72,12 @@ jobs:
           </manifest>
           E
       - name: APK bauen
-        run: cd /tmp/app && gradle assembleDebug --no-daemon
+        env:
+          KS_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: cd /tmp/app && gradle assembleRelease --no-daemon
       - name: APK speichern
         run: |
-          cp /tmp/app/app/build/outputs/apk/debug/app-debug.apk rhein-navigation.apk
+          cp /tmp/app/app/build/outputs/apk/release/app-release.apk rhein-navigation.apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add rhein-navigation.apk
