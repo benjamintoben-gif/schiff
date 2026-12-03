@@ -1,85 +1,28 @@
 {
- "zeit": "2026-12-03T18:14:43.511Z",
+ "zeit": "2026-12-03T18:18:55.278Z",
  "seiten": [
   {
    "p": "/frp/main/",
    "status": 200,
-   "laenge": 13759
-  },
-  {
-   "p": "/frp/main/index.html",
-   "status": 200,
-   "laenge": 13759
+   "laenge": 13759,
+   "basis": "/frp/",
+   "anfang": "<!doctype html>\n<html lang=\"nl\" data-beasties-container>\n    <head>\n        <meta charset=\"utf-8\">\n        <title>Fairway Information Services</title>\n        <base href=\"/frp/\">\n\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\">\n\n        <meta name=\"google-site-verification\" content=\"DwccH7rTQfMGcw8btvmaIRnnp7wKRooORh-sH9_g734\">\n    <style>:root{--rws-page-background-color:#f3f3f3;--rws-footer-font-color:#696969;--env-acceptation-color:#f91e1e;--env-development-color:#2196f3;--env-test-color:#1ef91e}:root{--rws-internal-tablet-portrait-breakpoint:856px;--rws-internal-tablet-landscape-breakpoint:1194px;--rws-internal-desktop-breakpoint:1920px}:root{--accordion-border-color:#fff;--accordion-title-active-background-color:#fff;--accordion-title-background-color:#fff;--accordion-title-text-color:#000000;--accordion-content-background-color:#fff;--accordion-caret-color:#000000;--accordion-title-hover-background-color:#d9e8f0}:root{--font-color:#000000;--inverted-font-color:#ffffff;--accent-color:rgb(243, 243, 134);--ui-disabled-font-color:rgb(80.1960784314%, 80.1960784314%, 80.1960784314%);--background-color:#fff;--icon-color:#000000;--border-color:rgb(0%, 35.8734850724%, 58.0392156863%);--ui-background-color:#ffffff;--ui-disabled-background-color:gray;--ui-input-disabled-background-color:rgb(0%, 35.8734850724%, 58.0392156863%);--input-disabled-background-color:unset;--ui-disabled-border-color:#535353;--ui-hover-background-color:#d9e8f0;--ui-hover-font-color:rgb(0%, 23.5116760272%, 38.0392156863%);--ui-selection-background-color:#007bc7;--color-hover:#007bc7;--gray-100:#f7fafc;--gray-200:#edf2f7;--gray-300:#e2e8f0;--gray-400:#cbd5e0;--gray-500:#a0aec0;--gray-600:#718096;--gray-700:#4a5568;--gray-800:#2d3748;--gray-900:#1a202c}:root{--action-icon-color:unset;--action-button-icon-color:unset;--action-button-background-color:unset;--action-font-color:unset;--action-button-disabled-background-color:#e6e6e6;--action-button-disabled-font-color:rgb(80.1960784314%, 80.1960784314%, 80.1960784314%);--action-button-hover-background-color:rgba(0, 123, 199, .3);--action-button-hover-font-color:unset;--action-text-button-hover-background-color:rgba(0, 123, 199, .3);--action-text-button-hover-font-color:unset;--action-text-button-disabled-font-color:rgb(80.1960784314%, 80.1960784314%, 80.1960784314%);--action-height:44px;--action-icon-height:unset}:root{--checkbox-ui-background-color:u"
   },
   {
    "p": "/fdd/main/",
    "status": 200,
-   "laenge": 1347
-  },
-  {
-   "p": "/",
-   "status": 200,
-   "laenge": 13759
+   "laenge": 1347,
+   "anfang": "<HTML><HEAD><TITLE>Authentication Redirect</TITLE></HEAD><BODY Onload=\"document.forms[0].submit()\"><FORM METHOD=\"POST\" ACTION=\"https://iam.rijkswaterstaat.nl/auth/realms/RWS_PUBLIEK/protocol/saml\"><INPUT TYPE=\"HIDDEN\" NAME=\"SAMLRequest\" VALUE=\"PHNhbWxwOkF1dGhuUmVxdWVzdCB4bWxuczpzYW1scD0idXJuOm9hc2lzOm5hbWVzOnRjOlNBTUw6Mi4wOnByb3RvY29sIiB4bWxucz0idXJuOm9hc2lzOm5hbWVzOnRjOlNBTUw6Mi4wOmFzc2VydGlvbiIgeG1sbnM6c2FtbD0idXJuOm9hc2lzOm5hbWVzOnRjOlNBTUw6Mi4wOmFzc2VydGlvbiIgQXNzZXJ0aW9uQ29uc3VtZXJTZXJ2aWNlVVJMPSJodHRwczovL3d3dy52YWFyd2VnaW5mb3JtYXRpZS5ubC9mZGQvbWFpbi9wZXJzb29ubGlqay9zYW1sIiBEZXN0aW5hdGlvbj0iaHR0cHM6Ly9pYW0ucmlqa3N3YXRlcnN0YWF0Lm5sL2F1dGgvcmVhbG1zL1JXU19QVUJMSUVLL3Byb3RvY29sL3NhbWwiIEZvcmNlQXV0aG49ImZhbHNlIiBJRD0iSURfNjQyZTU1ZmYtZjZkYi00ZmI0LTkxMGMtYjE1MWI5ZjA3MjhlIiBJc3N1ZUluc3RhbnQ9IjIwMjYtMTItMDNUMTg6MTg6NTYuNjIwWiIgVmVyc2lvbj0iMi4wIj48c2FtbDpJc3N1ZXI+aHR0cHM6Ly93d3cudmFhcndlZ2luZm9ybWF0aWUubmwvZmRkL21haW4vcGVyc29vbmxpams8L3NhbWw6SXNzdWVyPjxzYW1scDpOYW1lSURQb2xpY3kgQWxsb3dDcmVhdGU9InRydWUiIEZvcm1hdD0idXJuOm9hc2lzOm5hbWVzOnRjOlNBTUw6Mi4wOm5hbWVpZC1mb3JtYXQ6cGVyc2lzdGVudCIvPjwvc2FtbHA6QXV0aG5SZXF1ZXN0Pg==\"/><p>Redirecting, please wait.</p><NOSCRIPT><P>JavaScript is disabled. We strongly recommend to enable it. Click the button below to continue.</P><INPUT TYPE=\"SUBMIT\" VALUE=\"CONTINUE\" /></NOSCRIPT></FORM></BODY></HTML>"
   }
  ],
  "skripte": [
   {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-BNq4B4xh.js",
+   "status": 200,
+   "laenge": 891
+  },
+  {
    "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BNq4B4xh.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-B4Urshrk.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-Cl7YcYea.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BzrNn_oL.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BZO2zi8M.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BnGALzWg.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-B6DgIOqN.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-CHhoggjF.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-DJMcGjTX.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-CsPrYRm6.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/scripts-N52TGK5W.js",
-   "status": 404,
-   "laenge": 146
-  },
-  {
-   "u": "https://www.vaarweginformatie.nl/frp/main/main-DCJOYBKF.js",
    "status": 404,
    "laenge": 146
   },
@@ -89,9 +32,29 @@
    "laenge": 13759
   },
   {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-B4Urshrk.js",
+   "status": 200,
+   "laenge": 241543
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-B4Urshrk.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
    "u": "https://www.vaarweginformatie.nl/chunk-B4Urshrk.js",
    "status": 200,
    "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-Cl7YcYea.js",
+   "status": 200,
+   "laenge": 129701
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-Cl7YcYea.js",
+   "status": 404,
+   "laenge": 146
   },
   {
    "u": "https://www.vaarweginformatie.nl/chunk-Cl7YcYea.js",
@@ -99,9 +62,29 @@
    "laenge": 13759
   },
   {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-BzrNn_oL.js",
+   "status": 200,
+   "laenge": 1528
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BzrNn_oL.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
    "u": "https://www.vaarweginformatie.nl/chunk-BzrNn_oL.js",
    "status": 200,
    "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-BZO2zi8M.js",
+   "status": 200,
+   "laenge": 36285
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BZO2zi8M.js",
+   "status": 404,
+   "laenge": 146
   },
   {
    "u": "https://www.vaarweginformatie.nl/chunk-BZO2zi8M.js",
@@ -109,9 +92,29 @@
    "laenge": 13759
   },
   {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-BnGALzWg.js",
+   "status": 200,
+   "laenge": 97932
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BnGALzWg.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
    "u": "https://www.vaarweginformatie.nl/chunk-BnGALzWg.js",
    "status": 200,
    "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-B6DgIOqN.js",
+   "status": 200,
+   "laenge": 2948
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-B6DgIOqN.js",
+   "status": 404,
+   "laenge": 146
   },
   {
    "u": "https://www.vaarweginformatie.nl/chunk-B6DgIOqN.js",
@@ -119,9 +122,29 @@
    "laenge": 13759
   },
   {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-CHhoggjF.js",
+   "status": 200,
+   "laenge": 6505
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-CHhoggjF.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
    "u": "https://www.vaarweginformatie.nl/chunk-CHhoggjF.js",
    "status": 200,
    "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-DJMcGjTX.js",
+   "status": 200,
+   "laenge": 6809
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-DJMcGjTX.js",
+   "status": 404,
+   "laenge": 146
   },
   {
    "u": "https://www.vaarweginformatie.nl/chunk-DJMcGjTX.js",
@@ -129,9 +152,29 @@
    "laenge": 13759
   },
   {
+   "u": "https://www.vaarweginformatie.nl/frp/chunk-CsPrYRm6.js",
+   "status": 200,
+   "laenge": 1529
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-CsPrYRm6.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
    "u": "https://www.vaarweginformatie.nl/chunk-CsPrYRm6.js",
    "status": 200,
    "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/scripts-N52TGK5W.js",
+   "status": 200,
+   "laenge": 200980
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/scripts-N52TGK5W.js",
+   "status": 404,
+   "laenge": 146
   },
   {
    "u": "https://www.vaarweginformatie.nl/scripts-N52TGK5W.js",
@@ -139,12 +182,28 @@
    "laenge": 13759
   },
   {
+   "u": "https://www.vaarweginformatie.nl/frp/main-DCJOYBKF.js",
+   "status": 200,
+   "laenge": 337018
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/main-DCJOYBKF.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
    "u": "https://www.vaarweginformatie.nl/main-DCJOYBKF.js",
    "status": 200,
    "laenge": 13759
   }
  ],
- "treffer": {},
+ "treffer": {
+  "mgd": [
+   "CONTACT=`https://www.rijkswaterstaat.nl/formulieren/contactformulier`}static{this.WATER_LEVEL=`water_level`}static{this.MGD=`mgd`}static{this.WATER_LEVEL_RELATED_INFO=`water_level_related_info`}static{this.HYDRO_PREFIX=`hydro`}static{this.HYDR",
+   "O_WATER_LEVEL=`${n.HYDRO_PREFIX}/${n.WATER_LEVEL}`}static{this.HYDRO_MGD=`${n.HYDRO_PREFIX}/${n.MGD}`}static{this.HYDRO_WATER_LEVEL_RELATED_INFO=`${n.HYDRO_PREFIX}/${n.WATER_LEVEL_RELATED_INFO}`}static{this.DISCHARGE=`d",
+   "turn t})();function ds(){return[HC(()=>{let t$4=y$2(M$1),n=O$3.noFormat(`PageTitle.Hydro`);t$4.registerSettings(t.HYDRO_MGD,new n$2({title:n})),t$4.registerSettings(t.HYDRO_WATER_LEVEL,new n$2({title:n})),t$4.registerSettings(t.HYDRO_WATER_LEV"
+  ]
+ },
  "tests": [
   {
    "url": "https://www.vaarweginformatie.nl/frp/api/mgd",
@@ -171,5 +230,14 @@
    "aufbau": "HTTP 404 Not Found"
   }
  ],
- "adressen": []
+ "adressen": [
+  "/frp/api/",
+  "frp/contact",
+  "frp/ijs",
+  "frp/klok_filled",
+  "frp/ligplaats",
+  "frp/permits-exemptions",
+  "frp/rotate-device",
+  "frp/weer"
+ ]
 }
