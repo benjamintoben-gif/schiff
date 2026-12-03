@@ -25,16 +25,22 @@ jobs:
           }
           // 1. Webseiten der Fahrwasser-App laden und Skript-Dateien finden
           const skripte = new Set();
-          for (const p of ['/frp/main/', '/frp/main/index.html', '/fdd/main/', '/']){
+          for (const p of ['/frp/main/', '/fdd/main/']){
             const r = await holen(B + p);
-            erg.seiten.push({p, status: r.status, laenge: r.text.length});
-            for (const m of r.text.matchAll(/(?:src|href)="([^"]+\.js)"/g)){ const u = m[1].startsWith('http') ? m[1] : new URL(m[1], B + p).href; skripte.add(u); }
+            const basis = (r.text.match(/<base\s+href="([^"]*)"/i) || [])[1];
+            erg.seiten.push({p, status: r.status, laenge: r.text.length, basis, anfang: r.text.slice(0, 2500)});
+            for (const m of r.text.matchAll(/(?:src|href)="([^"]+\.js)"/g)){
+              if (m[1].startsWith('http')) { skripte.add(m[1]); continue; }
+              for (const grund of [basis ? new URL(basis, B + p).href : null, B + p, B + '/frp/', B + '/']) if (grund) skripte.add(new URL(m[1], grund).href);
+            }
           }
           // 2. In den Skripten nach Adressen und Stichworten zur MGD suchen
           const adressen = new Set();
-          for (const u of [...skripte].slice(0, 25)){
+          for (const u of [...skripte].slice(0, 80)){
             const r = await holen(u);
             erg.skripte.push({u, status: r.status, laenge: r.text.length});
+            if (r.status !== 200) continue;
+            for (const m of r.text.matchAll(/["'`]([^"'`\s]{0,60}\/api\/[A-Za-z0-9_\-\/{}.:?=&$]{2,120})["'`]/g)) adressen.add(m[1]);
             for (const m of r.text.matchAll(/["'`](\/?(?:frp|fdd|api|ws|services?)[\/][A-Za-z0-9_\-\/{}.:?=&]{3,120})["'`]/g)) adressen.add(m[1]);
             for (const wort of ['mgd', 'minstGepeilde', 'leastSounded', 'leastDepth', 'minimumDepth', 'waterdepth', 'waterDepth', 'soundedDepth', 'depthInfo']){
               const re = new RegExp('.{0,120}' + wort + '.{0,120}', 'gi'); const f = r.text.match(re);
@@ -62,6 +68,6 @@ jobs:
           git config user.email recherche-bot@users.noreply.github.com
           git add recherche-mgd.json
           git diff --cached --quiet && exit 0
-          git commit -m "Recherche MGD"
+          git commit -m "Recherche MGD 2"
           git pull --rebase -q || true
           git push
