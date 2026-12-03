@@ -1,0 +1,175 @@
+{
+ "zeit": "2026-12-03T18:14:43.511Z",
+ "seiten": [
+  {
+   "p": "/frp/main/",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "p": "/frp/main/index.html",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "p": "/fdd/main/",
+   "status": 200,
+   "laenge": 1347
+  },
+  {
+   "p": "/",
+   "status": 200,
+   "laenge": 13759
+  }
+ ],
+ "skripte": [
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BNq4B4xh.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-B4Urshrk.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-Cl7YcYea.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BzrNn_oL.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BZO2zi8M.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-BnGALzWg.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-B6DgIOqN.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-CHhoggjF.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-DJMcGjTX.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/chunk-CsPrYRm6.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/scripts-N52TGK5W.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/frp/main/main-DCJOYBKF.js",
+   "status": 404,
+   "laenge": 146
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-BNq4B4xh.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-B4Urshrk.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-Cl7YcYea.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-BzrNn_oL.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-BZO2zi8M.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-BnGALzWg.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-B6DgIOqN.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-CHhoggjF.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-DJMcGjTX.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/chunk-CsPrYRm6.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/scripts-N52TGK5W.js",
+   "status": 200,
+   "laenge": 13759
+  },
+  {
+   "u": "https://www.vaarweginformatie.nl/main-DCJOYBKF.js",
+   "status": 200,
+   "laenge": 13759
+  }
+ ],
+ "treffer": {},
+ "tests": [
+  {
+   "url": "https://www.vaarweginformatie.nl/frp/api/mgd",
+   "status": 404,
+   "typ": "text/plain",
+   "aufbau": "HTTP 404 Not Found"
+  },
+  {
+   "url": "https://www.vaarweginformatie.nl/frp/api/hydro/mgd",
+   "status": 404,
+   "typ": "text/plain",
+   "aufbau": "HTTP 404 Not Found"
+  },
+  {
+   "url": "https://www.vaarweginformatie.nl/frp/api/minstgepeildediepte",
+   "status": 404,
+   "typ": "text/plain",
+   "aufbau": "HTTP 404 Not Found"
+  },
+  {
+   "url": "https://www.vaarweginformatie.nl/frp/api/webcontent/mgd",
+   "status": 404,
+   "typ": "text/plain",
+   "aufbau": "HTTP 404 Not Found"
+  }
+ ],
+ "adressen": []
+}
