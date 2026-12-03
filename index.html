@@ -1254,14 +1254,33 @@ async function ladeKmTafeln(){
   zeigeKmInfo();
 }
 // Aktueller Rheinkilometer: zwischen den zwei nächsten Tafeln mit verschiedenem Wert eingerechnet
-function rheinKm(la, lo){
-  if (kmTafeln.length < 2) return null;
+// Schnell: Die Tafeln werden in Kacheln (ca. 3 × 2 km) einsortiert; gesucht wird nur in den Kacheln um den Standort
+// statt bei jedem GPS-Punkt alle paar tausend Tafeln durchzugehen. Findet sich dort nichts Passendes, wird wie früher alles durchsucht.
+const KM_KACHEL = 0.03;
+let kmIndex = null, kmIndexListe = null;
+function kmKachel(la, lo){ return Math.floor(la / KM_KACHEL) + ',' + Math.floor(lo / KM_KACHEL); }
+function kmKandidaten(la, lo){
+  if (kmIndexListe !== kmTafeln || !kmIndex){
+    kmIndex = new Map(); kmIndexListe = kmTafeln;
+    for (const t of kmTafeln){ const k = kmKachel(t.lat, t.lon); if (!kmIndex.has(k)) kmIndex.set(k, []); kmIndex.get(k).push(t); }
+  }
+  const y = Math.floor(la / KM_KACHEL), x = Math.floor(lo / KM_KACHEL), liste = [];
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++){ const z = kmIndex.get((y + dy) + ',' + (x + dx)); if (z) for (const t of z) liste.push(t); }
+  return liste;
+}
+function rheinKmAus(liste, la, lo){
   let a = null, b = null;
-  for (const t of kmTafeln){
+  for (const t of liste){
     const d = distanz(la, lo, t.lat, t.lon);
     if (!a || d < a.d){ if (a && a.t.km !== t.km) b = a; a = {t, d}; }
     else if ((!b || d < b.d) && t.km !== a.t.km) b = {t, d};
   }
+  return {a, b};
+}
+function rheinKm(la, lo){
+  if (kmTafeln.length < 2) return null;
+  let {a, b} = rheinKmAus(kmKandidaten(la, lo), la, lo);
+  if (!a || !b) ({a, b} = rheinKmAus(kmTafeln, la, lo));   // selten: Rand oder Lücke – alles durchsuchen
   if (!a || a.d > KM_MAX_ABSTAND) return null;
   if (!b) return a.t.km;
   return a.t.km + (b.t.km - a.t.km) * a.d / (a.d + b.d);
@@ -3405,6 +3424,74 @@ $('probefahrt').onclick = ()=>{
   }, 500);
 };
 
+// ----- GPS: immer nur EIN Abruf, Wächter startet neu, wenn Android das GPS abgeschaltet hat -----
+// Android stoppt das GPS einer Webseite z. B. nach einem Anruf, bei kurz ausgeschaltetem Bildschirm oder
+// wenn eine andere App im Vordergrund war – ohne Fehlermeldung. Darum: Wächter + Neustart bei Rückkehr.
+const GPS_WAECHTER_MS = 25000;   // so lange ohne neuen GPS-Punkt → GPS neu starten
+let gpsId = null, gpsAktiv = false, gpsLetzterPunkt = 0, gpsStartZeit = 0, gpsNeustarts = 0;
+function gpsFehler(e){
+  let t;
+  if (/permissions policy/i.test(e.message || '')) t = 'GPS ist in der Claude-App gesperrt – das liegt nicht an deinem Handy. Claude erlaubt in seinen Vorschau-Seiten kein GPS. Für GPS muss die App als eigene Internetseite laufen.';
+  else if (e.code === 1) t = 'GPS nicht erlaubt. Bitte in den Handy-Einstellungen den Standort für den Browser erlauben.';
+  else if (e.code === 2) t = 'Kein GPS-Empfang – die App versucht es weiter.';
+  else if (e.code === 3) t = 'GPS antwortet nicht – wird neu gestartet…';
+  else t = 'GPS nicht verfügbar.';
+  $('status').textContent = t;
+  if (fahrmodus) $('fp_hinweis').textContent = '❗ ' + t;
+  if (e.code === 1) gpsAktiv = false;   // ohne Erlaubnis nicht ständig neu versuchen
+}
+function gpsStarten(){
+  if (!navigator.geolocation) return false;
+  if (gpsId !== null){ try { navigator.geolocation.clearWatch(gpsId); } catch(e) {} gpsId = null; }
+  gpsAktiv = true; gpsStartZeit = Date.now();
+  gpsId = navigator.geolocation.watchPosition(pruefe, gpsFehler, {enableHighAccuracy: true, maximumAge: 0, timeout: 20000});
+  return true;
+}
+function gpsNeustart(grund){
+  if (!gpsAktiv || simLaeuft) return;
+  gpsNeustarts++;
+  gpsStarten();
+  $('status').textContent = 'GPS neu gestartet (' + grund + ') – warte auf Signal…';
+}
+// Wächter: alle 5 s prüfen; nach dem Start dem GPS etwas mehr Zeit für den ersten Punkt lassen
+setInterval(()=>{
+  if (!gpsAktiv || simLaeuft || document.visibilityState !== 'visible') return;
+  const seit = Date.now() - Math.max(gpsLetzterPunkt, gpsStartZeit);
+  if (seit > GPS_WAECHTER_MS) gpsNeustart('kein Signal');
+}, 5000);
+// Zurück in der App (Anruf vorbei, Bildschirm wieder an): GPS sofort neu starten
+document.addEventListener('visibilitychange', ()=>{
+  if (document.visibilityState === 'visible' && gpsAktiv && Date.now() - gpsLetzterPunkt > 5000) gpsNeustart('App wieder offen');
+});
+window.addEventListener('online', ()=>{ if (gpsAktiv && Date.now() - gpsLetzterPunkt > 5000) gpsNeustart('wieder Netz'); });
+
+// ----- GPS-Punkte prüfen und glätten -----
+// 1. Ausreißer weg: sehr ungenaue Punkte und unmögliche Sprünge (schneller als 50 km/h) zählen nicht.
+//    Nach 3 verworfenen Punkten in Folge oder 2 Minuten Pause wird der neue Punkt trotzdem genommen (Schiff war wirklich woanders).
+// 2. Glätten (einfacher Kalman-Filter): ruhiger Schiffspunkt, Kilometer und Karte springen nicht hin und her.
+const GPS_MAX_UNGENAU = 150, GPS_MAX_MS = 50 / 3.6, GPS_GLAETT_MS = 5;   // m, m/s (50 km/h), m/s Bewegungsfreiheit für den Filter
+let gpsGut = null, gpsVerworfen = 0, gpsFilter = null;
+function gpsPunktOk(la, lo, gen, t){
+  if (!gpsGut) return true;
+  const dt = (t - gpsGut.t) / 1000;
+  if (dt > 120 || gpsVerworfen >= 3) return true;
+  if (gen > GPS_MAX_UNGENAU) return false;
+  const d = distanz(gpsGut.la, gpsGut.lo, la, lo);
+  return !(d > 2 * (gen + gpsGut.gen) + 30 && d / Math.max(dt, 1) > GPS_MAX_MS);
+}
+function gpsGlaetten(la, lo, gen, t){
+  gen = Math.max(gen || 10, 3);
+  if (!gpsFilter || (t - gpsFilter.t) > 120000){ gpsFilter = {la, lo, v: gen * gen, t}; return gpsFilter; }
+  const dt = Math.max((t - gpsFilter.t) / 1000, 0);
+  gpsFilter.v += dt * GPS_GLAETT_MS * GPS_GLAETT_MS;
+  const k = gpsFilter.v / (gpsFilter.v + gen * gen);
+  gpsFilter.la += k * (la - gpsFilter.la);
+  gpsFilter.lo += k * (lo - gpsFilter.lo);
+  gpsFilter.v = (1 - k) * gpsFilter.v;
+  gpsFilter.t = t;
+  return gpsFilter;
+}
+
 // ----- Hinweise per GPS -----
 const erledigt = new Set();
 let letztePos = null;
@@ -3438,8 +3525,18 @@ function alarm(p, immer){
 let letzteListenAnzeige = 0;
 function pruefe(pos){
   if (simLaeuft) return;   // während der Probefahrt keine echten GPS-Werte
-  const {latitude:la, longitude:lo, accuracy} = pos.coords;
-  letztePos = pos.coords;
+  gpsLetzterPunkt = Date.now();   // für den Wächter: GPS lebt (auch wenn der Punkt gleich verworfen wird)
+  const roh = pos.coords, accuracy = roh.accuracy || 50;
+  if (!gpsPunktOk(roh.latitude, roh.longitude, accuracy, pos.timestamp)){
+    gpsVerworfen++;
+    $('status').textContent = 'GPS-Punkt verworfen (ungenau oder Sprung, ' + Math.round(accuracy) + ' m) – warte auf nächsten…';
+    return;
+  }
+  gpsVerworfen = 0;
+  gpsGut = {la: roh.latitude, lo: roh.longitude, gen: accuracy, t: pos.timestamp};
+  const glatt = gpsGlaetten(roh.latitude, roh.longitude, accuracy, pos.timestamp);
+  const la = glatt.la, lo = glatt.lo;
+  letztePos = {latitude: la, longitude: lo, accuracy, speed: roh.speed, heading: roh.heading};
   karteStandort(la, lo, accuracy);
 
   // Alarm bei Annäherung an einen Hinweis-Punkt
@@ -3627,18 +3724,7 @@ $('rh_ok').onclick = ()=>{
   mitfahren = true; ersteFix = true; $('k_mit').textContent = 'Mitfahren: an';
   if (karte && letztePos){ karte.setView([letztePos.latitude, letztePos.longitude], FAHR_ZOOM); ersteFix = false; }
   if (!navigator.geolocation){ alert('Kein GPS verfügbar.'); return; }
-  navigator.geolocation.watchPosition(pruefe,
-    e=>{
-      let t;
-      if (/permissions policy/i.test(e.message || '')) t = 'GPS ist in der Claude-App gesperrt – das liegt nicht an deinem Handy. Claude erlaubt in seinen Vorschau-Seiten kein GPS. Für GPS muss die App als eigene Internetseite laufen.';
-      else if (e.code === 1) t = 'GPS nicht erlaubt. Bitte in den Handy-Einstellungen den Standort für den Browser erlauben.';
-      else if (e.code === 2) t = 'Kein GPS-Empfang. Kurz warten oder nach draußen gehen.';
-      else if (e.code === 3) t = 'GPS antwortet nicht rechtzeitig. Gleich noch einmal „Start“ drücken.';
-      else t = 'GPS nicht verfügbar.';
-      $('status').textContent = t;
-      if (fahrmodus) $('fp_hinweis').textContent = '❗ ' + t;
-    },
-    {enableHighAccuracy:true, maximumAge:0});
+  gpsStarten();   // startet genau einen GPS-Abruf (ein alter wird vorher beendet)
   bildschirmWach();
   $('status').textContent = 'Läuft – warte auf GPS…';
   holePegel();
