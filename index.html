@@ -1652,11 +1652,16 @@ async function poAbruf(name){
   if (!(Date.now() - zeit < 12 * 3600000)) throw new Error('veraltet');   // älter als 12 Std.: Messstelle liefert gerade nicht
   return {w: Math.round(j.value), zeit, quelle: 'po'};
 }
+// GitHub holt stündlich Pegel, die der Browser bei Rijkswaterstaat nicht abfragen darf (Workflow „Pegel NL holen“)
+const PEGEL_NL_DATEI = 'pegel-nl.json';
 async function holeRWS(){
-  let ok = 0;
+  let ok = 0, nl = {};
+  try { nl = (await (await fetch(PEGEL_NL_DATEI, {cache:'no-store'})).json()).werte || {}; } catch(e) {}
   for (const o of RWS_ORTE){
     const key = o.code || o.po;
     if (o.po){ try { rwsWerte[key] = await poAbruf(o.po); ok++; continue; } catch(e) {} }
+    const d = nl[o.code];
+    if (d && Date.now() - new Date(d.zeit) < 12 * 3600000){ rwsWerte[key] = {w: d.w, zeit: new Date(d.zeit), quelle: 'rws'}; ok++; continue; }
     if (!o.code) continue;
     try { rwsWerte[key] = await rwsAbruf(RWS_URL, o.code); ok++; }
     catch(e) { if (RWS_RELAIS){ try { rwsWerte[key] = await rwsAbruf(RWS_RELAIS, o.code); ok++; } catch(e2) {} } }

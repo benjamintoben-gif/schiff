@@ -1,0 +1,57 @@
+name: Pegel NL holen
+# Holt niederländische Pegel, die die App nicht direkt abfragen kann (Rijkswaterstaat blockiert Browser-Abrufe),
+# stündlich in pegel-nl.json. Tiel: die Messstelle „Tiel, Waal“ fällt öfter aus, dann gilt „Tiel Sluis, Waal“ (km 913,9).
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/pegel.yml']
+  schedule:
+    - cron: '20 * * * *'
+permissions:
+  contents: write
+jobs:
+  pegel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pegel abrufen
+        run: |
+          cat > /tmp/p.mjs <<'E'
+          import fs from 'fs';
+          const URL = 'https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenLaatsteWaarnemingen';
+          // App-Schlüssel -> Messstellen in Reihenfolge der Wahl
+          const ORTE = {'tiel.waal': ['tiel.waal', 'tiel.sluis.waal']};
+          async function letzte(code){
+            const body = {LocatieLijst: [{Code: code}], AquoPlusWaarnemingMetadataLijst: [{AquoMetadata: {Compartiment: {Code: 'OW'}, Grootheid: {Code: 'WATHTE'}, Hoedanigheid: {Code: 'NAP'}, ProcesType: 'meting'}}]};
+            const r = await fetch(URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(60000)});
+            const j = await r.json();
+            // mehrere Messreihen möglich: die neueste Messung nehmen
+            const m = (j.WaarnemingenLijst || []).flatMap(w => w.MetingenLijst || []).filter(x => x.Meetwaarde?.Waarde_Numeriek != null && x.Meetwaarde.Waarde_Numeriek < 9000);
+            m.sort((a, b) => new Date(b.Tijdstip) - new Date(a.Tijdstip));
+            return m[0] ? {w: Math.round(m[0].Meetwaarde.Waarde_Numeriek), zeit: new Date(m[0].Tijdstip).toISOString(), ort: code} : null;
+          }
+          const alt = fs.existsSync('pegel-nl.json') ? JSON.parse(fs.readFileSync('pegel-nl.json', 'utf8')) : {werte: {}};
+          const erg = {quelle: 'Rijkswaterstaat (waterwebservices), cm über NAP', werte: {}};
+          for (const [key, codes] of Object.entries(ORTE)){
+            for (const c of codes){
+              try {
+                const x = await letzte(c);
+                if (x && Date.now() - new Date(x.zeit) < 12 * 3600000){ erg.werte[key] = x; break; }
+                console.log(c, 'veraltet oder leer', x && x.zeit);
+              } catch(e){ console.log(c, 'Fehler', e.message); }
+            }
+            if (!erg.werte[key] && alt.werte?.[key]) erg.werte[key] = alt.werte[key];   // alter Wert bleibt, die App prüft das Alter
+          }
+          console.log(JSON.stringify(erg));
+          if (JSON.stringify(erg.werte) !== JSON.stringify(alt.werte)) fs.writeFileSync('pegel-nl.json', JSON.stringify(erg));
+          E
+          node /tmp/p.mjs
+      - name: Speichern
+        run: |
+          git config user.name pegel-bot
+          git config user.email pegel-bot@users.noreply.github.com
+          git add pegel-nl.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Pegel NL aktualisiert"
+          git pull --rebase -q || true
+          git push
