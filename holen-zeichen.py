@@ -32,6 +32,17 @@ def bild(t):
     if 'special' in typ: return 'z_' + art + '_gelb'
     return 'z_' + art + '_rot'
 
+def zusatz(t):
+    # Kilometertafel: die Zahl; Tafel: die Schildart (z. B. "no_overtaking"), damit die App das passende Bild zeichnet
+    typ = t.get('seamark:type', '')
+    if typ == 'distance_mark':
+        km = (t.get('seamark:distance_mark:distance') or t.get('distance') or '').replace(',', '.').strip()
+        try: return ('%g' % float(km)).replace('.', ',')
+        except ValueError: return ''
+    if typ == 'notice':
+        return t.get('seamark:notice:category', '').split(';')[0]
+    return ''
+
 def frage(q):
     for runde in range(6):
         for url in SERVER:
@@ -55,10 +66,15 @@ for g in GEBIETE:
         t = e.get('tags', {})
         if e['id'] in gesehen or t.get('seamark:type') not in ARTEN: continue
         gesehen.add(e['id'])
-        liste.append([round(e['lon'], 6), round(e['lat'], 6), bild(t)])
+        z = [round(e['lon'], 6), round(e['lat'], 6), bild(t)]
+        extra = zusatz(t)
+        if extra: z.append(extra)
+        liste.append(z)
     print('  bisher', len(liste), 'Zeichen')
     time.sleep(5)
 
 with open('zeichen.json', 'w', encoding='utf-8') as f:
     json.dump({'stand': time.strftime('%Y-%m-%d'), 'quelle': 'OpenStreetMap-Mitwirkende (ODbL)', 'z': liste}, f, separators=(',', ':'))
 print('Fertig:', len(liste), 'Zeichen in zeichen.json')
+import collections
+print(collections.Counter(z[3] for z in liste if len(z) > 3 and z[2] != 'z_km').most_common(60))

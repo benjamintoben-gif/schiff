@@ -3209,6 +3209,71 @@ function dreiZeichenBild(tags){
   return 'z_' + art + '_rot';
 }
 // Bilder einmal zeichnen: Baken und Tafeln auf einem Pfahl, Tonnen schwimmend
+// Name des Bildes: Kilometertafel mit Zahl ("km_548,5"), Schild mit Art ("n_rot_no_anchoring"), sonst das einfache Zeichen
+function dreiZeichenName(z){
+  if (!z[3]) return z[2];
+  if (z[2] === 'z_km') return 'km_' + z[3];
+  return z[2].replace('z_tafel_', 'n_') + '_' + z[3];
+}
+// Schifffahrtszeichen vereinfacht: Verbote/Gebote weiß mit rotem Rand, Hinweise blau mit weißem Bild
+const DREI_SCHILDER = {
+  no_anchoring: '⚓', no_berthing: 'P', no_mooring: 'P', no_turning: '↻', no_wash: '≈', no_overtaking: '⇈', no_convoy_overtaking: '⇈',
+  no_passing: '⇅', no_motor_craft: 'M', no_sport_craft: 'S', no_waterskiing: 'W', no_sailing_craft: '⛵', no_high_speeds: '»',
+  no_launching_beaching: '⇱', no_waterbikes: 'J', speed_limit: 'km/h', make_radio_contact: 'UKW', sound_horn: '♪', keep_lookout: '!', stop: '■',
+  move_to_left: '←', move_to_right: '→', move_to_port: '←', move_to_starboard: '→', keep_to_port: '↖', keep_to_starboard: '↗',
+  cross_to_port: '↰', cross_to_starboard: '↱', give_way_junction: '▽', give_way_crossing: '▽',
+  limited_depth: '↓', limited_headroom: '↕', limited_width: '↔', navigation_restrictions: '!', channel_distance_left: '⇠', channel_distance_right: '⇢',
+  berthing_permitted: 'P', anchoring_permitted: '⚓', mooring_permitted: 'P', turning_area: '↻', overhead_cable: 'ϟ', weir: '≋',
+  ferry_non_independent: 'F', ferry_independent: 'F', entry_permitted: '✓', end_of_restriction: '/', refuelling_station: '⛽', drinking_water: 'H₂O',
+  telephone: '☎', radio_information: 'UKW', nautical_information: 'i', main_waterway: '⇧', secondary_waterway: '⇨', water_skiing: 'W', sailing_craft: '⛵',
+  motor_craft: 'M', sport_craft: 'S', vehicle_loading_berth: '🚗', shower: '🚿', refuse_dump: '♻',
+  berthing_unmarked: 'P', berthing_unmarked_pushing: 'P', berthing_unmarked_non_pushing: 'P', berthing_marked_1: 'P1', berthing_marked_2: 'P2',
+  berthing_marked_3: 'P3', berthing_marked_non_pushing_1: 'P1', berthing_lateral_limit: 'P↔', berthing_lateral_limits: 'P↔', berth_rafting_limit: 'P',
+  no_berthing_lateral_limit: 'P', no_passage_left: '←', no_passage_right: '→', no_unpowered_craft: 'R', prohibition_ends: '/',
+  waterskiing_permitted: 'W', unpowered_craft_permitted: 'R', waterbikes_permitted: 'J', sport_craft_permitted: 'S', high_speeds_permitted: '»',
+  opening_to_left: '←', opening_to_right: '→', proceed_to_left: '←', proceed_to_right: '→', channel_two_way: '⇅', channel_one_way: '⇧',
+  secondary_waterway_right: '⇨', secondary_waterway_left: '⇦'
+};
+function dreiSchildMalen(id){
+  if (!drei || drei.hasImage(id)) return;
+  const istKm = id.startsWith('km_'), istSchild = id.startsWith('n_');
+  if (!istKm && !istSchild) return;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#555'; g.fillRect(29, 50, 6, 78);   // Pfahl
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (istKm){
+    // ganze Kilometer: große Zahl; dazwischen (Hektometer) nur die Ziffer hinter dem Komma, wie am Ufer
+    const km = id.slice(3), teile = km.split(','), ganz = !teile[1];
+    const text = ganz ? teile[0] : teile[1];
+    g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 3;
+    const b = ganz ? 52 : 28, h = ganz ? 34 : 30, x = 32 - b / 2, y = ganz ? 10 : 18;
+    g.fillRect(x, y, b, h); g.strokeRect(x, y, b, h);
+    g.fillStyle = '#111'; g.font = 'bold ' + (text.length > 3 ? 17 : 22) + 'px sans-serif';
+    g.fillText(text, 32, y + h / 2 + 1);
+  } else {
+    const blau = id.startsWith('n_blau_'), art = id.replace(/^n_(rot|blau)_/, ''), zeichen = DREI_SCHILDER[art] || '';
+    if (art === 'no_entry' || art === 'closed_area'){   // Durchfahrt verboten: rot mit weißem Querbalken
+      g.fillStyle = '#d32f2f'; g.fillRect(8, 6, 48, 48); g.fillStyle = '#fff'; g.fillRect(12, 25, 40, 10);
+    } else if (blau){
+      g.fillStyle = '#1565c0'; g.strokeStyle = '#fff'; g.lineWidth = 4;
+      g.fillRect(8, 6, 48, 48); g.strokeRect(8, 6, 48, 48);
+      g.fillStyle = '#fff';
+    } else {
+      g.fillStyle = '#fff'; g.strokeStyle = '#d32f2f'; g.lineWidth = 7;
+      g.fillRect(8, 6, 48, 48); g.strokeRect(8, 6, 48, 48);
+      g.fillStyle = '#111';
+    }
+    if (art !== 'no_entry' && art !== 'closed_area' && zeichen){
+      g.font = 'bold ' + (zeichen.length > 2 ? 15 : 28) + 'px sans-serif';
+      g.fillText(zeichen, 32, 31);
+    }
+    if (art.startsWith('no_') && art !== 'no_entry' && art !== 'closed_area'){   // Verbot: roter Schrägstrich
+      g.strokeStyle = '#d32f2f'; g.lineWidth = 5; g.beginPath(); g.moveTo(13, 49); g.lineTo(51, 11); g.stroke();
+    }
+  }
+  drei.addImage(id, g.getImageData(0, 0, 64, 128), {pixelRatio: 2});
+}
 function dreiZeichenBilder(){
   if (!drei || drei.hasImage('z_km')) return;
   const F = {rot: '#d32f2f', gruen: '#2e7d32', gelb: '#f9c80e', schwarz: '#1b1b1b', weiss: '#ffffff', blau: '#1565c0'};
@@ -3257,7 +3322,7 @@ async function dreiZeichenHolen(){
     dreiZeichenLaeuft = true;
     try {
       const r = await fetch('zeichen.json');
-      if (r.ok) dreiZeichenListe = ((await r.json()).z || []).map(z => ({type: 'Feature', geometry: {type: 'Point', coordinates: [z[0], z[1]]}, properties: {bild: z[2]}}));
+      if (r.ok) dreiZeichenListe = ((await r.json()).z || []).map(z => ({type: 'Feature', geometry: {type: 'Point', coordinates: [z[0], z[1]]}, properties: {bild: dreiZeichenName(z)}}));
     } catch(e) {}
     dreiZeichenLaeuft = false;
   }
@@ -3381,6 +3446,7 @@ async function dreiEin(){
     drei.on('style.load', dreiEbenen);
     // Quellenangabe zugeklappt (ⓘ antippen zeigt sie); volle Angaben unter „Impressum, Datenschutz & Quellen“
     drei.on('load', () => { const a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
+    drei.on('styleimagemissing', e => dreiSchildMalen(e.id));   // Kilometertafeln und Schilder erst zeichnen, wenn sie ins Bild kommen
     drei.on('dragstart', () => { dreiFolgen = false; clearTimeout(dreiFolgenTimer); });
     drei.on('rotatestart', e => { if (e.originalEvent){ dreiFolgen = false; clearTimeout(dreiFolgenTimer); } });
     drei.on('dragend', dreiFolgenSpaeter);
