@@ -43,6 +43,18 @@ def zusatz(t):
         return t.get('seamark:notice:category', '').split(';')[0]
     return ''
 
+def ohne_hektometer(liste):
+    # 100-m-Tafeln stehen in OpenStreetMap oft nur mit ihrer Ziffer 1–9. Erkennbar daran, dass in unter 300 m
+    # eine Tafel mit anderer Zahl steht (echte Kilometertafeln stehen 1000 m auseinander).
+    import math
+    km = [z for z in liste if z[2] == 'z_km' and len(z) > 3]
+    def abstand(a, b): return math.hypot((a[0] - b[0]) * 111320 * math.cos(math.radians(a[1])), (a[1] - b[1]) * 111320)
+    weg = set()
+    for a in km:
+        if a[3].isdigit() and 1 <= int(a[3]) <= 9 and any(b is not a and b[3] != a[3] and abstand(a, b) < 300 for b in km):
+            weg.add(id(a))
+    return [z for z in liste if id(z) not in weg]
+
 def frage(q):
     for runde in range(6):
         for url in SERVER:
@@ -65,6 +77,7 @@ for g in GEBIETE:
     for e in frage(q):
         t = e.get('tags', {})
         if e['id'] in gesehen or t.get('seamark:type') not in ARTEN: continue
+        if t.get('seamark:distance_mark:category') == 'not_installed': continue   # gedachter Punkt in der Flussmitte, keine echte Tafel
         gesehen.add(e['id'])
         z = [round(e['lon'], 6), round(e['lat'], 6), bild(t)]
         extra = zusatz(t)
@@ -74,6 +87,7 @@ for g in GEBIETE:
     print('  bisher', len(liste), 'Zeichen')
     time.sleep(5)
 
+liste = ohne_hektometer(liste)
 with open('zeichen.json', 'w', encoding='utf-8') as f:
     json.dump({'stand': time.strftime('%Y-%m-%d'), 'quelle': 'OpenStreetMap-Mitwirkende (ODbL)', 'z': liste}, f, separators=(',', ':'))
 print('Fertig:', len(liste), 'Zeichen in zeichen.json')
