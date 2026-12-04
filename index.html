@@ -1107,7 +1107,30 @@ if (SPRACHE !== 'de'){
   window.alert = t => _alert(tr(t)); window.confirm = t => _confirm(tr(t)); window.prompt = (t, v) => _prompt(tr(t), v);
 }
 setTimeout(()=>{ const w = $('sprachwahl'); if (!w) return; w.value = SPRACHE;
-  w.onchange = ()=>{ try { localStorage.setItem('sprache', JSON.stringify(w.value)); } catch(e) {} location.reload(); }; }, 0);
+  w.onchange = ()=>{
+    try {
+      localStorage.setItem('sprache', JSON.stringify(w.value));
+      // Fahrt-Eingaben über den Neustart retten; war schon berechnet, wird danach neu gerechnet
+      const merk = {berechnet: !!letzteBerechnung};
+      ROUTE_FELDER.forEach(id => { if ($(id)) merk[id] = $(id).value; });
+      sessionStorage.setItem('rn_route_merk', JSON.stringify(merk));
+    } catch(e) {}
+    location.reload();
+  }; }, 0);
+const ROUTE_FELDER = ['r_von', 'r_vonkm', 'r_nach', 'r_nachkm', 'r_kiel', 'r_nltiefe', 'r_tempo', 'r_abfahrt'];
+// Nach dem Sprachwechsel: Eingaben zurück, sobald die Ortslisten gefüllt sind, und Fahrt neu berechnen
+setTimeout(() => {
+  let merk = null;
+  try { merk = JSON.parse(sessionStorage.getItem('rn_route_merk') || 'null'); sessionStorage.removeItem('rn_route_merk'); } catch(e) {}
+  if (!merk) return;
+  let versuche = 0;
+  const zurueck = () => {
+    if ((!$('r_von') || $('r_von').options.length < 2 || typeof netz === 'undefined' || !netz) && versuche++ < 30) return setTimeout(zurueck, 1000);
+    ROUTE_FELDER.forEach(id => { if ($(id) && merk[id] != null) $(id).value = merk[id]; });
+    if (merk.berechnet) berechneFahrt();
+  };
+  zurueck();
+}, 0);
 // Polnische Sprachbefehle in die deutschen Befehlswörter umsetzen, die die Sprachsteuerung versteht
 // \b und \w kennen in JavaScript keine polnischen Buchstaben, deshalb hier mit Unicode nachgebaut
 const pw = (re, ers) => [new RegExp(re.source.replace(/\\b/g, '(?:(?<![\\p{L}\\p{N}])(?=[\\p{L}\\p{N}])|(?<=[\\p{L}\\p{N}])(?![\\p{L}\\p{N}]))').replace(/\\w/g, '\\p{L}'), re.flags.includes('g') ? 'gu' : 'u'), ers];
@@ -2604,6 +2627,13 @@ const nfbBekannt = new Set(ls.get('nfb_bekannt') || []);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Reste des früheren Direktabrufs (Token und Zwischenspeicher) vom Handy entfernen
 try { localStorage.removeItem('euris_token'); localStorage.removeItem('nfb_detail'); } catch(e) {}
+// EuRIS schickt bei leeren Feldern manchmal den Platzhalter „__[empty]__“ – überall entfernen
+function nfbSaeubern(x){
+  if (typeof x === 'string') return x.replace(/_*\[empty\]_*/gi, '').replace(/\s{2,}/g, ' ').trim();
+  if (Array.isArray(x)) return x.map(nfbSaeubern).filter(v => v !== '' && v != null);
+  if (x && typeof x === 'object'){ const o = {}; for (const k in x) o[k] = nfbSaeubern(x[k]); return o; }
+  return x;
+}
 async function holeNfB(manuell){
   if (!navigator.onLine){ nfbFehler = 'Kein Internet – letzte Meldungen bleiben stehen.'; zeigeNfB(); return; }
   if (manuell) $('nfbliste').innerHTML = 'Werden geladen…';
@@ -2611,7 +2641,7 @@ async function holeNfB(manuell){
     const r = await fetch(NFB_RELAIS + '?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error('RELAIS');
     const j = await r.json();
-    const meldungen = j.meldungen || []; nfbAenderung = j.stand ? new Date(j.stand) : null;
+    const meldungen = nfbSaeubern(j.meldungen || []); nfbAenderung = j.stand ? new Date(j.stand) : null;
     const ersteLadung = !nfbDaten;
     nfbDaten = meldungen; nfbFehler = ''; nfbStand = new Date();
     // Neue Meldungen auf der Strecke ansagen (nicht beim allerersten Laden)
