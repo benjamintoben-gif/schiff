@@ -377,6 +377,8 @@
     <button id="rh_ab">Abbrechen</button>
   </div></div>
 <script>
+// Jeder Abruf bricht nach 30 s ab, sonst bleibt die App im Funkloch hängen (z. B. Schiffe frieren ein)
+if (window.AbortSignal && AbortSignal.timeout){ const f = window.fetch.bind(window); window.fetch = (u, o) => f(u, {signal: AbortSignal.timeout(30000), ...o}); }
 // ===== MELDUNGEN IN DER SEITE (statt Browser-Fenster) =====
 let meldungTimer = null;
 function meldung(text){
@@ -1580,8 +1582,8 @@ let letzterAbruf = null;
 async function holePegel(){
   if (!navigator.onLine){ zeigePegel(); return; }
   let pegelOk = 0;
-  for (const p of PEGEL){
-    try { pegelWerte[p.name] = await poReihe(encodeURIComponent(p.name)); pegelOk++; continue; } catch(e) {}
+  await Promise.all(PEGEL.map(async p => {   // alle Pegel gleichzeitig
+    try { pegelWerte[p.name] = await poReihe(encodeURIComponent(p.name)); pegelOk++; return; } catch(e) {}
     try {
       const url = 'https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/' + encodeURIComponent(p.name) + '/W/currentmeasurement.json';
       const r = await fetch(url, {cache:'no-store'});
@@ -1589,10 +1591,10 @@ async function holePegel(){
       const j = await r.json();
       pegelWerte[p.name] = {w: j.value, zeit: new Date(j.timestamp), trend: j.trend};
       pegelOk++;
-      continue;
+      return;
     } catch(e) { /* alter Wert bleibt */ }
     if (p.name === 'BASEL-RHEINHALLE'){ try { pegelWerte[p.name] = await holeBaselBS(); pegelOk++; } catch(e) {} }
-  }
+  }));
   liveGesperrt = (pegelOk === 0);
   await holeRWS();
   letzterAbruf = new Date();
