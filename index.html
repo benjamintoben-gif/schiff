@@ -332,7 +332,7 @@
     <p style="margin:6px 0 0"><b>Keine Werbung, kein Tracking, keine Analyse-Dienste, keine Cookies zu Werbezwecken.</b></p>
     <p style="margin:6px 0 0"><b>Abruf von Daten bei Dritten:</b> Damit Pegel, Karte und Strecke angezeigt werden, ruft dein Gerät direkt Daten bei den unten genannten Anbietern ab. Dabei wird technisch bedingt deine IP-Adresse an diese Anbieter übermittelt (Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an der Bereitstellung der App). Für die Suche nach Orten wird der eingegebene Ortsname an Nominatim (OpenStreetMap) gesendet; für die Streckenberechnung wird ein Kartenausschnitt bei Overpass-Servern angefragt. Falls PEGELONLINE den Pegel Basel-Rheinhalle nicht liefert, wird er bei Open Data Basel-Stadt (data.bs.ch) abgefragt. Für die Wetterwarnungen werden die Koordinaten fester Orte auf deiner Strecke (nicht dein GPS-Standort) und die Uhrzeit an Bright Sky (api.brightsky.dev) gesendet. Für die anderen Schiffe auf der Karte werden die Ecken des sichtbaren Kartenausschnitts über eine Zwischenstation bei Cloudflare (Cloudflare Inc., USA) an EuRIS (eurisportal.eu) gesendet; das lässt sich unter „Funktionen ein/aus“ abschalten. Es gelten die Datenschutzhinweise der jeweiligen Anbieter.</p>
     <p style="margin:6px 0 0"><b>Luftbild:</b> Wenn du auf der Karte das Luftbild einschaltest, werden die sichtbaren Kartenausschnitte bei den Vermessungsverwaltungen der Länder (Baden-Württemberg, Rheinland-Pfalz, Hessen, Nordrhein-Westfalen), bei PDOK (Niederlande), bei Digitaal Vlaanderen (Belgien) und bei EOX IT Services (Österreich) abgerufen. Digitaal Vlaanderen speichert dabei nach eigenen Angaben die IP-Adresse bis zu 90 Tage.</p>
-    <p style="margin:6px 0 0"><b>3D-Ansicht:</b> Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt.</p>
+    <p style="margin:6px 0 0"><b>3D-Ansicht:</b> Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt. Die Seezeichen am Ufer kommen dann über die Overpass API (OpenStreetMap), das Wetter für Himmel und Dunst vom Deutschen Wetterdienst über Bright Sky (brightsky.dev).</p>
     <p style="margin:6px 0 0"><b>Hosting:</b> Die App wird über GitHub Pages (GitHub Inc., USA) bereitgestellt. GitHub kann beim Aufruf Zugriffsdaten wie die IP-Adresse verarbeiten. Siehe die Datenschutzerklärung von GitHub.</p>
     <p style="margin:6px 0 0"><b>Deine Rechte:</b> Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z.&nbsp;B. Die Landesbeauftragte für den Datenschutz Niedersachsen). Anfragen an die E-Mail im Impressum.</p>
 
@@ -1028,7 +1028,7 @@ Object.assign(UEBERSETZUNG_PL, {
   "Keine Verbindung – letzte Meldungen bleiben stehen.": "Brak połączenia – ostatnie komunikaty pozostają.",
   "Meldungen gerade nicht abrufbar – letzte Meldungen bleiben stehen.": "Komunikaty chwilowo niedostępne – ostatnie komunikaty pozostają.",
   "3D-Ansicht konnte nicht geladen werden (kein Internet?).": "Nie udało się wczytać widoku 3D (brak internetu?).", "3D-Ansicht:": "Widok 3D:",
-  "Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt.": "Gdy włączysz widok 3D, urządzenie pobiera program mapowy MapLibre z unpkg.com, dane mapy z OpenFreeMap (openfreemap.org) i dane wysokościowe z Amazon Web Services (s3.amazonaws.com) dla widocznego fragmentu.",
+  "Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt. Die Seezeichen am Ufer kommen dann über die Overpass API (OpenStreetMap), das Wetter für Himmel und Dunst vom Deutschen Wetterdienst über Bright Sky (brightsky.dev).": "Gdy włączysz widok 3D, urządzenie pobiera program mapowy MapLibre z unpkg.com, dane mapy z OpenFreeMap (openfreemap.org) i dane wysokościowe z Amazon Web Services (s3.amazonaws.com) dla widocznego fragmentu. Znaki nawigacyjne na brzegu pochodzą wtedy z Overpass API (OpenStreetMap), a pogoda dla nieba i mgły z Niemieckiej Służby Meteorologicznej przez Bright Sky (brightsky.dev).",
   "Stand dieser Hinweise: 03.12.2026": "Stan tych informacji: 03.12.2026",
   "Wenn du auf der Karte das Luftbild einschaltest, werden die sichtbaren Kartenausschnitte bei den Vermessungsverwaltungen der Länder (Baden-Württemberg, Rheinland-Pfalz, Hessen, Nordrhein-Westfalen), bei PDOK (Niederlande), bei Digitaal Vlaanderen (Belgien) und bei EOX IT Services (Österreich) abgerufen. Digitaal Vlaanderen speichert dabei nach eigenen Angaben die IP-Adresse bis zu 90 Tage.": "Gdy włączysz na mapie zdjęcie lotnicze, widoczne fragmenty mapy są pobierane z urzędów geodezyjnych krajów związkowych (Badenia-Wirtembergia, Nadrenia-Palatynat, Hesja, Nadrenia Północna-Westfalia), z PDOK (Holandia), z Digitaal Vlaanderen (Belgia) i z EOX IT Services (Austria). Digitaal Vlaanderen według własnych informacji przechowuje przy tym adres IP do 90 dni.",
   "Niederlande (BPR)": "Holandia (BPR)", "Belgien": "Belgia",
@@ -3030,15 +3030,17 @@ function wechsleKartenArt(){
 // Gelände: AWS Terrain Tiles (offene Daten), Grundkarte: OpenFreeMap, Luftbild: dieselben amtlichen Dienste wie oben.
 // Liegt über der flachen Karte im selben Kasten; Fahrpanel, Ansagen usw. laufen unverändert weiter.
 const DREI_HOEHE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const MAPLIBRE_VERSION = '5.24.1';   // ab Version 5 gibt es Himmel und Dunst
+const DREI_NEIGUNG = 78;              // Kamera fast waagerecht: Blick nach vorn bis zum Horizont wie von der Brücke
 let drei = null, dreiAn = false, dreiFolgen = true, dreiPfad = null, dreiLetzte = null, dreiKurs = 0, dreiMarker = null;
 function ladeMapLibre(){
   return new Promise((ok, fehler)=>{
     if (window.maplibregl) return ok();
     const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@' + MAPLIBRE_VERSION + '/dist/maplibre-gl.css';
     document.head.appendChild(css);
     const js = document.createElement('script');
-    js.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    js.src = 'https://unpkg.com/maplibre-gl@' + MAPLIBRE_VERSION + '/dist/maplibre-gl.js';
     js.onload = ()=> ok(); js.onerror = ()=> fehler();
     document.head.appendChild(js);
   });
@@ -3065,14 +3067,185 @@ function dreiEbenen(){
   if (!drei.getSource('hoehe')) drei.addSource('hoehe', {type: 'raster-dem', tiles: [DREI_HOEHE], encoding: 'terrarium', tileSize: 256, maxzoom: 14,
     attribution: 'Höhen: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>'});
   drei.setTerrain({source: 'hoehe', exaggeration: 1.5});
-  if (!drei.getSource('seezeichen')){
-    drei.addSource('seezeichen', {type: 'raster', tileSize: 256, maxzoom: 18, tiles: ['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'], attribution: 'Seezeichen: OpenSeaMap (CC BY-SA)'});
-    drei.addLayer({id: 'seezeichen', type: 'raster', source: 'seezeichen'});
-  }
   if (!drei.getSource('strecke')){
     drei.addSource('strecke', {type: 'geojson', data: dreiStreckeDaten()});
     drei.addLayer({id: 'strecke', type: 'line', source: 'strecke', paint: {'line-color': '#ff9f1a', 'line-width': 6, 'line-opacity': 0.9}, layout: {'line-cap': 'round', 'line-join': 'round'}});
   }
+  // Seezeichen stehen aufrecht am Ufer und drehen sich immer zum Betrachter (wie bei einer echten Vorbeifahrt)
+  dreiZeichenBilder();
+  if (!drei.getSource('zeichen')){
+    drei.addSource('zeichen', {type: 'geojson', data: {type: 'FeatureCollection', features: dreiZeichenListe},
+      attribution: 'Seezeichen: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)'});
+    drei.addLayer({id: 'zeichen', type: 'symbol', source: 'zeichen', layout: {
+      'icon-image': ['get', 'bild'], 'icon-anchor': 'bottom',
+      'icon-pitch-alignment': 'viewport', 'icon-rotation-alignment': 'viewport',
+      'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.3, 15, 0.65, 17, 1.1]}});
+  }
+  dreiHimmel();
+  dreiZeichenHolen();
+}
+
+// ----- Himmel und Dunst: richten sich nach Tageszeit und dem Wetter am eigenen Standort -----
+const DREI_WETTER_ALLE_MS = 15 * 60000;
+let dreiWetter = null, dreiWetterZeit = 0, dreiWetterOrt = null;
+function dreiPosition(){
+  if (dreiIst) return {la: dreiIst.la, lo: dreiIst.lo};
+  if (drei){ const c = drei.getCenter(); return {la: c.lat, lo: c.lng}; }
+  return null;
+}
+async function dreiWetterHolen(){
+  const p = dreiPosition(); if (!p) return;
+  let best = null, bestD = Infinity;
+  for (const w of WETTERPUNKTE){ const d = distanz(p.la, p.lo, w.lat, w.lon); if (d < bestD){ bestD = d; best = w; } }
+  if (!best || (dreiWetterOrt === best.name && Date.now() - dreiWetterZeit < DREI_WETTER_ALLE_MS)) return;
+  dreiWetterOrt = best.name; dreiWetterZeit = Date.now();
+  try { dreiWetter = await holeWetter(best, Date.now()); } catch(e) { dreiWetter = null; }
+  dreiHimmel();
+}
+// Tag, Dämmerung (40 Min. um Sonnenauf- und -untergang) oder Nacht; ein fest eingestellter Tag-/Nachtmodus geht vor
+function dreiTageszeit(){
+  const p = dreiPosition() || {la: 51.3, lo: 6.7};
+  const jetzt = new Date(), min = jetzt.getUTCHours() * 60 + jetzt.getUTCMinutes();
+  const s = window.rnSonne ? window.rnSonne(jetzt, p.la, p.lo) : null;
+  let phase = 'tag';
+  if (s){
+    if (Math.abs(min - s.auf) <= 40 || Math.abs(min - s.unter) <= 40) phase = 'daemmerung';
+    else if (min < s.auf || min > s.unter) phase = 'nacht';
+  }
+  const nachtModus = document.documentElement.classList.contains('nacht');
+  if (nachtModus && phase === 'tag') phase = 'nacht';
+  if (!nachtModus && phase === 'nacht') phase = 'tag';
+  return phase;
+}
+function farbeMischen(a, b, t){
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+function dreiHimmel(){
+  if (!drei || !drei.setSky || !drei.style || !drei.style._loaded) return;
+  const phase = dreiTageszeit(), w = dreiWetter || {};
+  const grund = {
+    tag:        {himmel: '#4f95e0', horizont: '#cfe3f5', dunst: '#dbe6ef', grau: '#a9b1b9'},
+    daemmerung: {himmel: '#2b3f6b', horizont: '#f2a35e', dunst: '#b9917f', grau: '#6b6e76'},
+    nacht:      {himmel: '#040915', horizont: '#16203a', dunst: '#121a2a', grau: '#161a22'}
+  }[phase];
+  // Wie trüb ist es? Bewölkung, Regen, Schnee, Gewitter, Nebel
+  const c = w.condition;
+  let trueb = Math.min((w.cloud_cover || 0) / 100, 1) * 0.6;
+  if (c === 'rain' || c === 'sleet' || c === 'hail') trueb = Math.max(trueb, 0.8);
+  if (c === 'thunderstorm') trueb = 1;
+  if (c === 'snow' || c === 'fog') trueb = Math.max(trueb, 0.9);
+  let grau = grund.grau;
+  if (c === 'thunderstorm') grau = farbeMischen(grau, '#000000', 0.35);
+  if (c === 'snow') grau = farbeMischen(grau, '#ffffff', phase === 'tag' ? 0.4 : 0.1);
+  // Sichtweite: je schlechter, desto näher fängt der Dunst an (0 = direkt vor dem Schiff, 1 = erst am Horizont)
+  let sicht = w.visibility != null ? w.visibility : (c === 'fog' ? 300 : 30000);
+  if (c === 'rain' && w.visibility == null) sicht = 8000;
+  if (c === 'snow' && w.visibility == null) sicht = 3000;
+  const nah = Math.max(0.03, Math.min(0.95, 0.05 + 0.9 * Math.log10(Math.max(sicht, 100) / 100) / Math.log10(300)));
+  const himmel = farbeMischen(grund.himmel, grau, trueb);
+  drei.setSky({
+    'sky-color': himmel,
+    'horizon-color': farbeMischen(grund.horizont, grau, trueb),
+    'fog-color': farbeMischen(grund.dunst, grau, Math.max(trueb, 1 - nah)),
+    'sky-horizon-blend': 0.6,
+    'horizon-fog-blend': 0.5 + 0.5 * (1 - nah),
+    'fog-ground-blend': nah,
+    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 12, 0]
+  });
+}
+setInterval(() => { if (dreiAn){ dreiHimmel(); dreiWetterHolen(); } }, 60000);
+
+// ----- Aufrechte Seezeichen aus OpenStreetMap (Overpass), immer für die Umgebung des Schiffs -----
+const DREI_ZEICHEN_RADIUS_M = 5000, DREI_ZEICHEN_NEU_M = 2500;
+let dreiZeichenListe = [], dreiZeichenOrt = null, dreiZeichenLaeuft = false, dreiZeichenFehler = 0;
+const DREI_ZEICHEN_ARTEN = 'beacon_lateral|buoy_lateral|beacon_cardinal|buoy_cardinal|beacon_special_purpose|buoy_special_purpose|beacon_isolated_danger|buoy_isolated_danger|buoy_safe_water|notice|distance_mark';
+function dreiZeichenBild(tags){
+  const typ = tags['seamark:type'] || '';
+  const farbe = (tags['seamark:' + typ + ':colour'] || '').split(';')[0];
+  if (typ === 'notice'){
+    const f = tags['seamark:notice:function'] || '';
+    return f === 'information' || f === 'recommendation' ? 'z_tafel_blau' : 'z_tafel_rot';
+  }
+  if (typ === 'distance_mark') return 'z_km';
+  const art = typ.startsWith('buoy') ? 'tonne' : 'bake';
+  if (typ.includes('cardinal')) return 'z_' + art + '_gelbschwarz';
+  if (typ.includes('isolated_danger')) return 'z_' + art + '_rotschwarz';
+  if (farbe === 'red' || farbe === 'green' || farbe === 'yellow') return 'z_' + art + '_' + {red: 'rot', green: 'gruen', yellow: 'gelb'}[farbe];
+  if (typ.includes('special')) return 'z_' + art + '_gelb';
+  return 'z_' + art + '_rot';
+}
+// Bilder einmal zeichnen: Baken und Tafeln auf einem Pfahl, Tonnen schwimmend
+function dreiZeichenBilder(){
+  if (!drei || drei.hasImage('z_km')) return;
+  const F = {rot: '#d32f2f', gruen: '#2e7d32', gelb: '#f9c80e', schwarz: '#1b1b1b', weiss: '#ffffff', blau: '#1565c0'};
+  const malen = (name, w, h, fn) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.lineJoin = 'round'; fn(g);
+    drei.addImage(name, g.getImageData(0, 0, w, h), {pixelRatio: 2});
+  };
+  const pfahl = g => { g.fillStyle = '#555'; g.fillRect(29, 50, 6, 78); };
+  const bake = (name, oben, unten) => malen(name, 64, 128, g => {
+    pfahl(g);
+    g.fillStyle = oben; g.strokeStyle = '#fff'; g.lineWidth = 3;
+    g.beginPath(); g.rect(12, 6, 40, 24); g.fill(); g.stroke();
+    g.fillStyle = unten || oben;
+    g.beginPath(); g.rect(12, 30, 40, 24); g.fill(); g.stroke();
+  });
+  const tonne = (name, oben, unten) => malen(name, 64, 80, g => {
+    g.strokeStyle = '#fff'; g.lineWidth = 3;
+    g.fillStyle = oben; g.beginPath(); g.moveTo(32, 6); g.lineTo(50, 44); g.lineTo(14, 44); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = unten || oben; g.beginPath(); g.moveTo(14, 44); g.lineTo(50, 44); g.lineTo(46, 70); g.lineTo(18, 70); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(30,80,140,.5)'; g.fillRect(8, 70, 48, 8);
+  });
+  [['rot', F.rot], ['gruen', F.gruen], ['gelb', F.gelb]].forEach(([n, f]) => { bake('z_bake_' + n, f); tonne('z_tonne_' + n, f); });
+  bake('z_bake_gelbschwarz', F.schwarz, F.gelb); tonne('z_tonne_gelbschwarz', F.schwarz, F.gelb);
+  bake('z_bake_rotschwarz', F.schwarz, F.rot); tonne('z_tonne_rotschwarz', F.schwarz, F.rot);
+  malen('z_tafel_rot', 64, 128, g => {
+    pfahl(g); g.fillStyle = F.weiss; g.strokeStyle = F.rot; g.lineWidth = 7;
+    g.beginPath(); g.rect(8, 6, 48, 48); g.fill(); g.stroke();
+    g.strokeStyle = F.rot; g.lineWidth = 6; g.beginPath(); g.moveTo(14, 48); g.lineTo(50, 12); g.stroke();
+  });
+  malen('z_tafel_blau', 64, 128, g => {
+    pfahl(g); g.fillStyle = F.blau; g.strokeStyle = F.weiss; g.lineWidth = 4;
+    g.beginPath(); g.rect(8, 6, 48, 48); g.fill(); g.stroke();
+    g.fillStyle = F.weiss; g.fillRect(24, 18, 16, 24);
+  });
+  malen('z_km', 64, 128, g => {
+    pfahl(g); g.fillStyle = F.weiss; g.strokeStyle = F.schwarz; g.lineWidth = 3;
+    g.beginPath(); g.rect(10, 14, 44, 30); g.fill(); g.stroke();
+    g.fillStyle = F.schwarz; g.fillRect(18, 24, 28, 4); g.fillRect(18, 32, 20, 4);
+  });
+}
+async function dreiZeichenHolen(){
+  const p = dreiPosition(); if (!p || !drei || dreiZeichenLaeuft || Date.now() - dreiZeichenFehler < 60000) return;   // nach Fehler 1 Min. Pause
+  if (dreiZeichenOrt && distanz(p.la, p.lo, dreiZeichenOrt.la, dreiZeichenOrt.lo) < DREI_ZEICHEN_NEU_M){
+    if (drei.getSource('zeichen')) drei.getSource('zeichen').setData({type: 'FeatureCollection', features: dreiZeichenListe});
+    return;
+  }
+  dreiZeichenLaeuft = true;
+  try {
+    // Rechteck um das Schiff, nur nach dem Schlüssel fragen und selbst filtern – so antwortet Overpass in ca. 1 s statt 40 s
+    const dLa = DREI_ZEICHEN_RADIUS_M / 111320, dLo = dLa / Math.cos(p.la * Math.PI / 180);
+    const q = '[out:json][timeout:25][bbox:' + [p.la - dLa, p.lo - dLo, p.la + dLa, p.lo + dLo].map(x => x.toFixed(4)).join(',') + '];node["seamark:type"];out;';
+    // nicht hinter den großen Abfragen beim Start anstellen; hängt ein Server, nach 20 s den nächsten fragen
+    let daten = null;
+    for (const url of OVERPASS_SERVER){
+      try {
+        const r = await fetch(url + '?data=' + encodeURIComponent(q), {signal: AbortSignal.timeout(20000)});
+        if (r.ok){ const j = await r.json(); if (j.elements){ daten = j; break; } }
+      } catch(e) {}
+    }
+    if (!daten) throw new Error('Overpass');
+    const arten = new RegExp('^(' + DREI_ZEICHEN_ARTEN + ')$');
+    dreiZeichenListe = (daten.elements || []).filter(e => e.lat != null && e.tags && arten.test(e.tags['seamark:type'])).map(e => ({type: 'Feature',
+      geometry: {type: 'Point', coordinates: [e.lon, e.lat]}, properties: {bild: dreiZeichenBild(e.tags || {})}}));
+    dreiZeichenOrt = p;
+    if (drei && drei.getSource('zeichen')) drei.getSource('zeichen').setData({type: 'FeatureCollection', features: dreiZeichenListe});
+  } catch(e) { dreiZeichenFehler = Date.now(); }
+  dreiZeichenLaeuft = false;
 }
 function dreiStreckeDaten(){
   return {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: (dreiPfad || []).map(p => [p[1], p[0]])}};
@@ -3129,6 +3302,7 @@ function dreiStandort(la, lo){
     el.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 L33 35 L20 28 L7 35 Z" fill="#1e88ff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
     dreiMarker = new maplibregl.Marker({element: el, rotationAlignment: 'map', pitchAlignment: 'map'}).setLngLat([dreiIst.lo, dreiIst.la]).setRotation(dreiIst.kurs).addTo(drei);
   }
+  if (dreiAn){ dreiZeichenHolen(); dreiWetterHolen(); }   // beide holen nur neu, wenn das Schiff weit genug gefahren ist
   dreiSchleifeStarten();
 }
 function dreiOben(){
@@ -3167,7 +3341,7 @@ function dreiFolgenSpaeter(){
 function dreiKamera(animiert){
   if (!drei || !dreiIst) return;
   dreiPolsterZeit = 0;
-  const ziel = {center: [dreiIst.lo, dreiIst.la], bearing: dreiIst.kurs, pitch: 65, zoom: Math.max(drei.getZoom(), 14.5), padding: {top: dreiOben(), bottom: 0, left: 0, right: 0}};
+  const ziel = {center: [dreiIst.lo, dreiIst.la], bearing: dreiIst.kurs, pitch: DREI_NEIGUNG, zoom: Math.max(drei.getZoom(), 16), padding: {top: dreiOben(), bottom: 0, left: 0, right: 0}};
   if (animiert) drei.easeTo({...ziel, duration: 900}); else drei.jumpTo(ziel);
   setTimeout(dreiSchleifeStarten, animiert ? 950 : 0);
 }
@@ -3186,7 +3360,7 @@ async function dreiEin(){
   dreiAn = true;
   if (!drei){
     const m = karte.getCenter();
-    drei = new maplibregl.Map({container: box, style: dreiStil(), center: [m.lng, m.lat], zoom: Math.max(karte.getZoom(), 13), pitch: 65, maxPitch: 80,
+    drei = new maplibregl.Map({container: box, style: dreiStil(), center: [m.lng, m.lat], zoom: Math.max(karte.getZoom(), 13), pitch: DREI_NEIGUNG, maxPitch: 85,
       attributionControl: {compact: true}});
     drei.on('style.load', dreiEbenen);
     // Quellenangabe zugeklappt (ⓘ antippen zeigt sie); volle Angaben unter „Impressum, Datenschutz & Quellen“
@@ -3195,6 +3369,7 @@ async function dreiEin(){
     drei.on('rotatestart', e => { if (e.originalEvent){ dreiFolgen = false; clearTimeout(dreiFolgenTimer); } });
     drei.on('dragend', dreiFolgenSpaeter);
     drei.on('rotateend', e => { if (e.originalEvent) dreiFolgenSpaeter(); });
+    drei.on('moveend', () => { if (!dreiIst && dreiAn){ dreiZeichenHolen(); dreiWetterHolen(); } });   // ohne GPS: Umgebung der Kartenmitte
   } else {
     drei.resize();
     const m = karte.getCenter(); if (!dreiLetzte) drei.jumpTo({center: [m.lng, m.lat]});
@@ -3918,6 +4093,7 @@ holeNfB(false);
     const unter = 720 - 4 * (lon - H) - zgl;
     return {auf, unter};
   }
+  window.rnSonne = sonne;   // auch für Himmel und Dunst der 3D-Ansicht
   function istNacht(){
     let lat = 51.3, lon = 6.7;
     try { if (typeof letztePos !== 'undefined' && letztePos){ lat = letztePos.latitude; lon = letztePos.longitude; } } catch(e) {}
