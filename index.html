@@ -77,7 +77,7 @@
  #kartenkasten{padding:6px}
  #kartenkasten>summary{display:none}
  #karte{height:40vh!important;min-height:260px;border-radius:14px!important}
- #karte3d{position:absolute;inset:0;z-index:750}
+ #karte3d{position:absolute;inset:0;z-index:750;background:#0b1420}   /* deckt die 2D-Karte ganz ab */
  #kartenkasten.voll #karte .leaflet-top.leaflet-right{top:auto;right:auto;left:0;bottom:calc(36px + env(safe-area-inset-bottom,0px))}
  #kartenkasten.voll #karte .k_knopfbox{align-items:flex-start}
  #karte.drei .leaflet-control-zoom,#karte.drei .leaflet-control-attribution{display:none}
@@ -3059,7 +3059,9 @@ function dreiStil(){
     nrw:  {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[5].bounds), tiles: [wms('https://www.wms.nrw.de/geobasis/wms_nw_dop', 'nw_dop_rgb')], attribution: q[5].text},
     vl:   {type: 'raster', tileSize: 256, maxzoom: 19, bounds: bb(q[6].bounds), tiles: ['https://geo.api.vlaanderen.be/OMWRGBMRVL/wmts/1.0.0/omwrgbmrvl/default/GoogleMapsVL/{z}/{y}/{x}.png'], attribution: q[6].text}
   };
-  return {version: 8, sources: quellen, layers: Object.keys(quellen).map(k => ({id: 'luft_' + k, type: 'raster', source: k}))};
+  // Grundfarbe unter dem Luftbild: wo noch kein Bild geladen ist, scheint sonst die 2D-Karte durch
+  const grund = {id: 'luft_grund', type: 'background', paint: {'background-color': '#5b6650'}};
+  return {version: 8, sources: quellen, layers: [grund, ...Object.keys(quellen).map(k => ({id: 'luft_' + k, type: 'raster', source: k}))]};
 }
 // Gelände, Seezeichen, Strecke und Schiff auf den Stil setzen (nach jedem Stilwechsel nötig)
 function dreiEbenen(){
