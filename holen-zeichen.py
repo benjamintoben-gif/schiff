@@ -68,6 +68,7 @@ for g in GEBIETE:
         gesehen.add(e['id'])
         z = [round(e['lon'], 6), round(e['lat'], 6), bild(t)]
         extra = zusatz(t)
+        if z[2] == 'z_km' and ',' in extra: continue   # 100-m-Tafeln braucht die App nicht
         if extra: z.append(extra)
         liste.append(z)
     print('  bisher', len(liste), 'Zeichen')
