@@ -1478,8 +1478,22 @@ function zeigeKmInfo(){
 // ----- Tempo und Fahrtrichtung -----
 let aktuelleKmh = null;      // gemessenes Tempo, null = noch keine Messung, 0 = Schiff steht
 const tempoListe = [];
-const posVerlauf = [];               // Positionen der letzten Minute für die Tempomessung
-const TEMPO_FENSTER_MS = 60000;
+const posVerlauf = [];               // Positionen der letzten 90 Sekunden für die Tempomessung
+const TEMPO_FENSTER_MS = 90000;
+let tempoGlatt = null, tempoGlattT = 0;   // sanft ausgeglichenes Tempo für eine ruhige Anzeige
+// Tempo aus allen Punkten des Zeitfensters: Ausgleichsgerade durch die Positionen (einzelne Ausreißer fallen kaum ins Gewicht)
+function tempoAusgleich(punkte){
+  const p0 = punkte[0], cosLa = Math.cos(p0.la * Math.PI / 180);
+  let st = 0, sx = 0, sy = 0;
+  const n = punkte.length;
+  const daten = punkte.map(p => ({t: (p.t - p0.t) / 1000, x: (p.lo - p0.lo) * 111320 * cosLa, y: (p.la - p0.la) * 110540}));
+  daten.forEach(d => { st += d.t; sx += d.x; sy += d.y; });
+  const mt = st / n, mx = sx / n, my = sy / n;
+  let tt = 0, tx = 0, ty = 0;
+  daten.forEach(d => { const dt = d.t - mt; tt += dt * dt; tx += dt * (d.x - mx); ty += dt * (d.y - my); });
+  if (tt <= 0) return null;
+  return Math.hypot(tx / tt, ty / tt) * 3.6;   // m/s -> km/h
+}
 let aktKm = null, aktRoutenKm = null, richtung = null, aktKnoten = null;   // 'Tal' (Richtung Meer/Antwerpen) oder 'Berg'
 const verlauf = [];
 let letzteRoutenRechnung = 0;
@@ -3399,7 +3413,7 @@ const SIM_KM_PRO_SEK = 1.0;
 function probefahrtStop(){
   clearInterval(simTimer); simLaeuft = false;
   $('probefahrt').textContent = '▶ Probefahrt';
-  aktKm = null; aktRoutenKm = null; richtung = null; aktuelleKmh = null; aktKnoten = null;
+  aktKm = null; aktRoutenKm = null; richtung = null; aktuelleKmh = null; aktKnoten = null; tempoGlatt = null;
   $('status').textContent = 'Probefahrt beendet';
   aktualisiereFahrpanel();
 }
@@ -3547,24 +3561,26 @@ function pruefe(pos){
     if (d > RESET_METER) erledigt.delete(i);
   });
 
-  // Tempo messen: zurückgelegter Weg der letzten ca. 60 Sekunden statt Einzelwerte.
-  // Einzelne GPS-Werte springen (Stahlschiff, Brücken, zwischengespeicherte Positionen mit Tempo 0),
-  // über eine Minute gemessen bleibt das Tempo ruhig. Ungenaue Positionen (> 40 m) zählen nicht.
+  // Tempo messen: Ausgleichsgerade durch alle GPS-Punkte der letzten 90 Sekunden statt nur erster und letzter Punkt.
+  // Dafür die rohen (geprüften) Punkte, nicht die geglätteten: die Glättung hinkt dem Schiff je nach
+  // GPS-Genauigkeit mal mehr, mal weniger hinterher – das ließ das Tempo schwanken.
+  // Danach wird die Anzeige noch sanft nachgeführt (ca. 30 Sekunden). Ungenaue Positionen (> 40 m) zählen nicht.
   const t = pos.timestamp;
   if (!(accuracy > 40) && !(posVerlauf.length && t - posVerlauf[posVerlauf.length - 1].t < 1500))
-    posVerlauf.push({la, lo, t});
+    posVerlauf.push({la: roh.latitude, lo: roh.longitude, t});
   while (posVerlauf.length > 2 && t - posVerlauf[1].t > TEMPO_FENSTER_MS) posVerlauf.shift();
   let v = null;
-  if (posVerlauf.length >= 2){
-    const a = posVerlauf[0], b = posVerlauf[posVerlauf.length - 1], dt = (b.t - a.t) / 3600000;
-    if (b.t - a.t >= 20000) v = distanz(a.la, a.lo, b.la, b.lo) / 1000 / dt;
-  }
-  if (v == null && pos.coords.speed != null && pos.coords.speed > 0) v = pos.coords.speed * 3.6;   // ganz am Anfang
+  const pn = posVerlauf.length;
+  if (pn >= 3 && posVerlauf[pn - 1].t - posVerlauf[0].t >= 20000) v = tempoAusgleich(posVerlauf);
+  if (v == null && roh.speed != null && roh.speed > 0) v = roh.speed * 3.6;   // ganz am Anfang
   if (v != null && v < 40){
     tempoListe.push(v); if (tempoListe.length > 5) tempoListe.shift();
     const sortiert = [...tempoListe].sort((x, y) => x - y), median = sortiert[Math.floor(sortiert.length / 2)];
-    aktuelleKmh = median < 1 ? 0 : median;
-    tempoVerlauf.push({t, v: median}); while (tempoVerlauf.length && t - tempoVerlauf[0].t > 600000) tempoVerlauf.shift();
+    if (tempoGlatt == null || median < 1 || tempoGlatt < 1 || t - tempoGlattT > 120000) tempoGlatt = median;   // Anfahren/Anhalten sofort zeigen
+    else tempoGlatt += (1 - Math.exp(-(t - tempoGlattT) / 30000)) * (median - tempoGlatt);
+    tempoGlattT = t;
+    aktuelleKmh = tempoGlatt < 1 ? 0 : tempoGlatt;
+    tempoVerlauf.push({t, v: aktuelleKmh}); while (tempoVerlauf.length && t - tempoVerlauf[0].t > 600000) tempoVerlauf.shift();
   }
 
   // Rheinkilometer, Routen-Kilometer (höchstens alle 15 s) und Fahrtrichtung
