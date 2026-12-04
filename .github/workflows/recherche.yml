@@ -17,23 +17,17 @@ jobs:
         run: |
           cat > /tmp/m.mjs <<'E'
           import fs from 'fs';
-          const B = 'https://www.vaarweginformatie.nl/frp/api/';
           const UA = {'User-Agent': 'Mozilla/5.0 (Rhein-Navigation)', 'Accept': 'application/json'};
-          async function holen(url){ try { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(60000)}); return {status: r.status, text: await r.text()}; } catch(e){ return {status: 0, text: e.message}; } }
-          const erg = {zeit: new Date().toISOString(), quelle: 'Rijkswaterstaat, vaarweginformatie.nl (Minst Gepeilde Diepte)', versuche: []};
+          const alt = fs.existsSync('mgd.json') ? JSON.parse(fs.readFileSync('mgd.json', 'utf8')) : {};
+          const erg = {zeit: new Date().toISOString(), quelle: 'Rijkswaterstaat, vaarweginformatie.nl (Minst Gepeilde Diepte)'};
           for (const art of ['mgd', 'vmgd']){
-            for (const vor of ['report', 'reports', 'hydro/report', 'hydro', 'rapport', 'rapportage', 'webcontent/report']){
-              const url = B + vor + '/' + art + '/values';
-              const r = await holen(url);
-              erg.versuche.push({url, status: r.status, laenge: r.text.length});
-              if (r.status === 200){ try { erg[art] = JSON.parse(r.text); erg[art + 'Url'] = url; break; } catch(e){ erg[art + 'Text'] = r.text.slice(0, 2000); } }
-            }
+            try {
+              const r = await fetch('https://www.vaarweginformatie.nl/frp/api/report/' + art + '/values', {headers: UA, signal: AbortSignal.timeout(60000)});
+              if (!r.ok) throw new Error(r.status);
+              erg[art] = await r.json();
+            } catch(e){ console.log(art, 'Fehler', e.message); erg[art] = alt[art]; }   // alter Wert bleibt, die App prüft das Alter
           }
-          const alt = fs.existsSync('mgd.json') ? fs.readFileSync('mgd.json', 'utf8') : '';
-          const neu = JSON.stringify(erg, null, 1);
-          const ohneZeit = s => s.replace(/"zeit": "[^"]*",?/, '');
-          if (ohneZeit(alt) !== ohneZeit(neu)) fs.writeFileSync('mgd.json', neu);
-          console.log(erg.versuche.map(v => v.status + ' ' + v.url).join('\n'));
+          if (JSON.stringify([erg.mgd, erg.vmgd]) !== JSON.stringify([alt.mgd, alt.vmgd])) fs.writeFileSync('mgd.json', JSON.stringify(erg));
           E
           node /tmp/m.mjs
       - name: Speichern

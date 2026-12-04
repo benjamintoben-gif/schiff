@@ -12,14 +12,13 @@ let alt={};try{for(const e of JSON.parse(fs.readFileSync('nfb.json','utf8')).mel
 const jetzt=Date.now(),all=await alle();
 const P=all.filter(m=>{const t=[m.title||'',...(m.relatedFairways||[])].join(' '),z=m.dateEnd?Date.parse(m.dateEnd):1/0,l=m.limitations||[];return/^(DE|NL|BE|FR|CH)$/i.test(m.countryCode||'')&&S.test(t)&&!(z<jetzt)&&!(l.length&&l.every(x=>/NOLIM/i.test(x)))});
 console.log('alle',all.length,'Strecke',P.length);
-const roh={zeit:new Date().toISOString(),alle:all.length,passend:P.length,beispiel:P[0]||all[0]||null,details:[]},M=[];
+const M=[];
 for(const m of P){const e={id:m.internalId||m.headerID,nr:m.number||'',titel:deu(m)||m.title||'',titelOrig:m.title||'',wasser:(m.relatedFairways||[]).join(', '),land:m.countryCode,start:m.dateStart,ende:m.dateEnd,einschr:m.limitations||[],version:m.versionId||m.modificationTimeInVisuRIS||'',km:[],text:''};
 const a=alt[e.id];if(a&&a.version===e.version&&a.v3){e.km=a.km;e.text=a.text}else{try{const r=await det(m),x=r?(typeof r.d==='string'?r.d:JSON.stringify(r.d)):'';
-if(roh.details.length<3)roh.details.push({mit:r&&r.i,felder:r?Object.keys(r.d):null,laenge:x.length,xml:x.slice(0,5000),titelDe:deu(m),mlt:String(m.multilanguageTitles||'').slice(0,600)});
 const s=new Set(),add=k=>{if(k>0&&!s.has(k)){s.add(k);e.km.push(k)}};
 for(const t of x.matchAll(/\b[A-Z]{2}[A-Z0-9]{13}(\d{5})\b/g))add(+t[1]/10);
 for(const t of x.matchAll(/<(?:hectometre|hectometer|km)[^>]*>\s*([\d.,]+)\s*</gi))add(+t[1].replace(',','.'));
-const c=x.replace(/\\u003c/gi,'<').replace(/\\u003e/gi,'>').replace(/\\"/g,'"').match(/<contents>([\s\S]*?)<\/contents>/);if(c)e.text=c[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,500)}catch(er){console.log('Detail',e.id,er.message);if(roh.details.length<3)roh.details.push({fehler:er.message})}}
+const c=x.replace(/\\u003c/gi,'<').replace(/\\u003e/gi,'>').replace(/\\"/g,'"').match(/<contents>([\s\S]*?)<\/contents>/);if(c)e.text=c[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,500)}catch(er){console.log('Detail',e.id,er.message)}}
 if(!e.km.length)e.km=kt(e.titelOrig);e.v3=true;M.push(e)}
 const so=v=>v.sort((x,y)=>String(x.id).localeCompare(String(y.id)));so(M);
 if(JSON.stringify(M)===JSON.stringify(so(Object.values(alt)))){console.log('keine Änderung');process.exit(0)}
