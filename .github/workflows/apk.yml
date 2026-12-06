@@ -18,10 +18,12 @@ jobs:
         env:
           SCHLUESSEL: ${{ secrets.ANDROID_KEYSTORE }}
         run: |
-          # fester Signatur-Schlüssel (GitHub-Geheimnis), damit Android die App der Webseite zuordnen kann und die Adressleiste verschwindet
+          # Eigenständige App mit eingebautem Browserfenster (WebView), braucht kein Chrome.
+          # Gleicher Signatur-Schlüssel wie bisher, damit die neue Version über die alte installiert werden kann.
           if [ -z "$SCHLUESSEL" ]; then echo "Geheimnis ANDROID_KEYSTORE fehlt"; exit 1; fi
           mkdir -p /tmp/app && printf '%s' "$SCHLUESSEL" | tr -d ' \r\n' | base64 -d > /tmp/app/rhein.jks
-          P=/tmp/app; R=$P/app/src/main; mkdir -p $R/res/values $R/res/mipmap-xxxhdpi
+          P=/tmp/app; R=$P/app/src/main; J=$R/java/de/rheinnavigation/app
+          mkdir -p $R/res/values $R/res/mipmap-xxxhdpi $R/assets $J
           cp icon-512.png $R/res/mipmap-xxxhdpi/ic_launcher.png || convert -size 512x512 xc:"#1e5a8c" $R/res/mipmap-xxxhdpi/ic_launcher.png
           cat > $P/settings.gradle <<'E'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -36,33 +38,41 @@ jobs:
           android {
             namespace 'de.rheinnavigation.app'
             compileSdk 34
-            defaultConfig { applicationId 'de.rheinnavigation.app'; minSdk 21; targetSdk 34; versionCode 2; versionName '1.1' }
+            defaultConfig { applicationId 'de.rheinnavigation.app'; minSdk 21; targetSdk 34; versionCode 3; versionName '2.0' }
             signingConfigs { fest { storeFile file('/tmp/app/rhein.jks'); storePassword System.getenv('KS_PW'); keyAlias 'rhein'; keyPassword System.getenv('KS_PW'); storeType 'pkcs12' } }
             buildTypes { release { signingConfig signingConfigs.fest; minifyEnabled false } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+            lint { checkReleaseBuilds false; abortOnError false }
           }
           dependencies {
-            implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
-            implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'androidx.webkit:webkit:1.11.0'
           }
           E
           cat > $R/res/values/styles.xml <<'E'
           <resources>
             <color name="blau">#102030</color>
-            <style name="Start" parent="Theme.AppCompat.NoActionBar">
-              <item name="android:windowIsTranslucent">true</item>
-              <item name="android:windowBackground">@android:color/transparent</item>
+            <style name="Start" parent="@android:style/Theme.Material.NoActionBar">
+              <item name="android:windowBackground">@color/blau</item>
+              <item name="android:statusBarColor">@color/blau</item>
+              <item name="android:navigationBarColor">@color/blau</item>
             </style>
           </resources>
           E
           cat > $R/AndroidManifest.xml <<'E'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="Rhein-Navi" android:icon="@mipmap/ic_launcher" android:theme="@style/Start">
-              <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
-                <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://benjamintoben-gif.github.io/schiff/"/>
-                <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/blau"/>
-                <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/blau"/>
-                <meta-data android:name="android.support.customtabs.trusted.FALLBACK_STRATEGY" android:value="webview"/>
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+            <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+            <uses-permission android:name="android.permission.VIBRATE"/>
+            <queries>
+              <intent><action android:name="android.speech.RecognitionService"/></intent>
+              <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+            </queries>
+            <application android:label="Rhein-Navigation" android:icon="@mipmap/ic_launcher" android:theme="@style/Start">
+              <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+                  android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
                   <category android:name="android.intent.category.LAUNCHER"/>
@@ -70,6 +80,418 @@ jobs:
               </activity>
             </application>
           </manifest>
+          E
+          cat > $J/MainActivity.java <<'E'
+          package de.rheinnavigation.app;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.graphics.Bitmap;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.speech.RecognitionListener;
+          import android.speech.RecognizerIntent;
+          import android.speech.SpeechRecognizer;
+          import android.speech.tts.TextToSpeech;
+          import android.speech.tts.UtteranceProgressListener;
+          import android.speech.tts.Voice;
+          import android.view.WindowManager;
+          import android.webkit.GeolocationPermissions;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.webkit.WebViewCompat;
+          import androidx.webkit.WebViewFeature;
+          import java.io.ByteArrayOutputStream;
+          import java.io.InputStream;
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.Locale;
+          import java.util.Set;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class MainActivity extends Activity {
+            static final String HOST = "benjamintoben-gif.github.io";
+            static final String START = "https://" + HOST + "/schiff/";
+            final Handler h = new Handler(Looper.getMainLooper());
+            WebView web;
+            TextToSpeech tts;
+            volatile boolean ttsBereit = false;
+            SpeechRecognizer sr;
+            String srId = "";
+            String srSprache = "de-DE";
+            GeolocationPermissions.Callback geoCb;
+            String geoOrigin;
+            String poly = "";
+            boolean polyFrueh = false;
+
+            @Override
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              poly = lies("rn.js");
+              web = new WebView(this);
+              setContentView(web);
+              WebSettings s = web.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setDatabaseEnabled(true);
+              s.setGeolocationEnabled(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              web.addJavascriptInterface(new Bruecke(), "RheinNavi");
+              try {
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                  Set<String> erlaubt = Collections.singleton("https://" + HOST);
+                  WebViewCompat.addDocumentStartJavaScript(web, poly, erlaubt);
+                  polyFrueh = true;
+                }
+              } catch (Exception e) { polyFrueh = false; }
+              web.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                  if (!r.isForMainFrame()) return false;
+                  return extern(r.getUrl());
+                }
+                @SuppressWarnings("deprecation")
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                  return extern(Uri.parse(url));
+                }
+                @Override
+                public void onPageStarted(WebView v, String url, Bitmap f) {
+                  if (!polyFrueh) v.evaluateJavascript(poly, null);
+                }
+                @Override
+                public void onPageFinished(WebView v, String url) {
+                  if (!polyFrueh) v.evaluateJavascript(poly, null);
+                  js("window.__rnStimmenGeladen&&window.__rnStimmenGeladen()");
+                }
+              });
+              web.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                  if (hat(Manifest.permission.ACCESS_FINE_LOCATION) || hat(Manifest.permission.ACCESS_COARSE_LOCATION)) { cb.invoke(origin, true, false); return; }
+                  geoCb = cb;
+                  geoOrigin = origin;
+                  frage(1, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+                }
+              });
+              tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+                @Override
+                public void onInit(final int st) {
+                  h.post(new Runnable() { public void run() { sprachausgabeBereit(st == TextToSpeech.SUCCESS); } });
+                }
+              });
+              web.loadUrl(START);
+            }
+
+            void sprachausgabeBereit(boolean ok) {
+              ttsBereit = ok && tts != null;
+              if (!ttsBereit) return;
+              tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String id) { js("window.__rnStart&&window.__rnStart(" + JSONObject.quote(id) + ")"); }
+                @Override public void onDone(String id) { js("window.__rnEnde&&window.__rnEnde(" + JSONObject.quote(id) + ")"); }
+                @SuppressWarnings("deprecation")
+                @Override public void onError(String id) { js("window.__rnFehler&&window.__rnFehler(" + JSONObject.quote(id) + ")"); }
+              });
+              js("window.__rnStimmenGeladen&&window.__rnStimmenGeladen()");
+            }
+
+            boolean extern(Uri u) {
+              if (u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost())) return false;
+              try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
+              return true;
+            }
+
+            boolean hat(String p) {
+              return Build.VERSION.SDK_INT < 23 || checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED;
+            }
+
+            void frage(int code, String[] p) {
+              if (Build.VERSION.SDK_INT >= 23) requestPermissions(p, code);
+            }
+
+            @Override
+            public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+              boolean ok = false;
+              for (int x : r) if (x == PackageManager.PERMISSION_GRANTED) ok = true;
+              if (code == 1 && geoCb != null) { geoCb.invoke(geoOrigin, ok, false); geoCb = null; }
+              if (code == 2) { if (ok) starteHoeren(); else hoerFehler(srId, "not-allowed"); }
+            }
+
+            void js(final String code) {
+              h.post(new Runnable() { public void run() { if (web != null) web.evaluateJavascript(code, null); } });
+            }
+
+            String lies(String name) {
+              try {
+                InputStream in = getAssets().open(name);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] puffer = new byte[8192];
+                int n;
+                while ((n = in.read(puffer)) > 0) out.write(puffer, 0, n);
+                in.close();
+                return out.toString("UTF-8");
+              } catch (Exception e) { return ""; }
+            }
+
+            void hoerFehler(String id, String code) {
+              js("window.__rnHoerFehler&&window.__rnHoerFehler(" + JSONObject.quote(id) + "," + JSONObject.quote(code) + ")");
+              js("window.__rnHoerEnde&&window.__rnHoerEnde(" + JSONObject.quote(id) + ")");
+            }
+
+            void starteHoeren() {
+              final String id = srId;
+              if (!SpeechRecognizer.isRecognitionAvailable(this)) { hoerFehler(id, "nicht-verfuegbar"); return; }
+              try {
+                if (sr == null) sr = SpeechRecognizer.createSpeechRecognizer(this);
+                else sr.cancel();
+                sr.setRecognitionListener(new RecognitionListener() {
+                  public void onReadyForSpeech(Bundle p) { }
+                  public void onBeginningOfSpeech() { }
+                  public void onRmsChanged(float r) { }
+                  public void onBufferReceived(byte[] b) { }
+                  public void onEndOfSpeech() { }
+                  public void onPartialResults(Bundle p) { }
+                  public void onEvent(int t, Bundle p) { }
+                  public void onError(int f) {
+                    String c = "aborted";
+                    if (f == SpeechRecognizer.ERROR_NO_MATCH || f == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) c = "no-speech";
+                    else if (f == SpeechRecognizer.ERROR_NETWORK || f == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) c = "network";
+                    else if (f == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) c = "not-allowed";
+                    hoerFehler(id, c);
+                  }
+                  public void onResults(Bundle p) {
+                    ArrayList<String> l = p == null ? null : p.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (l != null && !l.isEmpty()) js("window.__rnHoerErgebnis&&window.__rnHoerErgebnis(" + JSONObject.quote(id) + "," + JSONObject.quote(l.get(0)) + ")");
+                    js("window.__rnHoerEnde&&window.__rnHoerEnde(" + JSONObject.quote(id) + ")");
+                  }
+                });
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, srSprache);
+                i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+                sr.startListening(i);
+              } catch (Exception e) { hoerFehler(id, "aborted"); }
+            }
+
+            class Bruecke {
+              @JavascriptInterface
+              public String stimmen() {
+                JSONArray a = new JSONArray();
+                try {
+                  if (ttsBereit && tts.getVoices() != null) {
+                    for (Voice v : tts.getVoices()) {
+                      if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                      JSONObject o = new JSONObject();
+                      o.put("name", v.getName());
+                      o.put("lang", v.getLocale().toLanguageTag());
+                      o.put("local", !v.isNetworkConnectionRequired());
+                      a.put(o);
+                    }
+                  }
+                } catch (Exception e) { }
+                return a.toString();
+              }
+
+              @JavascriptInterface
+              public void sprich(final String id, final String text, final String lang, final String stimme, final double tempo, final double hoehe, final double laut) {
+                h.post(new Runnable() { public void run() {
+                  String fehler = "window.__rnFehler&&window.__rnFehler(" + JSONObject.quote(id) + ")";
+                  if (!ttsBereit) { js(fehler); return; }
+                  try {
+                    Voice gewaehlt = null;
+                    if (stimme != null && stimme.length() > 0 && tts.getVoices() != null) {
+                      for (Voice v : tts.getVoices()) if (v.getName().equals(stimme)) { gewaehlt = v; break; }
+                    }
+                    if (gewaehlt != null) tts.setVoice(gewaehlt);
+                    else if (lang != null && lang.length() > 0) tts.setLanguage(Locale.forLanguageTag(lang));
+                    tts.setSpeechRate((float) tempo);
+                    tts.setPitch((float) hoehe);
+                    Bundle p = new Bundle();
+                    p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, (float) laut);
+                    if (tts.speak(text, TextToSpeech.QUEUE_ADD, p, id) != TextToSpeech.SUCCESS) js(fehler);
+                  } catch (Exception e) { js(fehler); }
+                } });
+              }
+
+              @JavascriptInterface
+              public void stopp() {
+                h.post(new Runnable() { public void run() { if (ttsBereit) tts.stop(); } });
+              }
+
+              @JavascriptInterface
+              public void hoeren(final String id, final String lang) {
+                h.post(new Runnable() { public void run() {
+                  srId = id;
+                  srSprache = lang;
+                  if (hat(Manifest.permission.RECORD_AUDIO)) starteHoeren();
+                  else frage(2, new String[]{Manifest.permission.RECORD_AUDIO});
+                } });
+              }
+
+              @JavascriptInterface
+              public void hoerenStopp() {
+                h.post(new Runnable() { public void run() { srId = ""; if (sr != null) sr.cancel(); } });
+              }
+
+              @JavascriptInterface
+              public void wach(final boolean an) {
+                h.post(new Runnable() { public void run() {
+                  if (an) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } });
+              }
+            }
+
+            @SuppressWarnings("deprecation")
+            @Override
+            public void onBackPressed() {
+              if (web != null && web.canGoBack()) web.goBack();
+              else super.onBackPressed();
+            }
+
+            @Override
+            protected void onDestroy() {
+              if (tts != null) tts.shutdown();
+              if (sr != null) sr.destroy();
+              if (web != null) web.destroy();
+              super.onDestroy();
+            }
+          }
+          E
+          cat > $R/assets/rn.js <<'E'
+          // Ersetzt in der App, was der eingebaute Browser nicht kann: Sprachausgabe, Spracherkennung, Bildschirm wach halten.
+          (function () {
+            if (!window.RheinNavi || window.__rnPoly) return;
+            window.__rnPoly = true;
+            var A = window.RheinNavi;
+            var offen = {}, nr = 0, stimmen = [], horcher = [];
+            function spaeter(f) { setTimeout(f, 0); }
+            function rufe(f, e) { if (typeof f === 'function') { try { f(e); } catch (x) { } } }
+
+            function Ansage(text) {
+              this.text = text == null ? '' : String(text);
+              this.lang = ''; this.voice = null; this.rate = 1; this.pitch = 1; this.volume = 1;
+              this.onstart = null; this.onend = null; this.onerror = null;
+              this.onpause = null; this.onresume = null; this.onmark = null; this.onboundary = null;
+            }
+            Ansage.prototype.addEventListener = function (n, f) {
+              var alt = this['on' + n];
+              this['on' + n] = alt ? function (e) { rufe(alt, e); rufe(f, e); } : f;
+            };
+            function lade() {
+              try {
+                stimmen = JSON.parse(A.stimmen()).map(function (v) {
+                  return { name: v.name, lang: v.lang, localService: !!v.local, voiceURI: v.name, 'default': false };
+                });
+              } catch (e) { stimmen = []; }
+            }
+            function zustand() { var n = Object.keys(offen).length; ss.speaking = n > 0; ss.pending = n > 1; }
+            function feuer(u, name, extra) {
+              var e = { type: name, utterance: u, charIndex: 0, elapsedTime: 0 };
+              if (extra) for (var k in extra) e[k] = extra[k];
+              rufe(u['on' + name], e);
+            }
+            var ss = {
+              speaking: false, pending: false, paused: false, onvoiceschanged: null,
+              getVoices: function () { if (!stimmen.length) lade(); return stimmen.slice(); },
+              speak: function (u) {
+                if (!u) return;
+                var id = 'u' + (++nr);
+                offen[id] = u; zustand();
+                A.sprich(id, String(u.text || ''), String(u.lang || ''), u.voice && u.voice.name ? String(u.voice.name) : '',
+                  Number(u.rate) || 1, Number(u.pitch) || 1, u.volume == null ? 1 : Number(u.volume));
+              },
+              cancel: function () {
+                var alle = offen; offen = {}; zustand(); A.stopp();
+                Object.keys(alle).forEach(function (id) { spaeter(function () { feuer(alle[id], 'error', { error: 'interrupted' }); }); });
+              },
+              pause: function () { }, resume: function () { },
+              addEventListener: function (n, f) { if (n === 'voiceschanged') horcher.push(f); },
+              removeEventListener: function () { }
+            };
+            window.__rnStimmenGeladen = function () {
+              lade();
+              if (!stimmen.length) return;
+              var e = { type: 'voiceschanged' };
+              rufe(ss.onvoiceschanged, e);
+              horcher.forEach(function (f) { rufe(f, e); });
+            };
+            window.__rnStart = function (id) { var u = offen[id]; if (u) feuer(u, 'start'); };
+            window.__rnEnde = function (id) { var u = offen[id]; if (!u) return; delete offen[id]; zustand(); feuer(u, 'end'); };
+            window.__rnFehler = function (id) { var u = offen[id]; if (!u) return; delete offen[id]; zustand(); feuer(u, 'error', { error: 'synthesis-failed' }); };
+            try { Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true, writable: true }); } catch (e) { window.speechSynthesis = ss; }
+            window.SpeechSynthesisUtterance = Ansage;
+
+            var sitzungen = {}, snr = 0;
+            function Erkenner() {
+              this.lang = ''; this.continuous = false; this.interimResults = false; this.maxAlternatives = 1;
+              this.onresult = null; this.onerror = null; this.onend = null; this.onstart = null; this._id = null;
+            }
+            Erkenner.prototype.start = function () {
+              var r = this, id = 's' + (++snr);
+              r._id = id; sitzungen[id] = r;
+              A.hoeren(id, String(r.lang || 'de-DE'));
+              spaeter(function () { rufe(r.onstart, { type: 'start' }); });
+            };
+            Erkenner.prototype.abort = Erkenner.prototype.stop = function () {
+              var r = this, id = r._id;
+              if (!id || !sitzungen[id]) return;
+              delete sitzungen[id]; A.hoerenStopp();
+              spaeter(function () { rufe(r.onend, { type: 'end' }); });
+            };
+            window.__rnHoerErgebnis = function (id, text) {
+              var r = sitzungen[id]; if (!r) return;
+              var erg = [{ transcript: text, confidence: 1 }]; erg.isFinal = true; erg.item = function (i) { return erg[i]; };
+              var liste = [erg]; liste.item = function (i) { return liste[i]; };
+              rufe(r.onresult, { type: 'result', resultIndex: 0, results: liste });
+            };
+            window.__rnHoerFehler = function (id, code) {
+              var r = sitzungen[id]; if (!r) return;
+              if (code === 'nicht-verfuegbar') { alert('Spracherkennung ist auf diesem Handy nicht verfügbar.'); code = 'service-not-allowed'; }
+              else if (code === 'not-allowed') { alert('Mikrofon nicht erlaubt. Bitte in den Handy-Einstellungen bei der App Rhein-Navigation das Mikrofon erlauben.'); code = 'aborted'; }
+              rufe(r.onerror, { type: 'error', error: code });
+            };
+            window.__rnHoerEnde = function (id) {
+              var r = sitzungen[id]; if (!r) return;
+              delete sitzungen[id];
+              rufe(r.onend, { type: 'end' });
+            };
+            window.SpeechRecognition = Erkenner;
+            window.webkitSpeechRecognition = Erkenner;
+
+            var wach = {
+              request: function () {
+                A.wach(true);
+                var s = {
+                  type: 'screen', released: false, onrelease: null, _h: [],
+                  addEventListener: function (n, f) { if (n === 'release') s._h.push(f); },
+                  removeEventListener: function () { },
+                  release: function () {
+                    if (!s.released) {
+                      s.released = true; A.wach(false);
+                      var e = { type: 'release' };
+                      rufe(s.onrelease, e);
+                      s._h.forEach(function (f) { rufe(f, e); });
+                    }
+                    return Promise.resolve();
+                  }
+                };
+                return Promise.resolve(s);
+              }
+            };
+            try { Object.defineProperty(navigator, 'wakeLock', { value: wach, configurable: true }); } catch (e) { }
+          })();
           E
       - name: APK bauen
         env:
