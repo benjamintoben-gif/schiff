@@ -1359,6 +1359,21 @@ function netzAusDaten(teile){
   return {lat, lon, kanten};
 }
 let netzLaedt = false;
+// Fahrwasser-Linie aus netz.json (liegt fest in der App, ohne Netz aus dem Speicher)
+async function ladeNetzDatei(){
+  try {
+    const r = await fetch('netz.json', {cache: 'no-cache'});
+    if (!r.ok) return false;
+    const d = await r.json();
+    if (!d || !Array.isArray(d.linien) || d.linien.length < 50) return false;
+    const teil = {elements: d.linien.map(l => { const g = []; for (let i = 0; i + 1 < l.length; i += 2) g.push({lat: l[i], lon: l[i+1]}); return {geometry: g}; })};
+    const n = netzAusDaten([teil]);
+    if (n.lat.length < 100) return false;
+    ls.set('fahrnetz6', {zeit: Date.now(), lat: n.lat, lon: n.lon, kanten: n.kanten});
+    baueNetz(n.lat, n.lon, n.kanten, true, true); netz.mitAdam = true; netz.mitHafen = !!d.mitHafen;
+    return true;
+  } catch(e) { return false; }
+}
 async function ladeNetz(){
   const g = ls.get('fahrnetz6');
   if (g && g.lat && g.lat.length > 100 && Date.now() - g.zeit < 30*864e5){ baueNetz(g.lat, g.lon, g.kanten, true, true); netz.mitAdam = true; netz.mitHafen = true; zeigeKmInfo(); return; }
@@ -1368,7 +1383,12 @@ async function ladeNetz(){
   else if (!netz && g4 && g4.lat && g4.lat.length > 100) baueNetz(g4.lat, g4.lon, g4.kanten, true, true);
   else if (!netz && g3 && g3.lat && g3.lat.length > 100) baueNetz(g3.lat, g3.lon, g3.kanten, true, false);
   else if (!netz && alt && alt.lat && alt.lat.length > 100) baueNetz(alt.lat, alt.lon, alt.kanten, false, false);
-  if (!navigator.onLine || netzLaedt){ zeigeKmInfo(); return; }
+  if (netzLaedt){ zeigeKmInfo(); return; }
+  // Zuerst die fest eingebaute Linie (netz.json, holt GitHub jede Woche aus OpenStreetMap) – geht schnell und ohne Overpass
+  netzLaedt = true;
+  const ausDatei = await ladeNetzDatei();
+  netzLaedt = false;
+  if (ausDatei || !navigator.onLine){ zeigeKmInfo(); return; }
   netzLaedt = true;
   $('kminfo').textContent = 'Fahrwasser-Linie wird geladen (einmalig, kann 1–3 Minuten dauern)…';
   const namen = '^(Rhein|Rijn|Boven-Rijn|Bovenrijn|Bijlands Kanaal|Pannerdensch Kanaal|Waal|Boven-Merwede|Beneden-Merwede|Merwede|Dordtsche Kil|Hollandsch Diep|Volkerak|Schelde-Rijnkanaal|Schelde-Rijnverbinding|Kanaaldok|Noord|Nieuwe Maas|Oude Maas|Nieuwe Waterweg|Scheur|Calandkanaal|Amsterdam-Rijnkanaal|Lek|IJ$|Noordzeekanaal)';
