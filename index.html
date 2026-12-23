@@ -2156,7 +2156,7 @@ async function berechneFahrt(){
   bereiteKanalAnsagen();
   nfbZusammenfassung = true; zeigeNfB(); if (!nfbDaten) holeNfB(true); else sageNfBZusammenfassung();
 
-  fahrtZiel = {lage: b, name: ortName('r_nach'), tal: ri === 'Tal', km: kB};
+  fahrtZiel = {lage: b, name: ortName('r_nach'), tal: ri === 'Tal', km: kB, zweig};
   // Restweg unterwegs: einmal alle Wege zum Ziel ausrechnen (stimmt auch aus Hafenbecken heraus)
   if (netz && netz.routenM && b.lat != null){ const kz = naechsterKnoten(b.lat, b.lon); if (kz.d <= NETZ_MAX_ABSTAND){ fahrtZiel.netzDist = dijkstra(kz.i); fahrtZiel.zd = kz.d; fahrtZiel.v = netzVersion; } }
   const min = fahrMin + schl.length * SCHLEUSE_MIN;
@@ -3906,7 +3906,7 @@ function etaText(){
   if (rest == null) return '🏁 Ankunft ' + esc(fahrtZiel.name) + ': Position wird gesucht…';
   if (rest < 0.3) return '🏁 ' + esc(fahrtZiel.name) + ' erreicht';
   const pos = funkPosition(), zk = fahrtZiel.km;
-  const schl = (pos != null && zk != null) ? SCHLEUSEN.filter(x => x.km > Math.min(pos, zk) && x.km < Math.max(pos, zk)).length : 0;
+  const schl = (pos != null && zk != null) ? schleusenZwischen(pos, zk, fahrtZiel.zweig).length : 0;
   let v = schnittTempo(), geschaetzt = false;
   if (v === 0) return '🏁 ' + esc(fahrtZiel.name) + ': noch ' + kmText(rest) + ' km · Schiff steht';
   if (!v){ v = fahrtZiel.tal ? ERSATZ_KMH_TAL : ERSATZ_KMH_BERG; geschaetzt = true; }
