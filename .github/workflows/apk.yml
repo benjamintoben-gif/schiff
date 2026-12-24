@@ -38,7 +38,7 @@ jobs:
           android {
             namespace 'de.rheinnavigation.app'
             compileSdk 34
-            defaultConfig { applicationId 'de.rheinnavigation.app'; minSdk 21; targetSdk 34; versionCode 4; versionName '2.1' }
+            defaultConfig { applicationId 'de.rheinnavigation.app'; minSdk 21; targetSdk 34; versionCode 5; versionName '2.2' }
             signingConfigs { fest { storeFile file('/tmp/app/rhein.jks'); storePassword System.getenv('KS_PW'); keyAlias 'rhein'; keyPassword System.getenv('KS_PW'); storeType 'pkcs12' } }
             buildTypes { release { signingConfig signingConfigs.fest; minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
