@@ -3689,10 +3689,14 @@ function dreiHimmel(){
   if (c === 'snow' && w.visibility == null) sicht = 3000;
   const nah = Math.max(0.03, Math.min(0.95, 0.05 + 0.9 * Math.log10(Math.max(sicht, 100) / 100) / Math.log10(300)));
   const himmel = farbeMischen(grund.himmel, grau, trueb);
+  const dunst = farbeMischen(grund.dunst, grau, Math.max(trueb, 1 - nah));
+  // MapLibre zeichnet den Himmel zu hoch, sobald oben Platz für die Anzeige frei bleibt. In der Lücke bis zum Horizont
+  // schien der dunkle Hintergrund als schwarzer Streifen durch, darum bekommt er die Dunstfarbe.
+  if ($('karte3d')) $('karte3d').style.background = dunst;
   drei.setSky({
     'sky-color': himmel,
     'horizon-color': farbeMischen(grund.horizont, grau, trueb),
-    'fog-color': farbeMischen(grund.dunst, grau, Math.max(trueb, 1 - nah)),
+    'fog-color': dunst,
     'sky-horizon-blend': 0.6,
     'horizon-fog-blend': 0.5 + 0.5 * (1 - nah),
     'fog-ground-blend': nah,

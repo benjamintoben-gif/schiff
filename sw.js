@@ -12,7 +12,8 @@ self.addEventListener('activate', e => e.waitUntil(
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;   // Karten, Pegel usw. direkt aus dem Netz
-  e.respondWith(fetch(e.request).then(r => {
+  // no-cache: immer beim Server nachfragen, sonst zeigt das Handy bis zu 10 Minuten den alten Stand
+  e.respondWith(fetch(url.href, {cache: 'no-cache'}).then(r => {
     if (r.ok) { const kopie = r.clone(); caches.open(SPEICHER).then(c => c.put(e.request, kopie)); }
     return r;
   }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('./index.html'))));
