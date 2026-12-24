@@ -1,6 +1,6 @@
 // Cloudflare-Worker „schiff-fahrten“: gemeinsamer Speicher für die Fahrlinien der Rhein-Navigation.
 // Braucht eine D1-Datenbank, eingebunden unter dem Namen DB. Die Tabelle legt er selbst an.
-// Gespeichert werden Schiffs-Kennung (nicht der Name), Richtung, Weg und Wasserstand. Die Eingangszeit dient nur
+// Alle Apps senden dieselbe Kennung s; gespeichert werden Richtung, Weg und Wasserstand, keine Angabe zum Schiff. Die Eingangszeit dient nur
 // dem Erkennen doppelter Fahrten und wird nach 2 Tagen gelöscht.
 const HERKUNFT = 'https://benjamintoben-gif.github.io';
 const KOPF = {'Access-Control-Allow-Origin': HERKUNFT, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin'};
@@ -49,7 +49,7 @@ export default {
         let f = null; try { f = pruefe(JSON.parse(text)); } catch(e) {}
         if (!f) return antwort({fehler: 'ungültig'}, 422);
         const jetzt = Date.now(), n = f.p.length, enden = [f.p[0], f.p[1], f.p[n - 2], f.p[n - 1]];
-        // Zwei Handys an Bord zeichnen dieselbe Fahrt auf: nur einmal zählen
+        // Zwei Handys an Bord zeichnen dieselbe Fahrt auf: nur einmal zählen (trifft auch ein anderes Schiff mit gleichem Start und Ziel in 6 Stunden)
         const {results} = await env.DB.prepare('SELECT id, weg, enden FROM fahrten WHERE s = ? AND r = ? AND zeit > ?').bind(f.s, f.r, jetzt - DOPPELT_MS).all();
         for (const z of results){
           const e = JSON.parse(z.enden);
