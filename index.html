@@ -3598,7 +3598,7 @@ function dreiEbenen(){
   // Seezeichen stehen aufrecht am Ufer und drehen sich immer zum Betrachter (wie bei einer echten Vorbeifahrt)
   dreiZeichenBilder();
   if (!drei.getSource('zeichen')){
-    drei.addSource('zeichen', {type: 'geojson', data: {type: 'FeatureCollection', features: dreiZeichenListe},
+    drei.addSource('zeichen', {type: 'geojson', data: {type: 'FeatureCollection', features: []},
       attribution: 'Seezeichen: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)'});
     drei.addLayer({id: 'zeichen', type: 'symbol', source: 'zeichen', layout: {
       'icon-image': ['get', 'bild'], 'icon-anchor': 'bottom',
@@ -3825,6 +3825,28 @@ function dreiZeichenBilder(){
     g.fillStyle = F.schwarz; g.fillRect(18, 24, 28, 4); g.fillRect(18, 32, 20, 4);
   });
 }
+// Nur die Zeichen der nächsten 3 km zeigen, sonst drängen sich am Horizont Hunderte. Gezählt wird auf dem Wasser,
+// damit in Flussschleifen nicht schon die Zeichen vom übernächsten Bogen dastehen.
+const DREI_ZEICHEN_M = 3000;
+let dreiZeichenOrt = null;
+function dreiZeichenNah(sofort){
+  const quelle = drei && drei.getSource('zeichen');
+  if (!quelle || !dreiZeichenListe.length) return;
+  const m = drei.getCenter(), [la, lo] = dreiFolgen && dreiIst ? [dreiIst.la, dreiIst.lo] : [m.lat, m.lng];   // ohne GPS oder beim Verschieben: Kartenmitte
+  if (!sofort && dreiZeichenOrt && dreiZeichenOrt.v === netzVersion && distanz(la, lo, dreiZeichenOrt.la, dreiZeichenOrt.lo) < 100) return;
+  dreiZeichenOrt = {la, lo, v: netzVersion};
+  const mitNetz = !!(netz && netz.routenM);
+  const weg = (a, o) => { const k = naechsterKnoten(a, o); return k.d < 1000 ? netz.routenM[k.i] : null; };
+  const hier = mitNetz ? weg(la, lo) : null, dLa = DREI_ZEICHEN_M / 111000;
+  const nah = dreiZeichenListe.filter(f => {
+    const [o, a] = f.geometry.coordinates;
+    if (Math.abs(a - la) > dLa || distanz(la, lo, a, o) > DREI_ZEICHEN_M) return false;
+    if (hier === null) return true;
+    if (f.wegV !== netzVersion){ f.weg = weg(a, o); f.wegV = netzVersion; }
+    return f.weg === null || Math.abs(f.weg - hier) <= DREI_ZEICHEN_M + 200;   // 200 m Luft, weil die Fahrwasser-Punkte Abstand haben
+  });
+  quelle.setData({type: 'FeatureCollection', features: nah});
+}
 // Die Zeichen liegen fest in der App (zeichen.json, einmal aus OpenStreetMap geholt mit holen-zeichen.py)
 async function dreiZeichenHolen(){
   if (!drei) return;
@@ -3836,7 +3858,7 @@ async function dreiZeichenHolen(){
     } catch(e) {}
     dreiZeichenLaeuft = false;
   }
-  if (drei && drei.getSource('zeichen')) drei.getSource('zeichen').setData({type: 'FeatureCollection', features: dreiZeichenListe});
+  dreiZeichenNah(true);
 }
 function dreiStreckeDaten(){
   return {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: (dreiPfad || []).map(p => [p[1], p[0]])}};
@@ -3961,6 +3983,7 @@ async function dreiEin(){
     drei.on('rotatestart', e => { if (e.originalEvent){ dreiFolgen = false; clearTimeout(dreiFolgenTimer); } });
     drei.on('dragend', dreiFolgenSpaeter);
     drei.on('rotateend', e => { if (e.originalEvent) dreiFolgenSpaeter(); });
+    drei.on('moveend', () => dreiZeichenNah());
     drei.on('moveend', () => { if (!dreiIst && dreiAn) dreiWetterHolen(); });   // ohne GPS: Wetter an der Kartenmitte
   } else {
     drei.resize();
