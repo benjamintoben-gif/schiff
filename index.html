@@ -3270,6 +3270,17 @@ function sohleStreifen(z, x, y, meter){
   }
   return {da, weg, breite};
 }
+// Relief blau einfärben: Schatten dunkelblau, helle Stellen hellblau. Die Durchsichtigkeit bleibt, wie sie ist.
+const SOHLE_BLAU = [[6, 28, 70], [38, 112, 190], [205, 232, 250]];
+function sohleBlau(g, S){
+  const daten = g.getImageData(0, 0, S, S), d = daten.data;
+  for (let i = 0; i < d.length; i += 4){
+    if (!d[i + 3]) continue;
+    const h = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 127.5, k = h < 1 ? 0 : 1, t = h - k;
+    for (let f = 0; f < 3; f++) d[i + f] = SOHLE_BLAU[k][f] + (SOHLE_BLAU[k + 1][f] - SOHLE_BLAU[k][f]) * t;
+  }
+  g.putImageData(daten, 0, 0);
+}
 async function sohleKachel(z, x, y, signal){
   const S = SOHLE_PX, n = 2 ** z, lo = i => i / n * 360 - 180, la = i => Math.atan(Math.sinh(Math.PI * (1 - 2 * i / n))) * 180 / Math.PI;
   const bild = document.createElement('canvas'); bild.width = bild.height = S;
@@ -3293,6 +3304,7 @@ async function sohleKachel(z, x, y, signal){
   g.filter = 'contrast(1.6) brightness(0.95)';   // Kolke und Bänke deutlicher
   g.drawImage(roh, 0, 0);
   if (roh.close) roh.close();
+  sohleBlau(g, S);
   if (streifen){
     g.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'destination-in';
