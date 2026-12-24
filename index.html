@@ -1221,6 +1221,8 @@ Object.assign(UEBERSETZUNG_PL, {
   "Bitte einen Tiefgang zwischen 0,50 und 5,00 m eingeben.": "Podaj zanurzenie między 0,50 a 5,00 m.",
   "Tiefe bei GlW": "Głębokość przy GlW",
   "geschätzt, ±1 m": "szacunkowo, ±1 m",
+  "Sohle lädt …": "Dno się ładuje …",
+  "Sohle lädt nicht, neuer Versuch …": "Dno się nie ładuje, ponawiam …",
   "Nicht zum Navigieren": "Nie do nawigacji",
   "Flusssohle ausgeblendet": "Dno rzeki wyłączone",
   "Amtliche Karte (Inland ENC) eingeblendet – zu sehen in der 2D-Karte": "Mapa urzędowa (Inland ENC) włączona – widoczna w mapie 2D",
@@ -3423,16 +3425,14 @@ function sohleBezug(la, lo, pegel){
   const glw = sohleZwischen(SOHLE_GLW, 0, 1, k), mehr = pegel ? sohleUeberGlw(pegel, k) : 0;
   return mehr === null ? null : {spiegel: glw + mehr, ufer: Math.max(glw + SOHLE_UFER_M, glw + mehr + 0.5)};
 }
-function sohleFaerben(g, S, m, ort){
-  const daten = g.getImageData(0, 0, S, S), d = daten.data, W = S + 1;
+// Rechnet die Farben direkt in die Bilddaten d. Läuft im Hintergrund (Worker) und darf darum nur seine Angaben, sohleZwischen, SOHLE_HOEHE, SOHLE_RAND und SOHLE_UNBEKANNT benutzen.
+function sohleRechnen(d, S, m, R, bezug, stufen){
+  const W = S + 1;
   const summe = f => { const s = new Float64Array(W * W); for (let y = 0; y < S; y++) for (let x = 0, z = 0; x < S; x++){ z += f((y * S + x) * 4); s[(y + 1) * W + x + 1] = s[y * W + x + 1] + z; } return s; };
   const hell = i => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
   const rot = summe(i => d[i]), gruen = summe(i => d[i + 1]), licht = summe(hell), voll = summe(i => d[i + 3] ? 1 : 0);
   const feld = (s, x, y, r) => { const a = Math.max(0, x - r), b = Math.min(S, x + r + 1), c = Math.max(0, y - r) * W, e = Math.min(S, y + r + 1) * W; return s[e + b] - s[c + b] - s[e + a] + s[c + a]; };
   const r1 = Math.max(1, Math.round(7 / m)), r2 = Math.max(4, Math.round(60 / m));
-  // Wasserspiegel alle 32 Bildpunkte bestimmen, das reicht
-  const R = 32, bezug = [], pegel = sohleMitPegel() ? sohlePegel() : null;
-  for (let y = 0; y < S; y += R) for (let x = 0; x < S; x += R) bezug.push(sohleBezug(...ort((x + R / 2) / S, (y + R / 2) / S), pegel));
   const hoehe = new Float32Array(14000);   // Rot/Grün 0,5 bis 1,9 in Zehntausendstel-Schritten
   for (let i = 0; i < 14000; i++) hoehe[i] = sohleZwischen(SOHLE_HOEHE, 1, 0, 0.5 + i / 10000);
   const zuHoehe = q => hoehe[Math.max(0, Math.min(13999, Math.round((q - 0.5) * 10000)))];
@@ -3446,7 +3446,7 @@ function sohleFaerben(g, S, m, ort){
     for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++) if (d[j * 4 + 3]) neu[j] = feld(su, x, y, r3) / feld(voll, x, y, r3);
     weich = neu;
   }
-  const farben = [], stufen = sohleFarben(), tiefst = Math.max(500, Math.ceil(stufen[stufen.length - 1][0] * 100));   // 0 bis mindestens 5 m Tiefe in cm-Schritten
+  const farben = [], tiefst = Math.max(500, Math.ceil(stufen[stufen.length - 1][0] * 100));   // 0 bis mindestens 5 m Tiefe in cm-Schritten
   for (let i = 0; i <= tiefst; i++) farben.push([0, 1, 2].map(k => sohleZwischen(stufen.map(z => [z[0], z[1][k]]), 0, 1, i / 100)));
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
     const i = (y * S + x) * 4; if (!d[i + 3]) continue;
@@ -3461,9 +3461,103 @@ function sohleFaerben(g, S, m, ort){
     const s = Math.max(0.35, Math.min(1.6, 1 + 1.6 * (hell(i) / Math.max(1, feld(licht, x, y, r2) / feld(voll, x, y, r2)) - 1)));
     for (let k = 0; k < 3; k++) d[i + k] = s < 1 ? c[k] * s : c[k] + (255 - c[k]) * (s - 1);
   }
+}
+// Zwei Helfer im Hintergrund, damit Karte und Schiff beim Einfärben nicht stocken. Klappt das nicht, wird hier gerechnet.
+let sohleHelfer = null, sohleHelferNr = 0;
+const sohleAuftraege = new Map();
+function sohleHelferAus(){
+  (sohleHelfer || []).forEach(w => w.terminate());
+  sohleHelfer = [];
+  sohleAuftraege.forEach(a => a.nein(new Error('Helfer')));
+  sohleAuftraege.clear();
+}
+function sohleHelferAn(){
+  if (sohleHelfer) return sohleHelfer;
+  try {
+    const text = 'const SOHLE_HOEHE = ' + JSON.stringify(SOHLE_HOEHE) + ', SOHLE_UNBEKANNT = ' + JSON.stringify(SOHLE_UNBEKANNT) + ', SOHLE_RAND = ' + SOHLE_RAND + ';\n' + sohleZwischen + '\n' + sohleRechnen
+      + '\nonmessage = e => { const a = e.data; sohleRechnen(a.d, a.S, a.m, a.R, a.bezug, a.stufen); postMessage({nr: a.nr, d: a.d}, [a.d.buffer]); };';
+    const url = URL.createObjectURL(new Blob([text], {type: 'text/javascript'}));
+    sohleHelfer = [0, 1].map(() => {
+      const w = new Worker(url);
+      w.onmessage = e => { const a = sohleAuftraege.get(e.data.nr); sohleAuftraege.delete(e.data.nr); if (a) a.ok(e.data.d); };
+      w.onerror = sohleHelferAus;
+      return w;
+    });
+  } catch(e) { sohleHelfer = []; }
+  return sohleHelfer;
+}
+async function sohleFaerben(g, S, m, ort){
+  // Wasserspiegel alle 32 Bildpunkte bestimmen, das reicht
+  const R = 32, bezug = [], pegel = sohleMitPegel() ? sohlePegel() : null, stufen = sohleFarben();
+  for (let y = 0; y < S; y += R) for (let x = 0; x < S; x += R) bezug.push(sohleBezug(...ort((x + R / 2) / S, (y + R / 2) / S), pegel));
+  const daten = g.getImageData(0, 0, S, S), helfer = sohleHelferAn();
+  if (helfer.length){
+    try {
+      const nr = ++sohleHelferNr, d = new Uint8ClampedArray(daten.data);
+      const fertig = await new Promise((ok, nein) => { sohleAuftraege.set(nr, {ok, nein}); helfer[nr % helfer.length].postMessage({nr, d, S, m, R, bezug, stufen}, [d.buffer]); });
+      g.putImageData(new ImageData(fertig, S, S), 0, 0);
+      return;
+    } catch(e) { sohleHelferAus(); }
+  }
+  sohleRechnen(daten.data, S, m, R, bezug, stufen);
   g.putImageData(daten, 0, 0);
 }
+// Ein Bild vom Dienst holen: höchstens 20 s warten, bei einem Fehler noch zweimal probieren
+async function sohleHolen(url, signal){
+  for (let n = 0; ; n++){
+    const stopp = new AbortController(), weg = () => stopp.abort(), uhr = setTimeout(weg, 20000);
+    if (signal){ if (signal.aborted) weg(); else signal.addEventListener('abort', weg); }
+    try {
+      const antwort = await fetch(url, {signal: stopp.signal}), blob = await antwort.blob();
+      if (!antwort.ok || !blob.type.startsWith('image')) throw new Error('Sohle: keine Kachel');
+      return await createImageBitmap(blob);
+    } catch(e) {
+      if (n >= 2 || (signal && signal.aborted)) throw e;
+    } finally { clearTimeout(uhr); if (signal) signal.removeEventListener('abort', weg); }
+    await new Promise(f => setTimeout(f, 1500 * (n + 1)));
+  }
+}
+// Fertige Kacheln merken: 2D und 3D teilen sie sich, und nach einem Fehler muss nur das Fehlende neu geholt werden
+const SOHLE_MERKEN = 40, sohleFertig = new Map();
+let sohleOffen = 0, sohleFehlt = false, sohleNochmalUhr = null;
 async function sohleKachel(z, x, y, signal){
+  const name = [z, x, y, sohleStand()].join('/'), da = sohleFertig.get(name);
+  if (da){ sohleFertig.delete(name); sohleFertig.set(name, da); return da; }
+  sohleOffen++; sohleLage();
+  try {
+    const bild = await sohleKachelBauen(z, x, y, signal);
+    if (sohleAchse()) sohleFertig.set(name, bild);
+    if (sohleFertig.size > SOHLE_MERKEN) sohleFertig.delete(sohleFertig.keys().next().value);
+    return bild;
+  } catch(e) {
+    if (!(signal && signal.aborted)){
+      sohleFehlt = true;
+      if (!sohleNochmalUhr) sohleNochmalUhr = setTimeout(sohleNochmal, 20000);
+    }
+    throw e;
+  } finally { sohleOffen--; sohleLage(); }
+}
+// Die Karten holen eine fehlgeschlagene Kachel nicht von selbst neu
+function sohleNochmal(){
+  clearTimeout(sohleNochmalUhr); sohleNochmalUhr = null;
+  if (!sohleFehlt) return;
+  sohleFehlt = false;
+  if (sohleAn()) sohleNeuZeichnen();
+  sohleLage();
+}
+window.addEventListener('online', sohleNochmal);
+function sohleNeuZeichnen(){
+  if (karte && sohleSchicht && karte.hasLayer(sohleSchicht)) sohleSchicht.redraw();
+  if (drei && drei.getLayer('sohle')){ drei.removeLayer('sohle'); drei.removeSource('sohle'); dreiSohle(); }
+}
+// Zeile in der Farbskala: lädt gerade oder kommt nicht
+function sohleLage(){
+  const el = $('sohle_lage'); if (!el) return;
+  const text = sohleFehlt ? 'Sohle lädt nicht, neuer Versuch …' : sohleOffen ? 'Sohle lädt …' : '';
+  if (el.dataset.lage !== text){ el.dataset.lage = text; el.textContent = text ? tr(text) : ''; }
+  el.hidden = !text;
+}
+async function sohleKachelBauen(z, x, y, signal){
   const S = SOHLE_PX, n = 2 ** z, lo = i => i / n * 360 - 180, la = i => Math.atan(Math.sinh(Math.PI * (1 - 2 * i / n))) * 180 / Math.PI;
   const bild = document.createElement('canvas'); bild.width = bild.height = S;
   // Rundum etwas Rand mitrechnen, sonst entstehen durch das Glätten Kanten zwischen den Kacheln
@@ -3477,14 +3571,10 @@ async function sohleKachel(z, x, y, signal){
   const B = Math.round((o - w) / m), H = Math.round((h - s) / m);
   for (let i = 0; i < 40 && !sohleAchse(); i++) await new Promise(f => setTimeout(f, 250));   // Netz oder Kilometertafeln laden noch
   // Relief und Höhenlinien getrennt holen, sonst verfälschen die Linien die Farben
-  const hole = async (ebene, stil) => {
-    const antwort = await fetch(SOHLE_URL + '?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + ebene + '&STYLES=' + stil + '&CRS=EPSG:25832&BBOX='
-      + [w, s, o, h].map(v => v.toFixed(2)).join(',') + '&WIDTH=' + B + '&HEIGHT=' + H + '&FORMAT=image/png&TRANSPARENT=true', {signal});
-    const blob = await antwort.blob();
-    if (!antwort.ok || !blob.type.startsWith('image')) throw new Error('Sohle: keine Kachel');
-    return createImageBitmap(blob);
-  };
+  const hole = (ebene, stil) => sohleHolen(SOHLE_URL + '?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + ebene + '&STYLES=' + stil + '&CRS=EPSG:25832&BBOX='
+      + [w, s, o, h].map(v => v.toFixed(2)).join(',') + '&WIDTH=' + B + '&HEIGHT=' + H + '&FORMAT=image/png&TRANSPARENT=true', signal);
   const [roh, linien] = await Promise.all([hole('Relief', ''), hole('ContourLine', 'Hoehenlinien').catch(() => null)]);
+  if (signal && signal.aborted) throw new DOMException('abgebrochen', 'AbortError');   // schon aus dem Bild: nicht mehr einfärben
   const px = e => [(e[0] - w) / (o - w) * B, (h - e[1]) / (h - s) * H];
   const p0 = px(nw), p1 = px(no), p2 = px(sw);
   const a = (p1[0] - p0[0]) / T, b = (p1[1] - p0[1]) / T, c = (p2[0] - p0[0]) / T, d = (p2[1] - p0[1]) / T, det = a * d - b * c;
@@ -3493,7 +3583,7 @@ async function sohleKachel(z, x, y, signal){
   g.setTransform(d / det, -b / det, -c / det, a / det, (c * p0[1] - d * p0[0]) / det, (b * p0[0] - a * p0[1]) / det);
   g.drawImage(roh, 0, 0);
   if (roh.close) roh.close();
-  sohleFaerben(g, T, m, (fx, fy) => [la(y0 + fy * T / S), lo(x0 + fx * T / S)]);
+  await sohleFaerben(g, T, m, (fx, fy) => [la(y0 + fy * T / S), lo(x0 + fx * T / S)]);
   if (linien){ g.globalAlpha = 0.5; g.drawImage(linien, 0, 0); g.globalAlpha = 1; if (linien.close) linien.close(); }
   const f = bild.getContext('2d');
   f.drawImage(gross, -SOHLE_RAND, -SOHLE_RAND);
@@ -3518,7 +3608,8 @@ function zeigeSohleSkala(){
     + '<div class="zahlen">' + (tg ? [bedarf, bedarf + 1, bedarf + 2] : [1.5, 2.5, 3.2, 4.5]).map(t => '<i style="left:' + ort(t) + '">' + t.toFixed(tg ? 2 : 1).replace('.', ',') + (t === (tg ? bedarf + 2 : 4.5) ? ' m' : '') + '</i>').join('') + '</div>'
     + (tg ? '<div>Dein Tiefgang: <b>' + sohleTiefgangText() + ' m</b></div><div class="stufen"><span>flach</span><span>knapp</span><span>reicht</span></div>'
       + (Date.now() - tg.zeit > 864e5 ? '<div><b>Eingabe vom ' + new Date(tg.zeit).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'}) + '</b></div>' : '') : '')
-    + '<div>geschätzt, ±1 m</div><div>Nicht zum Navigieren</div>';
+    + '<div>geschätzt, ±1 m</div><div>Nicht zum Navigieren</div><div id="sohle_lage" translate="no" style="font-weight:700;color:#b04a00" hidden></div>';
+  sohleLage();
   const panel = $('fahrpanel');
   if (panel && !sohlePanelWacht && window.ResizeObserver){
     // Die Anzeige oben ist je nach Inhalt verschieden hoch, die Skala rutscht mit
@@ -3538,14 +3629,13 @@ function sohleNeuerPegel(){
   const stand = sohleStand();
   if (stand === sohlePegelStand) return;
   sohlePegelStand = stand;
-  if (karte && sohleSchicht && karte.hasLayer(sohleSchicht)) sohleSchicht.redraw();
-  if (drei && drei.getLayer('sohle')){ drei.removeLayer('sohle'); drei.removeSource('sohle'); dreiSohle(); }
+  sohleNeuZeichnen();
 }
 // 2D-Karte
 function baueSohle(){
   const Sohle = L.GridLayer.extend({createTile(k, fertig){
     const box = document.createElement('div');
-    sohleKachel(k.z, k.x, k.y).then(b => { b.style.width = b.style.height = '100%'; box.appendChild(b); fertig(null, box); }).catch(e => fertig(e, box));
+    sohleKachel(k.z, k.x, k.y).then(q => { const b = document.createElement('canvas'); b.width = b.height = SOHLE_PX; b.getContext('2d').drawImage(q, 0, 0); b.style.width = b.style.height = '100%'; box.appendChild(b); fertig(null, box); }).catch(e => fertig(e, box));
     return box;
   }});
   return new Sohle({minZoom: SOHLE_VON, maxZoom: 18, maxNativeZoom: SOHLE_BIS, zIndex: 13, opacity: 0.85, bounds: SOHLE_GRENZEN});
@@ -3579,7 +3669,7 @@ function wechsleSohle(){
   const neu = !sohleAn(); ls.set('sohle', neu);
   if (neu) sohlePegelStand = sohleStand();
   zeigeSohleSkala();
-  dreiSohle();
+  dreiSohle(); dreiHimmel();
   if (!karte || !sohleSchicht) return;
   if (neu) sohleSchicht.addTo(karte); else karte.removeLayer(sohleSchicht);
   if (typeof meldung === 'function') meldung(neu ? 'Flusssohle eingeschaltet – bitte reinzoomen. Tiefen geschätzt, nicht zum Navigieren' : 'Flusssohle ausgeblendet');
@@ -3802,7 +3892,8 @@ function dreiHimmel(){
   } else {
     dreiSchiffLicht = 1;   // hier dunkelt der Filter das Schiff mit ab
     // Karte (gezeichnet): ganzes Bild abdunkeln
-    drei.getCanvas().style.filter = hell < 1 ? 'brightness(' + hell.toFixed(2) + ')' : '';
+    const h = sohleAn() ? Math.max(hell, 0.55) : hell;   // mit Sohle nicht ganz so dunkel, sonst sind die Tiefenfarben nachts kaum zu unterscheiden
+    drei.getCanvas().style.filter = h < 1 ? 'brightness(' + h.toFixed(2) + ')' : '';
   }
 }
 const DREI_HELLIGKEIT = {tag: 1, daemmerung: 0.6, nacht: 0.4};
