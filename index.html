@@ -233,7 +233,7 @@
     <label>Von</label><select id="r_von" translate="no"></select><input id="r_vonkm" inputmode="decimal" placeholder="oder Rhein-km eintippen">
     <div style="text-align:center"><button id="r_hier" style="font-size:16px;padding:8px 12px">📍 Aktuelle Position als Start</button></div>
     <label>Nach</label><select id="r_nach" translate="no"></select><input id="r_nachkm" inputmode="decimal" placeholder="oder Rhein-km eintippen">
-    <label>Sicherheitsabstand unter dem Kiel (m)</label><input id="r_kiel" inputmode="decimal" value="0,30">
+    <label>Sicherheitsabstand unter dem Kiel (m)</label><input id="r_kiel" inputmode="decimal" value="0,20">
     <div id="nlblock" hidden><label>Fahrrinnentiefe Niederlande/Belgien (m) – nur Ersatz: Bei Niedrigwasser nimmt die App automatisch die Minst Gepeilde Diepte der Waal von Rijkswaterstaat. Standard 3,00</label><input id="r_nltiefe" inputmode="decimal" placeholder="z. B. 3,10"></div>
     <details style="margin-top:10px"><summary style="font-size:16px">Erfahrungswerte (cm auf den Pegel = Abladetiefe)</summary>
       <div id="erfliste"></div>
@@ -2174,7 +2174,7 @@ async function berechneFahrt(){
   letzteBerechnung = null;
   const a = await ortLage('r_von'), b = await ortLage('r_nach');
   if (!a || !b){ $('r_ergebnis').textContent = ''; alert('Bitte bei „Von“ und „Nach“ einen Ort wählen oder einen Rheinkilometer eintippen.'); return; }
-  let kiel = zahl($('r_kiel').value); if (isNaN(kiel) || kiel < 0) kiel = 0.30;
+  let kiel = zahl($('r_kiel').value); if (isNaN(kiel) || kiel < 0) kiel = 0.20;
 
   // Strecke: entlang der Fahrwasser-Linie, sonst nach Rhein-km
   let strecke = null, wie = '', ri = null;
