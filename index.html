@@ -3836,7 +3836,12 @@ function dreiZeichenNah(sofort){
   if (!sofort && dreiZeichenOrt && dreiZeichenOrt.v === netzVersion && distanz(la, lo, dreiZeichenOrt.la, dreiZeichenOrt.lo) < 100) return;
   dreiZeichenOrt = {la, lo, v: netzVersion};
   const mitNetz = !!(netz && netz.routenM);
-  const weg = (a, o) => { const k = naechsterKnoten(a, o); return k.d < 1000 ? netz.routenM[k.i] : null; };
+  // Auf dem Rhein die dichte Achse nehmen. Im übrigen Netz liegen Punkte teils weit auseinander, dort zählt sonst nur der Luftweg.
+  const achse = mitNetz ? sohleAchse() : null;
+  const weg = (a, o) => {
+    const p = achse && achse.naechster(a, o); if (p && p.d < 600) return p.weg * 1000;
+    const k = naechsterKnoten(a, o); return k.d < 250 ? netz.routenM[k.i] : null;
+  };
   const hier = mitNetz ? weg(la, lo) : null, dLa = DREI_ZEICHEN_M / 111000;
   const nah = dreiZeichenListe.filter(f => {
     const [o, a] = f.geometry.coordinates;
