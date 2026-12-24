@@ -152,37 +152,60 @@ function schiffZusammenfassen(THREE, S){
   });
   return aus;
 }
-// Schraubenwasser und Bugwelle: eine Fläche auf dem Wasser, Schaum wandert nach achtern.
-// kraft 0 (steht) bis 1 (volle Fahrt) bestimmt Länge, Breite und Deckkraft; hell = Tageslicht.
+// Schraubenwasser und Bugwelle: ein Band auf dem Wasser, Schaum wandert nach achtern. Hinter dem Schiff folgt das Band
+// dem gefahrenen Weg (biegen()). kraft 0 (steht) bis 1 (volle Fahrt) bestimmt Länge, Breite und Deckkraft; hell = Tageslicht.
 function baueSchaum(THREE){
-  const L = 250, B = 70, X = 62;   // Fläche von 62 m vor bis 188 m hinter die Schiffsmitte
-  const mat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  const VORN = 64, HINTEN = -400, HALB = 32, N = 116;
+  const mat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, extensions: {derivatives: true},
     uniforms: {zeit: {value: 0}, kraft: {value: 0}, hell: {value: 1}},
-    vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    vertexShader: 'attribute vec2 lage; varying vec2 p; void main(){ p = lage; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `precision highp float; varying vec2 p; uniform float zeit, kraft, hell;
-      float z(vec2 a){ return fract(sin(dot(a, vec2(12.9898, 78.233))) * 43758.5453); }
-      float r(vec2 a){ vec2 i = floor(a), f = fract(a); f = f * f * (3.0 - 2.0 * f); return mix(mix(z(i), z(i + vec2(1, 0)), f.x), mix(z(i + vec2(0, 1)), z(i + vec2(1, 1)), f.x), f.y); }
+      float zufall(vec2 a){ vec3 q = fract(vec3(a.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float rausch(vec2 a){ vec2 i = floor(a), f = fract(a); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+        return mix(mix(zufall(i), zufall(i + vec2(1, 0)), f.x), mix(zufall(i + vec2(0, 1)), zufall(i + vec2(1, 1)), f.x), f.y); }
+      // Mehrere Lagen Rauschen; Lagen, die feiner als ein Bildpunkt wären, blenden weich aus (kein Flimmern, keine Klötzchen)
+      float wolke(vec2 a, float fein){ float w = 0.0, g = 0.5, n = 0.0; mat2 d = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 5; i++){ float da = 1.0 - smoothstep(0.35, 0.9, fein); w += g * mix(0.5, rausch(a), da); n += g; a = d * a * 2.03 + 17.1; fein *= 2.03; g *= 0.55; } return w / n; }
       void main(){
-        float a = 0.0, s = abs(p.y);
+        float a = 0.0, s = abs(p.y), x = p.x + zeit;    // x wandert mit dem Schaum
+        float punkt = max(length(dFdx(p)), length(dFdy(p)));
         float hinten = -53.0 - p.x;
-        if (hinten > 0.0){                              // Schraubenwasser
-          float lang = 25.0 + 105.0 * kraft, t = hinten / lang;
-          float breit = 3.6 + hinten * 0.05 + 1.2 * kraft;
-          float kante = 1.0 - smoothstep(breit * 0.55, breit, s + (r(vec2(p.x * 0.25 + zeit * 0.25, p.y * 0.4)) - 0.5) * 2.2);
-          float schaum = r(vec2(p.x * 0.35 + zeit, p.y * 1.3)) * 0.6 + r(vec2(p.x * 1.1 + zeit * 3.0, p.y * 2.6)) * 0.4;
-          a = kante * smoothstep(0.28, 0.72, schaum + 0.22 * (1.0 - t)) * (1.0 - smoothstep(0.35, 1.0, t)) * (0.25 + 0.65 * kraft) * smoothstep(0.0, 2.0, hinten + 1.0);
+        if (hinten > -1.5){                             // Schraubenwasser
+          float h = max(hinten, 0.0), lang = 35.0 + 300.0 * kraft * (0.45 + 0.55 * kraft), t = h / lang;
+          float breit = 3.4 + 1.4 * kraft + 7.0 * (1.0 - exp(-h / 90.0)) + h * 0.012;
+          vec2 q = vec2(x * 0.16, p.y * 0.34);
+          vec2 zieh = vec2(wolke(q + 3.7, punkt * 0.34), wolke(q + 9.2, punkt * 0.34)) - 0.5;      // Wirbel verziehen das Muster
+          float schaum = wolke(vec2(x * 0.22, p.y * 0.5) + zieh * 2.6, punkt * 0.5);
+          float rand = s + zieh.y * (2.0 + 0.10 * breit * 5.0);
+          float kante = 1.0 - smoothstep(breit * 0.45, breit * 1.08, rand);
+          float kern = exp(-pow(p.y / (1.6 + 0.02 * h), 2.0)) * exp(-h / (18.0 + 50.0 * kraft));   // helle Spur direkt hinter der Schraube
+          float dichte = smoothstep(0.34 + 0.20 * t, 0.70 + 0.12 * t, schaum + 0.16 * (1.0 - t));
+          a = kante * (dichte * 0.85 + 0.12) * pow(max(0.0, 1.0 - t), 1.25) * (0.35 + 0.6 * kraft);
+          a = max(a, kern * (0.45 + 0.4 * kraft) * (0.7 + 0.3 * schaum)) * smoothstep(-1.5, 1.0, hinten);
         }
-        float vorn = 52.0 - p.x;                        // Bugwelle: schmaler Saum am Bug, läuft schräg weg
-        if (vorn > -2.0 && vorn < 75.0){
-          float rumpf = 5.7 * pow(clamp(vorn / 13.0, 0.0, 1.0), 0.6), ab = rumpf + 0.6 + vorn * 0.2;
-          float saum = 1.0 - smoothstep(0.0, 1.7 + vorn * 0.06, abs(s - ab));
-          float k = saum * (0.6 + 0.4 * r(vec2(p.x * 0.8 + zeit * 2.0, s * 1.5))) * (1.0 - smoothstep(10.0, 28.0 + 45.0 * kraft, vorn)) * smoothstep(-2.0, 1.0, vorn);
-          a = max(a, k * (0.4 + 0.6 * kraft));
+        float vorn = 52.0 - p.x;                        // Bugwelle: läuft schräg vom Rumpf weg
+        if (vorn > -3.0 && vorn < 85.0){
+          float rumpf = 5.7 * pow(clamp(vorn / 13.0, 0.0, 1.0), 0.6), ab = rumpf + 0.6 + max(vorn, 0.0) * 0.2, breite = 1.7 + max(vorn, 0.0) * 0.06;
+          float muster = wolke(vec2(x * 0.3, (s - ab) * 0.6) + vec2(0.0, p.y > 0.0 ? 0.0 : 40.0), punkt * 0.6);
+          float ort = (s - ab + (muster - 0.5) * breite * 0.9) / breite;
+          float saum = exp(-ort * ort * 2.6) * (0.55 + 0.6 * smoothstep(0.3, 0.7, muster));
+          a = max(a, saum * (1.0 - smoothstep(10.0, 30.0 + 50.0 * kraft, vorn)) * smoothstep(-3.0, 1.5, vorn) * (0.4 + 0.55 * kraft));
         }
-        gl_FragColor = vec4(vec3(0.93, 0.97, 1.0) * hell, a * smoothstep(0.0, 0.08, kraft));
+        gl_FragColor = vec4(mix(vec3(0.80, 0.90, 0.97), vec3(1.0), clamp(a * 1.3, 0.0, 1.0)) * hell, clamp(a, 0.0, 0.95) * smoothstep(0.0, 0.08, kraft));
       }`});
-  const g = new THREE.PlaneGeometry(L, B); g.rotateX(-Math.PI / 2); g.translate(X - L / 2, 0.06, 0);
-  const o = new THREE.Mesh(g, mat); o.renderOrder = 2; return o;
+  const ort = new Float32Array((N + 1) * 6), lage = new Float32Array((N + 1) * 4), idx = [], xs = [];
+  for (let i = 0; i <= N; i++){ xs.push(VORN + (HINTEN - VORN) * i / N); lage.set([xs[i], -HALB, xs[i], HALB], i * 4); if (i < N){ const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(ort, 3)); g.setAttribute('lage', new THREE.BufferAttribute(lage, 2)); g.setIndex(idx);
+  const o = new THREE.Mesh(g, mat); o.renderOrder = 2; o.frustumCulled = false;
+  // mitte(x) liefert für eine Stelle hinter dem Schiff [x, z] der Bandmitte in Schiffsmaßen
+  o.userData.biegen = mitte => {
+    const m = xs.map(mitte);
+    m.forEach((q, i) => { const v = m[Math.max(0, i - 1)], h = m[Math.min(N, i + 1)], l = Math.hypot(v[0] - h[0], v[1] - h[1]) || 1, nx = -(v[1] - h[1]) / l, nz = (v[0] - h[0]) / l;
+      ort.set([q[0] - nx * HALB, 0.06, q[1] - nz * HALB, q[0] + nx * HALB, 0.06, q[1] + nz * HALB], i * 6); });
+    g.attributes.position.needsUpdate = true;
+  };
+  o.userData.biegen(x => [x, 0]);
+  return o;
 }
 // Lichter in Schiffsmaßen: [x, y, z, Farbe, von, bis] – von/bis = sichtbar bei dieser Seitenpeilung (Grad, 0 = voraus, + = Steuerbord)
 const SCHIFF_LICHTER = {

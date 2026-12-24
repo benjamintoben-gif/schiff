@@ -3945,14 +3945,44 @@ function dreiSchiffOrt(){
 }
 function dreiSchiffSichtbar(){ return !!(dreiModell && drei && drei.getLayer('schiff3d') && dreiHatModell() && drei.getZoom() >= DREI_SCHIFF_ZOOM); }
 function dreiSchiffSteht(){ return aktuelleKmh === 0 || (!dreiIst && !aktuelleKmh); }   // vor Anker, festgemacht oder nur am Startpunkt gezeigt
+// Gefahrener Weg der letzten 450 m, neuester Punkt zuletzt: [Breite, Länge]
+let dreiSpur = [];
+function dreiSpurMerken(){
+  const l = dreiSpur[dreiSpur.length - 1], d = l ? distanz(l[0], l[1], dreiIst.la, dreiIst.lo) : 99;
+  if (d < 4) return;
+  if (l && d > 300) dreiSpur = [];   // Sprung, z. B. nach einer Pause
+  dreiSpur.push([dreiIst.la, dreiIst.lo]); if (dreiSpur.length > 115) dreiSpur.shift();
+}
+// Heckwasser entlang des gefahrenen Wegs legen (in Schiffsmaßen: x voraus, z nach Steuerbord)
+function dreiSpurBiegen(M, o){
+  const w = o.kurs * Math.PI / 180, si = Math.sin(w), co = Math.cos(w), mLo = 111195 * Math.cos(o.la * Math.PI / 180), P = [[DREI_GPS_X, 0, 0]];
+  if (dreiIst) for (let i = dreiSpur.length - 1; i >= 0; i--){
+    const e = (dreiSpur[i][1] - o.lo) * mLo, n = (dreiSpur[i][0] - o.la) * 111195, x = DREI_GPS_X + e * si + n * co, z = e * co - n * si, v = P[P.length - 1], d = Math.hypot(x - v[0], z - v[1]);
+    if (d > 1) P.push([x, z, v[2] + d]);
+  }
+  // weich machen, damit GPS-Wackler keine Knicke geben
+  const Q = P.map((q, i) => { const k = Math.min(4, i, P.length - 1 - i); let x = 0, z = 0; for (let j = i - k; j <= i + k; j++){ x += P[j][0]; z += P[j][1]; } return [x / (2 * k + 1), z / (2 * k + 1), q[2]]; });
+  const e = Q[Q.length - 1], e0 = Q[Math.max(0, Q.length - 6)], el = Math.hypot(e[0] - e0[0], e[1] - e0[1]), rx = el > 5 ? (e[0] - e0[0]) / el : -1, rz = el > 5 ? (e[1] - e0[1]) / el : 0;
+  let i = 1;
+  M.schaum.userData.biegen(x => {
+    const D = DREI_GPS_X - x; if (D <= 0) return [x, 0];
+    while (i < Q.length - 1 && Q[i][2] < D) i++;
+    let q;
+    if (Q.length < 2 || D >= e[2]) q = [e[0] + rx * (D - e[2]), e[1] + rz * (D - e[2])];
+    else { const a = Q[i - 1], b = Q[i], f = (D - a[2]) / ((b[2] - a[2]) || 1); q = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+    const t = Math.min(1, Math.max(0, (D - 14) / 60)), g = t * t * (3 - 2 * t);   // direkt am Heck gerade, dahinter der gefahrene Weg
+    return [x + (q[0] - x) * g, q[1] * g];
+  });
+}
 // Schraubenwasser und Bugwelle folgen dem gemessenen Tempo: 0 = steht, 1 = ab 18 km/h
-function dreiSchaum(M){
+function dreiSchaum(M, o){
   const jetzt = performance.now(), dt = Math.min((jetzt - dreiSchaumUhr) / 1000, 0.5); dreiSchaumUhr = jetzt;
   const v = aktuelleKmh || 0, soll = v < 1 ? 0 : Math.min(1, 0.1 + 0.9 * (v - 1) / 17);
   dreiSchaumKraft += (soll - dreiSchaumKraft) * (1 - Math.exp(-dt / 2)); if (!soll && dreiSchaumKraft < 0.01) dreiSchaumKraft = 0;
-  dreiSchaumZeit = (dreiSchaumZeit + dt * (0.4 + v * 0.09)) % 1000;
+  dreiSchaumZeit = (dreiSchaumZeit + dt * v / 3.6) % 4000;   // der Schaum bleibt auf dem Wasser liegen, das Schiff fährt weiter
   const u = M.schaum.material.uniforms; u.zeit.value = dreiSchaumZeit; u.kraft.value = dreiSchaumKraft; u.hell.value = Math.max(0.3, dreiSchiffLicht);
   M.schaum.visible = dreiSchaumKraft > 0;
+  if (M.schaum.visible) dreiSpurBiegen(M, o);
   if (M.schaum.visible && !dreiSchiffTakt) dreiSchiffTakt = setTimeout(() => { dreiSchiffTakt = null; if (drei && dreiAn && !document.hidden) drei.triggerRepaint(); }, 50);   // etwa 20 Bilder je Sekunde, im Stand keine
 }
 // Lichter liegen als eigenes Bild über der Karte, damit die Nachtabdunklung sie nicht mit abdunkelt
@@ -4004,7 +4034,7 @@ async function dreiSchiffEbene(){
       const hoch = (drei.getTerrain() && drei.queryTerrainElevation([o.lo, o.la])) || 0;   // Höhe des Wassers im Geländemodell
       const dunkel = dreiTageszeit() !== 'tag', deck = dunkel && dreiSchiffSteht();   // steht das Schiff nachts, ist das Deck beleuchtet
       M.himmel.intensity = 0.8 * dreiSchiffLicht * (deck ? 1.7 : 1); M.sonne.intensity = 0.85 * dreiSchiffLicht * (deck ? 1.7 : 1);
-      dreiSchaum(M);
+      dreiSchaum(M, o);
       M.dreh.rotation.y = (90 - o.kurs) * Math.PI / 180;
       M.kamera.projectionMatrix = new THREE.Matrix4().fromArray(a.defaultProjectionData.mainMatrix)
         .multiply(new THREE.Matrix4().makeTranslation(c.x, c.y, hoch * s).scale(new THREE.Vector3(s, -s, s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
@@ -4064,7 +4094,7 @@ function dreiSchleifeStarten(){
       dreiIst.la += dLa * fPos; dreiIst.lo += dLo * fPos;
       dreiIst.kurs = (dreiIst.kurs + dK * fKurs + 360) % 360;
       if (dreiMarker) dreiMarker.setLngLat([dreiIst.lo, dreiIst.la]).setRotation(dreiIst.kurs);
-      if (dreiModell) drei.triggerRepaint();
+      if (dreiModell){ dreiSpurMerken(); drei.triggerRepaint(); }
       if (dreiFolgen && !dreiFinger && jetzt >= dreiFlugBis) drei.jumpTo({center: [dreiIst.lo, dreiIst.la], bearing: dreiIst.kurs, padding: {top: dreiOben(), bottom: 0, left: 0, right: 0}});
     }
     dreiSchleife = ruhig ? null : requestAnimationFrame(schritt);   // steht alles, schläft die Schleife bis zum nächsten GPS-Punkt
@@ -4117,6 +4147,7 @@ async function dreiEin(){
   if (!drei){
     const m = karte.getCenter();
     drei = new maplibregl.Map({container: box, style: dreiStil(), center: [m.lng, m.lat], zoom: Math.max(karte.getZoom(), 13), pitch: DREI_NEIGUNG, maxPitch: 85,
+      canvasContextAttributes: {antialias: true},   // glatte Kanten am Schiff
       attributionControl: {compact: true}});
     drei.on('style.load', dreiEbenen);
     // Quellenangabe zugeklappt (ⓘ antippen zeigt sie); volle Angaben unter „Impressum, Datenschutz & Quellen“
