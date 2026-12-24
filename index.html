@@ -174,11 +174,11 @@
     <button id="sprachbef" class="rundknopf" type="button" aria-label="Sprachbefehl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
   </header>
   <button id="installieren" hidden class="gelb">📲 Als App installieren</button>
-
-  <section class="bereich" data-bereich="karte">
   <div class="kasten" id="fl_hinweis" hidden><h2>Fahrlinien gemeinsam verbessern</h2>
     <p style="margin:0 0 8px">Die App zeichnet deine gefahrenen Wege auf und schickt sie an einen gemeinsamen Speicher, auch schon aufgezeichnete Fahrten. Daraus entstehen Fahrlinien für alle, die die App nutzen, und mit jeder Fahrt werden sie besser. Gesendet werden Weg, Fahrtrichtung und Wasserstand, kein Name, kein Schiff und keine Uhrzeit. Mehr dazu unter Datenschutz.</p>
     <button id="fl_ok" class="haupt-knopf">Verstanden</button></div>
+
+  <section class="bereich" data-bereich="karte">
   <details class="kasten" id="kartenkasten" open><summary>Karte</summary>
     <div id="karte" style="height:55vh;min-height:300px;border-radius:8px;background:#0c1824"></div>
     <div id="fahrpanel" hidden>
@@ -225,7 +225,7 @@
     <div class="klein" style="margin-top:6px">Zusätzlich auf der Karte: Knopf „⚓ ENC“ blendet die amtliche Binnenschifffahrtskarte (Inland ENC der WSV) ein. Nur Deutschland, nur zur Übersicht.</div>
     <div class="klein" style="margin-top:6px">Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Farben: geschätzte Wassertiefe beim heutigen Pegel. Rot = bis 1,50 m oder trocken, orange = etwa 2,50 m, gelb = bis 3,20 m, grün = ab 3,20 m, blau = etwa ab 4,50 m, grau = keine Angabe. Ohne aktuelle Pegel gilt der Gleichwertige Wasserstand (GlW), das steht dann an der Skala. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m). Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.</div>
   </details>
-  <div class="klein" id="k_legende">Blauer Punkt = dein Standort (erst nach „Start“). Grün = Bunkerstationen, orange Linie = berechnete Strecke. Karte: OpenStreetMap, Seezeichen: OpenSeaMap. Nur zur Übersicht – maßgeblich bleibt Inland-ECDIS.<br>Fahrlinien aus den Fahrten aller Nutzer: rot = Bergfahrt, grün = Talfahrt, gestrichelt = weniger als 10 Fahrten. Sie zeigen nur, wo andere Schiffe fahren, nicht ob es heute für dein Schiff tief genug ist. Nicht zum Navigieren.<br><span id="fl_stand"></span></div>
+  <div class="klein" id="k_legende">Blauer Punkt = dein Standort (erst nach „Start“). Grün = Bunkerstationen, orange Linie = berechnete Strecke. Karte: OpenStreetMap, Seezeichen: OpenSeaMap. Nur zur Übersicht – maßgeblich bleibt Inland-ECDIS.<br>Fahrlinien aus den Fahrten aller Nutzer: rot = Bergfahrt, grün = Talfahrt, gestrichelt = weniger als 10 Fahrten. Sie zeigen nur, wo andere Schiffe fahren, nicht ob es heute für dein Schiff tief genug ist. Nicht zum Navigieren.<br><span id="fl_stand"></span><br><span id="fl_teilen_stand"></span></div>
   </section>
 
   <section class="bereich" data-bereich="fahrt">
@@ -1223,6 +1223,9 @@ Object.assign(UEBERSETZUNG_PL, {
   "Fahrlinien gemeinsam verbessern": "Wspólne ulepszanie linii jazdy",
   "Die App zeichnet deine gefahrenen Wege auf und schickt sie an einen gemeinsamen Speicher, auch schon aufgezeichnete Fahrten. Daraus entstehen Fahrlinien für alle, die die App nutzen, und mit jeder Fahrt werden sie besser. Gesendet werden Weg, Fahrtrichtung und Wasserstand, kein Name, kein Schiff und keine Uhrzeit. Mehr dazu unter Datenschutz.": "Aplikacja zapisuje przebyte trasy i wysyła je do wspólnej pamięci, także rejsy już zapisane. Powstają z nich linie jazdy dla wszystkich użytkowników aplikacji, a z każdym rejsem są coraz lepsze. Wysyłane są trasa, kierunek i stan wody, bez nazwy, bez danych statku i bez godziny. Więcej w ochronie danych.",
   "Verstanden": "Rozumiem",
+  "Teilen mit allen: aus, bitte den Hinweis oben bestätigen": "Udostępnianie wszystkim: wyłączone, potwierdź informację u góry",
+  "Teilen mit allen: an ·": "Udostępnianie wszystkim: włączone ·",
+  "Eigene Fahrten geschickt": "Wysłane własne rejsy",
   "Gespeicherte Fahrten: Berg": "Zapisane rejsy: w górę",
   "· Tal": "· w dół",
   "Fahrlinien aus den Fahrten aller Nutzer: rot = Bergfahrt, grün = Talfahrt, gestrichelt = weniger als 10 Fahrten. Sie zeigen nur, wo andere Schiffe fahren, nicht ob es heute für dein Schiff tief genug ist. Nicht zum Navigieren.": "Linie jazdy z rejsów wszystkich użytkowników: czerwona = w górę rzeki, zielona = w dół rzeki, przerywana = mniej niż 10 rejsów. Pokazują tylko, którędy płyną inne statki, a nie czy dziś jest wystarczająco głęboko dla twojego statku. Nie do nawigacji."
@@ -5048,16 +5051,22 @@ async function flBerechne(fahrten){   // Fahrten einer Richtung, älteste zuerst
 // ----- Gemeinsamer Speicher: fertige Fahrten hinschicken, Fahrten aller Nutzer holen -----
 function flEni(){ return schiff && /^\d{8}$/.test(schiff.eni || '') ? schiff.eni : ''; }   // bleibt auf dem Gerät
 let flTeilt = false;
-async function flTeilen(){
-  const ok = !!ls.get('fl_alle_ok');   // eigener Schlüssel: der frühere Hinweis galt nur für dasselbe Schiff
+// Hinweis über allen Bereichen und Stand unter der Karte
+function flHinweisZeigen(){
+  const ok = !!ls.get('fl_alle_ok');
   $('fl_hinweis').hidden = !schiff || ok;
+  $('fl_teilen_stand').textContent = !schiff ? '' : ok ? 'Teilen mit allen: an · Eigene Fahrten geschickt: ' + (ls.get('fl_geschickt') || 0) : 'Teilen mit allen: aus, bitte den Hinweis oben bestätigen';
+}
+async function flTeilen(){
+  flHinweisZeigen();
+  const ok = !!ls.get('fl_alle_ok');   // eigener Schlüssel: der frühere Hinweis galt nur für dasselbe Schiff
   if (!ok || flTeilt || !navigator.onLine) return;
   flTeilt = true; let neu = 0;
   try {
     for (const x of (await flTun('readonly', l => l.getAll())) || []){
       if (!x.r || x.w || x.alle || x.ungueltig || (flFahrt && x.id === flFahrt.id)) continue;
       const a = await fetch(FL_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s: FL_ALLE, r: x.r, p: x.p, pegel: x.pegel.map(q => [q[0], 0, q[2]])})});
-      if (a.ok){ x.sid = (await a.json()).sid; x.alle = true; neu++; } else if (a.status === 422 || a.status === 413) x.ungueltig = true; else throw new Error(a.status);
+      if (a.ok){ x.sid = (await a.json()).sid; x.alle = true; neu++; ls.set('fl_geschickt', (ls.get('fl_geschickt') || 0) + 1); flHinweisZeigen(); } else if (a.status === 422 || a.status === 413) x.ungueltig = true; else throw new Error(a.status);
       await flTun('readwrite', l => l.put(x));
     }
     let mehr = true;
@@ -5151,6 +5160,7 @@ setInterval(() => {
     if (l && l.w && !flFahrt && Date.now() - l.ende < FL_PAUSE_MS) flFahrt = l;
     for (const x of alle) if (x.w && x !== flFahrt) await flWeglegen(x);   // beim letzten Mal nicht zu Ende gespeichert
   } catch(e) {}
+  flHinweisZeigen();
   flRechnen().then(flTeilen);
   if (typeof karteFertig !== 'undefined') Promise.resolve(karteFertig).then(() => { flGezeigt = ''; flAnzeigen(); });
 })();
