@@ -3900,9 +3900,11 @@ function dreiRoute(pfad){
   if (drei && dreiAn && !dreiIst){ dreiFolgen = true; dreiKamera(true); }   // ohne GPS: Schiff am Startpunkt zeigen
 }
 // ----- Head-up: Karte dreht sich mit der Fahrtrichtung, Schiff und Kamera gleiten weich nach -----
-// Kurs: liegt das Schiff an der berechneten Strecke, zählt die Richtung der Fahrrinne (ruhig, kein GPS-Zittern).
-// Sonst Kurs aus mindestens 40 m Weg. Danach wird alles weich nachgeführt (Position ca. 1 s, Kurs ca. 3 s).
-const DREI_KURS_WEG_M = 40, DREI_ROUTE_ABSTAND_M = 300, DREI_ROUTE_SICHT_M = 250, DREI_FOLGEN_ZURUECK_MS = 12000;
+// Kurs: gemessen wird der GPS-Kurs (ohne GPS-Kurs die Richtung aus mindestens 20 m Weg), beruhigt über einige Sekunden.
+// An der berechneten Strecke dreht der Kurs in Kurven zusätzlich sofort mit der Fahrrinne mit, die Messung gleicht nur den Rest aus.
+// Danach wird alles weich nachgeführt (Position und Kurs ca. 1 s).
+const DREI_KURS_WEG_M = 20, DREI_KURS_MS = 1, DREI_ROUTE_ABSTAND_M = 300, DREI_ROUTE_SICHT_M = 200, DREI_FOLGEN_ZURUECK_MS = 12000;
+let dreiRinne = null, dreiKursZeit = 0;   // letzte Richtung der Fahrrinne {pfad, kurs} / Zeit der letzten Kursmessung
 let dreiKursBekannt = false, dreiZiel = null, dreiIst = null, dreiSchleife = null, dreiFolgenTimer = null, dreiPolsterZeit = 0, dreiPolster = 0;
 let dreiFinger = false, dreiFlugBis = 0;   // Finger auf der Karte bzw. Kameraflug läuft: Kamera so lange nicht nachführen, jumpTo würde beides abbrechen
 function peilung(la1, lo1, la2, lo2){
@@ -3911,18 +3913,30 @@ function peilung(la1, lo1, la2, lo2){
   return (Math.atan2(y, x) / r + 360) % 360;
 }
 function winkelDiff(a, b){ return ((b - a + 540) % 360) - 180; }   // kürzester Weg von a nach b, -180..180
-// Richtung der Fahrrinne an der Stelle (Strecke ein Stück zurück bis ein Stück voraus)
+// Richtung der Fahrrinne genau querab vom Schiff (Strecke 200 m zurück bis 200 m voraus).
+// Zwischen den Punkten der Linie wird gerechnet, weil sie bis zu 600 m auseinander liegen – sonst springt der Kurs von Punkt zu Punkt.
 function routenKurs(la, lo){
   const p = dreiPfad; if (!p || p.length < 2) return null;
-  let best = -1, bestD = Infinity;
-  for (let i = 0; i < p.length; i++){ const d = distanz(la, lo, p[i][0], p[i][1]); if (d < bestD){ bestD = d; best = i; } }
+  const mLo = 111195 * Math.cos(la * Math.PI / 180);
+  let best = -1, bestT = 0, bestD = Infinity;
+  for (let i = 0; i < p.length - 1; i++){
+    const ax = (p[i][1] - lo) * mLo, ay = (p[i][0] - la) * 111195, bx = (p[i + 1][1] - lo) * mLo - ax, by = (p[i + 1][0] - la) * 111195 - ay, l2 = bx * bx + by * by;
+    const t = l2 ? Math.max(0, Math.min(1, -(ax * bx + ay * by) / l2)) : 0, d = Math.hypot(ax + t * bx, ay + t * by);
+    if (d < bestD){ bestD = d; best = i; bestT = t; }
+  }
   if (bestD > DREI_ROUTE_ABSTAND_M) return null;
-  let i0 = best, i1 = best, w = 0;
-  while (i0 > 0 && w < DREI_ROUTE_SICHT_M){ w += distanz(p[i0][0], p[i0][1], p[i0 - 1][0], p[i0 - 1][1]); i0--; }
-  w = 0;
-  while (i1 < p.length - 1 && w < DREI_ROUTE_SICHT_M){ w += distanz(p[i1][0], p[i1][1], p[i1 + 1][0], p[i1 + 1][1]); i1++; }
-  if (i0 === i1) return null;
-  return peilung(p[i0][0], p[i0][1], p[i1][0], p[i1][1]);
+  const zwischen = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], hier = zwischen(p[best], p[best + 1], bestT);
+  const gehe = (i, s) => {   // von hier aus DREI_ROUTE_SICHT_M weit an der Linie entlang
+    let von = hier, rest = DREI_ROUTE_SICHT_M;
+    for (; i >= 0 && i < p.length; i += s){
+      const d = distanz(von[0], von[1], p[i][0], p[i][1]);
+      if (d >= rest) return zwischen(von, p[i], rest / d);
+      rest -= d; von = p[i];
+    }
+    return von;
+  };
+  const a = gehe(best, -1), b = gehe(best + 1, 1);
+  return distanz(a[0], a[1], b[0], b[1]) < 1 ? null : peilung(a[0], a[1], b[0], b[1]);
 }
 // ----- Eigenes Schiff als 3D-Modell in echter Größe (nur für das Schiff, das nachgebaut ist; alle anderen behalten den Pfeil) -----
 const THREE_VERSION = '0.128.0', DREI_SCHIFF_ZOOM = 15, DREI_SCHIFF_NAH = 16.2;   // darunter Pfeil, weil das Schiff zu klein wird / normale Nähe mit Modell
@@ -4047,21 +4061,27 @@ async function dreiSchiffEbene(){
     }}, drei.getLayer('zeichen') ? 'zeichen' : undefined);
   dreiSchiffPfeil(); drei.triggerRepaint();
 }
-function dreiStandort(la, lo){
-  // Kurs aus der Bewegung, erst ab 40 m Weg (GPS-Zittern dreht die Karte nicht)
-  if (!dreiLetzte) dreiLetzte = [la, lo];
-  let bewegt = null;
-  if (distanz(dreiLetzte[0], dreiLetzte[1], la, lo) >= DREI_KURS_WEG_M){
-    bewegt = peilung(dreiLetzte[0], dreiLetzte[1], la, lo);
-    dreiLetzte = [la, lo];
-  }
+function dreiStandort(la, lo, tempo, gpsKurs, genau){   // tempo in m/s und gpsKurs in Grad, wenn das GPS sie liefert
+  genau = genau || 10;
+  if (!dreiLetzte || genau < dreiLetzte[2] / 2) dreiLetzte = [la, lo, genau];   // grober erster Punkt: ab dem ersten genauen neu messen
+  const jetzt = Date.now(), weg = distanz(dreiLetzte[0], dreiLetzte[1], la, lo);
+  let bewegt = null, anteil = 0.6;
+  if (Number.isFinite(gpsKurs) && tempo >= DREI_KURS_MS){   // im Stand ist der GPS-Kurs Zufall
+    bewegt = gpsKurs; dreiLetzte = [la, lo, genau];
+    anteil = 1 - Math.exp(-Math.min((jetzt - dreiKursZeit) / 1000, 10) / (tempo >= 2 ? 4 : 8));
+  } else if (weg >= Math.max(DREI_KURS_WEG_M, genau + dreiLetzte[2])){ bewegt = peilung(dreiLetzte[0], dreiLetzte[1], la, lo); dreiLetzte = [la, lo, genau]; }
   const rk = routenKurs(la, lo);
   if (rk != null){
-    // Strecke kann in beide Richtungen befahren werden: die Richtung nehmen, die zur Bewegung passt
-    if (bewegt != null) dreiKursBekannt = true;
-    const bezug = bewegt != null ? bewegt : (dreiKursBekannt ? dreiKurs : rk);   // noch keine Bewegung: Richtung der berechneten Fahrt
-    dreiKurs = Math.abs(winkelDiff(bezug, rk)) > 90 ? (rk + 180) % 360 : rk;
-  } else if (bewegt != null){ dreiKurs = bewegt; dreiKursBekannt = true; }
+    if (!dreiKursBekannt) dreiKurs = rk;   // noch keine Bewegung: Richtung der berechneten Fahrt
+    else if (dreiRinne && dreiRinne.pfad === dreiPfad){   // Kurve der Fahrrinne sofort mitdrehen (gilt in beide Fahrtrichtungen)
+      const dreh = winkelDiff(dreiRinne.kurs, rk); if (Math.abs(dreh) < 60) dreiKurs = (dreiKurs + dreh + 360) % 360;
+    }
+  }
+  dreiRinne = rk != null ? {pfad: dreiPfad, kurs: rk} : null;
+  if (bewegt != null){
+    dreiKurs = dreiKursBekannt ? (dreiKurs + winkelDiff(dreiKurs, bewegt) * anteil + 360) % 360 : bewegt;
+    dreiKursBekannt = true; dreiKursZeit = jetzt;
+  }
   dreiZiel = {la, lo, kurs: dreiKurs};
   const erster = !dreiIst; if (erster) dreiIst = {...dreiZiel};
   if (!drei) return;
@@ -4091,7 +4111,7 @@ function dreiSchleifeStarten(){
   const schritt = jetzt => {
     if (!drei || !dreiAn || !dreiZiel || !dreiIst){ dreiSchleife = null; return; }
     const dt = Math.min((jetzt - vorher) / 1000, 0.5); vorher = jetzt;
-    const fPos = 1 - Math.exp(-dt / 1.0), fKurs = 1 - Math.exp(-dt / 3.0);
+    const fPos = 1 - Math.exp(-dt / 1.0), fKurs = 1 - Math.exp(-dt / 1.0);
     const dLa = dreiZiel.la - dreiIst.la, dLo = dreiZiel.lo - dreiIst.lo, dK = winkelDiff(dreiIst.kurs, dreiZiel.kurs);
     const ruhig = Math.abs(dLa) < 2e-7 && Math.abs(dLo) < 2e-7 && Math.abs(dK) < 0.1;
     if (!ruhig){
@@ -4166,7 +4186,7 @@ async function dreiEin(){
     const m = karte.getCenter(); if (!dreiLetzte) drei.jumpTo({center: [m.lng, m.lat]});
   }
   dreiFolgen = true;
-  if (letztePos) dreiStandort(letztePos.latitude, letztePos.longitude);
+  if (letztePos) dreiStandort(letztePos.latitude, letztePos.longitude, letztePos.speed, letztePos.heading, letztePos.accuracy);
   dreiSchiffEbene();   // Schiffsdaten können sich geändert haben
   if (dreiSchiffOrt()) dreiKamera(false);
   return true;
@@ -4214,8 +4234,8 @@ function zeichneOrte(){
       .addTo(ortSchicht);
   });
 }
-function karteStandort(la, lo, genau){
-  dreiStandort(la, lo);
+function karteStandort(la, lo, genau, tempo, gpsKurs){
+  dreiStandort(la, lo, tempo, gpsKurs, genau);
   if (!karte) return;
   if (!posMarker){
     posKreis = L.circle([la, lo], {radius: genau || 20, color: '#4aa3ff', weight: 1, fillOpacity: 0.15}).addTo(karte);
@@ -4652,7 +4672,7 @@ function pruefe(pos){
   const glatt = gpsGlaetten(roh.latitude, roh.longitude, accuracy, pos.timestamp);
   const la = glatt.la, lo = glatt.lo;
   letztePos = {latitude: la, longitude: lo, accuracy, speed: roh.speed, heading: roh.heading};
-  karteStandort(la, lo, accuracy);
+  karteStandort(la, lo, accuracy, roh.speed, roh.heading);
 
   // Alarm bei Annäherung an einen Hinweis-Punkt
   PUNKTE.forEach((p,i)=>{
