@@ -3554,6 +3554,7 @@ function wechsleKartenArt(){
 const DREI_HOEHE = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 const MAPLIBRE_VERSION = '5.24.1';   // ab Version 5 gibt es Himmel und Dunst
 const DREI_NEIGUNG = 78;              // Kamera fast waagerecht: Blick nach vorn bis zum Horizont wie von der Brücke
+const DREI_ZOOM = 16;                 // normale Nähe zum Schiff
 let drei = null, dreiAn = false, dreiFolgen = true, dreiPfad = null, dreiLetzte = null, dreiKurs = 0, dreiMarker = null;
 function ladeMapLibre(){
   return new Promise((ok, fehler)=>{
@@ -3877,6 +3878,7 @@ function dreiRoute(pfad){
 // Sonst Kurs aus mindestens 40 m Weg. Danach wird alles weich nachgeführt (Position ca. 1 s, Kurs ca. 3 s).
 const DREI_KURS_WEG_M = 40, DREI_ROUTE_ABSTAND_M = 300, DREI_ROUTE_SICHT_M = 250, DREI_FOLGEN_ZURUECK_MS = 12000;
 let dreiKursBekannt = false, dreiZiel = null, dreiIst = null, dreiSchleife = null, dreiFolgenTimer = null, dreiPolsterZeit = 0, dreiPolster = 0;
+let dreiFinger = false, dreiFlugBis = 0;   // Finger auf der Karte bzw. Kameraflug läuft: Kamera so lange nicht nachführen, jumpTo würde beides abbrechen
 function peilung(la1, lo1, la2, lo2){
   const r = Math.PI / 180, y = Math.sin((lo2 - lo1) * r) * Math.cos(la2 * r);
   const x = Math.cos(la1 * r) * Math.sin(la2 * r) - Math.sin(la1 * r) * Math.cos(la2 * r) * Math.cos((lo2 - lo1) * r);
@@ -3945,21 +3947,39 @@ function dreiSchleifeStarten(){
       dreiIst.la += dLa * fPos; dreiIst.lo += dLo * fPos;
       dreiIst.kurs = (dreiIst.kurs + dK * fKurs + 360) % 360;
       if (dreiMarker) dreiMarker.setLngLat([dreiIst.lo, dreiIst.la]).setRotation(dreiIst.kurs);
-      if (dreiFolgen) drei.jumpTo({center: [dreiIst.lo, dreiIst.la], bearing: dreiIst.kurs, padding: {top: dreiOben(), bottom: 0, left: 0, right: 0}});
+      if (dreiFolgen && !dreiFinger && jetzt >= dreiFlugBis) drei.jumpTo({center: [dreiIst.lo, dreiIst.la], bearing: dreiIst.kurs, padding: {top: dreiOben(), bottom: 0, left: 0, right: 0}});
     }
     dreiSchleife = ruhig ? null : requestAnimationFrame(schritt);   // steht alles, schläft die Schleife bis zum nächsten GPS-Punkt
   };
   dreiSchleife = requestAnimationFrame(schritt);
 }
-// Nach Verschieben oder Drehen von Hand nach 12 Sekunden automatisch zurück in Fahrtrichtung
+// Nach Zoomen, Verschieben, Drehen oder Neigen von Hand nach 12 Sekunden automatisch zurück zum Schiff.
+// Zoom und Neigung bleiben dabei, wie sie eingestellt wurden; „⌖ Schiff“ stellt die normale Ansicht wieder her.
 function dreiFolgenSpaeter(){
   clearTimeout(dreiFolgenTimer);
-  dreiFolgenTimer = setTimeout(()=>{ if (dreiAn){ dreiFolgen = true; dreiKamera(true); } }, DREI_FOLGEN_ZURUECK_MS);
+  dreiFolgenTimer = setTimeout(()=>{
+    if (dreiFinger) return dreiFolgenSpaeter();
+    if (dreiAn){ dreiFolgen = true; dreiKamera(true, true); }
+  }, DREI_FOLGEN_ZURUECK_MS);
 }
-function dreiKamera(animiert){
+function dreiVonHand(e){
+  if (!e.originalEvent) return;   // Bewegung kommt von der App selbst
+  dreiFolgen = false; dreiFlugBis = 0;
+  dreiFolgenSpaeter();
+}
+function dreiFingerHorchen(){
+  const el = drei.getCanvasContainer();
+  const runter = () => { dreiFinger = true; }, hoch = e => { if (!e.touches || !e.touches.length) dreiFinger = false; };
+  el.addEventListener('touchstart', runter, {passive: true}); el.addEventListener('mousedown', runter);
+  ['touchend', 'touchcancel', 'mouseup', 'blur'].forEach(n => window.addEventListener(n, hoch, {passive: true}));
+  ['drag', 'zoom', 'rotate', 'pitch'].forEach(n => { drei.on(n + 'start', dreiVonHand); drei.on(n + 'end', dreiVonHand); });
+}
+function dreiKamera(animiert, blickBehalten){
   if (!drei || !dreiIst) return;
+  clearTimeout(dreiFolgenTimer);
+  dreiFlugBis = animiert ? performance.now() + 920 : 0;
   dreiPolsterZeit = 0;
-  const ziel = {center: [dreiIst.lo, dreiIst.la], bearing: dreiIst.kurs, pitch: DREI_NEIGUNG, zoom: Math.max(drei.getZoom(), 16), padding: {top: dreiOben(), bottom: 0, left: 0, right: 0}};
+  const ziel = {center: [dreiIst.lo, dreiIst.la], bearing: dreiIst.kurs, pitch: blickBehalten ? drei.getPitch() : DREI_NEIGUNG, zoom: blickBehalten ? drei.getZoom() : DREI_ZOOM, padding: {top: dreiOben(), bottom: 0, left: 0, right: 0}};
   if (animiert) drei.easeTo({...ziel, duration: 900}); else drei.jumpTo(ziel);
   setTimeout(dreiSchleifeStarten, animiert ? 950 : 0);
 }
@@ -3984,10 +4004,7 @@ async function dreiEin(){
     // Quellenangabe zugeklappt (ⓘ antippen zeigt sie); volle Angaben unter „Impressum, Datenschutz & Quellen“
     drei.on('load', () => { const a = box.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
     drei.on('styleimagemissing', e => dreiSchildMalen(e.id));   // Kilometertafeln und Schilder erst zeichnen, wenn sie ins Bild kommen
-    drei.on('dragstart', () => { dreiFolgen = false; clearTimeout(dreiFolgenTimer); });
-    drei.on('rotatestart', e => { if (e.originalEvent){ dreiFolgen = false; clearTimeout(dreiFolgenTimer); } });
-    drei.on('dragend', dreiFolgenSpaeter);
-    drei.on('rotateend', e => { if (e.originalEvent) dreiFolgenSpaeter(); });
+    dreiFingerHorchen();
     drei.on('moveend', () => dreiZeichenNah());
     drei.on('moveend', () => { if (!dreiIst && dreiAn) dreiWetterHolen(); });   // ohne GPS: Wetter an der Kartenmitte
   } else {
