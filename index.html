@@ -416,6 +416,7 @@ const FUNKTIONEN = [
   {k:'kanal',      text:'📻 VHF-Kanalwechsel ansagen',               info:'Hinweis, Vibration und Ansage 1 km vor einem Kanalwechsel'},
   {k:'risiko',     text:'🚩 Risikostrecken ansagen',                  info:'Hinweis 1 km vor Mainz–Koblenz, Wintersdorf–Mannheim und der Wahrschau'},
   {k:'begegnung',  text:'↔️ Begegnungsregeln ansagen',               info:'Geregelte Begegnung und Bereiche mit blauer Tafel: Anzeige, Karte und Ansage 1 km vorher'},
+  {k:'hindernis',  text:'🎣 Hindernisse ansagen',                     info:'Feste Stellen zum Abstandhalten, z. B. Aalkutter bei Grieth: Hinweis und Ansage 500 m vorher'},
   {k:'sprache',    text:'🔊 Sprachansagen (Stimme)',                 info:'Aus = nur Anzeige und Vibration, keine Stimme'},
   {k:'vibration',  text:'📳 Vibration',                               info:'Handy vibriert bei Hinweisen'},
   {k:'wach',       text:'☀️ Bildschirm anlassen',                     info:'Bildschirm wird nicht dunkel, solange die App offen ist'},
@@ -767,6 +768,12 @@ const BEGEGNUNG_PUNKTE = [
   {km: 548.00, richtung: 'Tal', minBreite: 15, kurz: 'Talfahrer ab 15 m Breite: Kanal 18 Oberwesel Wahrschau',
    ansage: 'In einem Kilometer. Talfahrer ab 15 Meter Breite auf Kanal 18 bei Oberwesel Wahrschau melden.'}
 ];
+// ===== HINDERNISSE (feste Stellen, von denen man sich fernhalten soll) =====
+// richtung = nur in dieser Fahrtrichtung; weglassen = in beiden Richtungen
+const HINDERNISSE = [
+  {km: 844.50, richtung: 'Berg', kurz: 'Aalkutter bei Grieth, Abstand halten!', ansage: 'Bei Grieth liegt ein Aalkutter. Bitte Abstand halten.'}
+];
+const HINDERNIS_VORLAUF_KM = 0.5;
 // § 9.09: Begegnungsverbot für talfahrende Verbände über 186,5 m Länge oder 22,9 m Breite
 const GROSSVERBAND_STELLEN = [
   {von: 575.50, bis: 578.50, ort: 'Oberspay'}, {von: 606.50, bis: 608.50, ort: 'Weißenthurm'},
@@ -1157,6 +1164,11 @@ Object.assign(UEBERSETZUNG_PL, {
   "Neckarmündung – Lorch": "ujście Neckaru – Lorch", "Duisburg – Grenze NL": "Duisburg – granica NL", "Grenze NL – Gorinchem": "granica NL – Gorinchem",
   "Begegnungsregeln auf dieser Fahrt:": "Zasady mijania na tej trasie:",
   "Großverband (über 186,5 m oder 22,9 m breit): Begegnungsverbot zu Tal bei": "Duży zestaw (ponad 186,5 m lub 22,9 m szerokości): zakaz mijania w dół rzeki przy",
+  "🎣 Hindernisse ansagen": "🎣 Zapowiadaj przeszkody",
+  "Feste Stellen zum Abstandhalten, z. B. Aalkutter bei Grieth: Hinweis und Ansage 500 m vorher": "Stałe miejsca, od których trzeba zachować odstęp, np. kuter węgorzowy koło Grieth: wskazówka i zapowiedź 500 m wcześniej",
+  "Aalkutter bei Grieth, Abstand halten!": "Kuter węgorzowy koło Grieth, zachować odstęp!",
+  "Bei Grieth liegt ein Aalkutter. Bitte Abstand halten.": "Koło Grieth stoi kuter węgorzowy. Proszę zachować odstęp.",
+  "Achtung. In 500 Metern.": "Uwaga. Za 500 metrów.", "Achtung. Gleich voraus.": "Uwaga. Tuż przed nami.",
   "↔️ Begegnungsregeln ansagen": "↔️ Zapowiadaj zasady mijania",
   "Geregelte Begegnung und Bereiche mit blauer Tafel: Anzeige, Karte und Ansage 1 km vorher": "Regulowane mijanie i odcinki z niebieską tablicą: wyświetlanie, mapa i zapowiedź 1 km wcześniej"
 });
@@ -2735,6 +2747,23 @@ function pruefeBegegnung(){
     pruefe('p' + i, p.km, p.kurz, p.ansage);
   });
 }
+// Ansage 500 m vor einem Hindernis, auch ohne berechnete Strecke
+const hindernisAngesagt = new Set();
+function pruefeHindernis(){
+  if (!an('hindernis')) return;
+  const pos = funkPosition(); if (pos == null || !richtung) return;
+  HINDERNISSE.forEach((h, i) => {
+    const rest = richtung === 'Tal' ? h.km - pos : pos - h.km;
+    if (rest > 3 || rest < -3){ hindernisAngesagt.delete(i); return; }   // weit weg: wieder scharf
+    if (hindernisAngesagt.has(i) || (h.richtung && h.richtung !== richtung)) return;
+    if (rest > HINDERNIS_VORLAUF_KM || rest <= -0.1) return;
+    hindernisAngesagt.add(i);
+    $('hinweis').textContent = '⚠️ km ' + kmText(h.km) + ': ' + h.kurz;
+    letzteAnsage = {text: '⚠️ km ' + kmText(h.km) + ': ' + h.kurz, zeit: Date.now(), panelMs: 180000};   // bis ungefähr zur Vorbeifahrt
+    if (navigator.vibrate && an('vibration')) navigator.vibrate([600, 200, 600]);
+    sprichKanal((rest > 0.35 ? 'Achtung. In 500 Metern. ' : 'Achtung. Gleich voraus. ') + h.ansage);
+  });
+}
 function pruefeKanalwechsel(){
   if (!an('kanal') || !funkStrecke || !kanalWechsel.length || !richtung) return;
   const tal = funkStrecke.ziel > funkStrecke.start;
@@ -3957,7 +3986,7 @@ $('probefahrt').onclick = ()=>{
     const l = lageZuKm(km);
     if (l.lat != null){ letztePos = {latitude: l.lat, longitude: l.lon, accuracy: 10}; karteStandort(l.lat, l.lon, 10); }
     $('status').textContent = 'PROBEFAHRT – km ' + kmText(km);
-    pruefeKanalwechsel(); pruefeRisiko(); pruefeBegegnung(); pruefeNfBVoraus();
+    pruefeHindernis(); pruefeKanalwechsel(); pruefeRisiko(); pruefeBegegnung(); pruefeNfBVoraus();
     aktualisiereFahrpanel();
   }, 500);
 };
@@ -4116,7 +4145,7 @@ function pruefe(pos){
     if (fahrtZiel && fahrtZiel.tal != null) richtung = fahrtZiel.tal ? 'Tal' : 'Berg';   // Fahrt berechnet: Richtung steht fest
     else if (aktuelleKmh >= 2){ if (aenderung > 0.15) richtung = 'Tal'; else if (aenderung < -0.15) richtung = 'Berg'; }
   }
-  pruefeKanalwechsel(); pruefeRisiko(); pruefeBegegnung(); pruefeNfBVoraus();
+  pruefeHindernis(); pruefeKanalwechsel(); pruefeRisiko(); pruefeBegegnung(); pruefeNfBVoraus();
   aktualisiereFahrpanel();
   $('kmanzeige').textContent = aktKm != null
     ? 'Rhein-km ' + kmText(aktKm) + (richtung ? ' · zu ' + richtung : '')
