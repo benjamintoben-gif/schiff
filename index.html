@@ -214,7 +214,7 @@
     <div id="tiefenliste"></div>
     <div class="klein" style="margin-top:8px">Tiefenatlas Rhein der WSV aus den Peilungen. Die Karten zeigen die gemessenen Tiefen bezogen auf den Gleichwertigen Wasserstand (GlW), Untiefen und Fehlstellen sind dort farbig markiert. Tippen öffnet die PDF bei ELWIS (6 bis 22 MB, Internet nötig). Für die Niederlande und Belgien gibt es bei ELWIS keine Tiefenkarten. Das Deckblatt jeder Karte gehört zur Erklärung dazu. Maßgeblich bleiben ELWIS und Inland-ECDIS.</div>
     <div class="klein" style="margin-top:6px">Zusätzlich auf der Karte: Knopf „⚓ ENC“ blendet die amtliche Binnenschifffahrtskarte (Inland ENC der WSV) ein. Nur Deutschland, nur zur Übersicht.</div>
-    <div class="klein" style="margin-top:6px">Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Die Werte sind Meter über Normalnull, keine Wassertiefe, und die Messungen können mehrere Jahre alt sein. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.</div>
+    <div class="klein" style="margin-top:6px">Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Rot = flacher als die Solltiefe der Fahrrinne bei GlW oder trocken, orange und gelb = knapp darüber, blau = tiefer, grau = keine Angabe. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m), gelten für GlW und nicht für den heutigen Pegel. Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.</div>
   </details>
   <div class="klein" id="k_legende">Blauer Punkt = dein Standort (erst nach „Start“). Grün = Bunkerstationen, orange Linie = berechnete Strecke. Karte: OpenStreetMap, Seezeichen: OpenSeaMap. Nur zur Übersicht – maßgeblich bleibt Inland-ECDIS.</div>
   </section>
@@ -356,7 +356,7 @@
       <li><b>Andere Schiffe auf der Karte:</b> API/Service Tracks incorporated from EuRIS (<a href="https://www.eurisportal.eu" target="_blank" rel="noopener">eurisportal.eu</a>). Es werden nur die Daten gezeigt, die EuRIS öffentlich freigibt.</li>
       <li><b>Fahrrinnentiefen und Gleichwertige Wasserstände:</b> nach Angaben von <a href="https://www.elwis.de" target="_blank" rel="noopener">ELWIS</a> (WSV).</li>
       <li><b>Tiefenkarten:</b> Tiefenatlas Rhein auf <a href="https://www.elwis.de/DE/Service/Tiefenatlas-BWaStr/Rhein/Rhein-node.html" target="_blank" rel="noopener">ELWIS</a>, © Wasserstraßen- und Schifffahrtsverwaltung des Bundes. Die App verlinkt nur auf die Originale.</li>
-      <li><b>Flusssohle:</b> WMS Höhenmodell Bundeswasserstraßen (INSPIRE EL) der WSV, Lizenz <a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener">dl-de/zero-2-0</a>. Höhen in Metern über Normalnull, keine Wassertiefe. Nicht zur Navigation geeignet.</li>
+      <li><b>Flusssohle:</b> WMS Höhenmodell Bundeswasserstraßen (INSPIRE EL) der WSV, Lizenz <a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener">dl-de/zero-2-0</a>. Tiefenfarben daraus geschätzt, bezogen auf GlW. Nicht zur Navigation geeignet.</li>
       <li><b>Amtliche Karte (Inland ENC):</b> WMS InlandENCs der WSV, Lizenz <a href="https://www.govdata.de/dl-de/zero-2-0" target="_blank" rel="noopener">dl-de/zero-2-0</a>. Nicht zur Navigation geeignet.</li>
       <li><b>Karte, Kilometer, Fahrwasser, Ortssuche:</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, Lizenz ODbL; Abfragen über Overpass API und Nominatim.</li>
       <li><b>Seezeichen:</b> <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a>, Lizenz CC BY-SA.</li>
@@ -1193,8 +1193,8 @@ Object.assign(UEBERSETZUNG_PL, {
   "Tiefenkarten:": "Mapy głębokości:",
   "Amtliche Karte (Inland ENC):": "Mapa urzędowa (Inland ENC):",
   "Stand": "Stan",
-  "Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Die Werte sind Meter über Normalnull, keine Wassertiefe, und die Messungen können mehrere Jahre alt sein. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.": "Przycisk „〰️ Sohle“ pokazuje dno rzeki z modelu wysokości WSV jako relief z poziomicami. Wartości to metry nad poziomem morza, nie głębokość wody, a pomiary mogą mieć kilka lat. Tylko Niemcy (między ok. km 570 a 630 tylko poziomice), w 2D i 3D, widoczne dopiero po przybliżeniu.",
-  "Flusssohle eingeschaltet – reinzoomen, ab mittlerer Vergrößerung sichtbar": "Dno rzeki włączone – przybliż, widoczne od średniego przybliżenia",
+  "Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Rot = flacher als die Solltiefe der Fahrrinne bei GlW oder trocken, orange und gelb = knapp darüber, blau = tiefer, grau = keine Angabe. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m), gelten für GlW und nicht für den heutigen Pegel. Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.": "Przycisk „〰️ Sohle“ pokazuje dno rzeki z modelu wysokości WSV jako relief z poziomicami. Czerwony = płycej niż zadana głębokość toru przy GlW lub sucho, pomarańczowy i żółty = niewiele głębiej, niebieski = głębiej, szary = brak danych. Głębokości są oszacowane z kolorów mapy (błąd do ok. 1 m), dotyczą GlW, a nie dzisiejszego stanu wody. Pomiary mogą mieć kilka lat. Nie do nawigacji. Liczby przy liniach: metry nad poziomem morza. Tylko Niemcy (między ok. km 570 a 630 tylko poziomice), w 2D i 3D, widoczne dopiero po przybliżeniu.",
+  "Flusssohle eingeschaltet – bitte reinzoomen. Tiefen geschätzt, nicht zum Navigieren": "Dno rzeki włączone – przybliż mapę. Głębokości szacunkowe, nie do nawigacji",
   "Flusssohle ausgeblendet": "Dno rzeki wyłączone",
   "Amtliche Karte (Inland ENC) eingeblendet – zu sehen in der 2D-Karte": "Mapa urzędowa (Inland ENC) włączona – widoczna w mapie 2D",
   "Flusssohle:": "Dno rzeki:"
@@ -3270,14 +3270,84 @@ function sohleStreifen(z, x, y, meter){
   }
   return {da, weg, breite};
 }
-// Relief blau einfärben: Schatten dunkelblau, helle Stellen hellblau. Die Durchsichtigkeit bleibt, wie sie ist.
-const SOHLE_BLAU = [[6, 28, 70], [38, 112, 190], [205, 232, 250]];
-function sohleBlau(g, S){
-  const daten = g.getImageData(0, 0, S, S), d = daten.data;
-  for (let i = 0; i < d.length; i += 4){
-    if (!d[i + 3]) continue;
-    const h = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 127.5, k = h < 1 ? 0 : 1, t = h - k;
-    for (let f = 0; f < 3; f++) d[i + f] = SOHLE_BLAU[k][f] + (SOHLE_BLAU[k + 1][f] - SOHLE_BLAU[k][f]) * t;
+// Untiefen einfärben. Der Dienst liefert keine Zahlen, nur Farben: Rot/Grün hängt fest an der Höhe (auch im Schatten).
+// Abgeglichen am 24.12.2026 mit den 5-m-Höhenlinien des Dienstes an 60 Stellen zwischen km 425 und 857: Höhe in m über NHN, Rot/Grün. Der Wert für 0 m ist nur fortgeschrieben.
+const SOHLE_HOEHE = [[0, 0.5], [5, 0.795], [10, 1.0335], [15, 1.105], [20, 1.1415], [25, 1.174], [30, 1.2035], [35, 1.2385], [40, 1.2732], [45, 1.3092], [50, 1.3508],
+  [55, 1.3955], [60, 1.4345], [65, 1.48], [70, 1.5303], [75, 1.5815], [80, 1.645], [85, 1.7115], [90, 1.7785]];
+// Gleichwertiger Wasserstand 2022 in m über NHN (Pegelnullpunkt + GlW, PEGELONLINE): Rhein-km, Höhe
+const SOHLE_GLW = [[400.61, 90.84], [424.73, 86.67], [443.37, 84.79], [498.27, 80.08], [518.08, 78.48], [528.36, 77.16], [546.23, 68.44], [591.49, 58.46],
+  [613.78, 52.41], [654.8, 44.13], [688, 36.43], [744.2, 25.44], [780.8, 18.38], [814, 12.95], [837.4, 9.92], [851.9, 8.74], [865.5, 7.9]];
+// Tiefe bei GlW über der Solltiefe der Fahrrinne in m -> Farbe
+const SOHLE_FARBEN = [[0, [214, 32, 32]], [0.35, [245, 125, 25]], [0.9, [250, 215, 60]], [0.91, [120, 185, 230]], [1.3, [45, 120, 195]]];
+const SOHLE_UNBEKANNT = [150, 158, 165], SOHLE_UFER_M = 2, SOHLE_ACHSE_M = 450, SOHLE_LUECKE = [566, 636];   // Lücke: dort kein Relief
+function sohleZwischen(liste, von, nach, w){
+  if (w <= liste[0][von]) return liste[0][nach];
+  for (let i = 1; i < liste.length; i++) if (w <= liste[i][von]){
+    const a = liste[i - 1], b = liste[i];
+    return a[nach] + (b[nach] - a[nach]) * (w - a[von]) / (b[von] - a[von]);
+  }
+  return liste[liste.length - 1][nach];
+}
+// Rheinachse von Rheinfelden bis Lobith aus dem Fahrwasser-Netz, mit Rhein-km. Nötig, weil Kilometertafeln stellenweise fehlen (z. B. km 689 bis 703).
+let sohleAchseSpeicher = null;
+function sohleAchse(){
+  if (!netz || !netz.routenM || kmTafeln.length < 2) return null;
+  const schluessel = netzVersion + ':' + kmTafeln.length;
+  if (sohleAchseSpeicher && sohleAchseSpeicher.schluessel === schluessel) return sohleAchseSpeicher;
+  const M = netz.routenM, punkte = [], paare = [];
+  for (let u = naechsterKnoten(51.8498, 6.1124).i, n = 0; u >= 0 && n < 20000; n++){
+    let vor = -1;
+    for (let k = 0; k < netz.adj[u].length; k += 2){ const v = netz.adj[u][k]; if (M[v] < M[u] && Math.abs(M[v] + netz.adj[u][k + 1] - M[u]) < 1){ vor = v; break; } }
+    const teile = vor < 0 ? 1 : Math.max(1, Math.ceil((M[u] - M[vor]) / 100));   // höchstens 100 m Abstand
+    for (let i = 0; i < teile; i++){ const f = i / teile, z = a => vor < 0 ? a[u] : a[u] + (a[vor] - a[u]) * f; punkte.push([z(netz.lat), z(netz.lon), z(M) / 1000]); }
+    u = vor;
+  }
+  const naechster = (la, lo) => {
+    const c = Math.cos(la * Math.PI / 180); let b = null, bd = Infinity;
+    for (const p of punkte){ const y = p[0] - la, x = (p[1] - lo) * c, d = y * y + x * x; if (d < bd){ bd = d; b = p; } }
+    return b && {weg: b[2], d: Math.sqrt(bd) * 111195};
+  };
+  // Weg auf der Achse <-> Rhein-km über die vorhandenen Tafeln; Tafeln, die nicht in die Reihe passen, fallen raus
+  for (const t of kmTafeln.filter(t => t.km >= 398 && t.km <= 862).sort((a, b) => a.km - b.km)){
+    const p = naechster(t.lat, t.lon), v = paare[paare.length - 1];
+    if (p && p.d < 400 && (!v || (t.km > v[1] && p.weg > v[0] && Math.abs((p.weg - v[0]) - (t.km - v[1])) < 0.6 + 0.1 * (t.km - v[1])))) paare.push([p.weg, t.km]);
+  }
+  return sohleAchseSpeicher = {schluessel, naechster, paare};
+}
+// Wasserspiegel bei GlW und Solltiefe an einer Stelle; null = nicht am Rhein oder keine Angabe
+function sohleBezug(la, lo){
+  const achse = sohleAchse(); if (!achse || achse.paare.length < 50) return null;
+  const p = achse.naechster(la, lo); if (!p || p.d > SOHLE_ACHSE_M || p.weg < achse.paare[0][0]) return null;
+  const k = sohleZwischen(achse.paare, 0, 1, p.weg), f = FAHRRINNE.find(x => k >= x.von && k < x.bis) || (k >= 857 ? FAHRRINNE[FAHRRINNE.length - 1] : null);
+  if (k < SOHLE_GLW[0][0] || !f || (k > SOHLE_LUECKE[0] && k < SOHLE_LUECKE[1])) return null;
+  return {glw: sohleZwischen(SOHLE_GLW, 0, 1, k), soll: f.ftGlw};
+}
+function sohleFaerben(g, S, m, ort){
+  const daten = g.getImageData(0, 0, S, S), d = daten.data, W = S + 1;
+  const summe = f => { const s = new Float64Array(W * W); for (let y = 0; y < S; y++) for (let x = 0, z = 0; x < S; x++){ z += f((y * S + x) * 4); s[(y + 1) * W + x + 1] = s[y * W + x + 1] + z; } return s; };
+  const hell = i => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  const rot = summe(i => d[i]), gruen = summe(i => d[i + 1]), licht = summe(hell), voll = summe(i => d[i + 3] ? 1 : 0);
+  const feld = (s, x, y, r) => { const a = Math.max(0, x - r), b = Math.min(S, x + r + 1), c = Math.max(0, y - r) * W, e = Math.min(S, y + r + 1) * W; return s[e + b] - s[c + b] - s[e + a] + s[c + a]; };
+  const r1 = Math.max(1, Math.round(7 / m)), r2 = Math.max(4, Math.round(60 / m));
+  // Wasserspiegel alle 32 Bildpunkte bestimmen, das reicht
+  const R = 32, bezug = [];
+  for (let y = 0; y < S; y += R) for (let x = 0; x < S; x += R) bezug.push(sohleBezug(...ort((x + R / 2) / S, (y + R / 2) / S)));
+  const hoehe = new Float32Array(1400);   // Rot/Grün 0,5 bis 1,9 in Tausendstel-Schritten
+  for (let i = 0; i < 1400; i++) hoehe[i] = sohleZwischen(SOHLE_HOEHE, 1, 0, 0.5 + i / 1000);
+  const farben = [];   // 0 bis 1,30 m über Solltiefe in cm-Schritten
+  for (let i = 0; i <= 130; i++) farben.push([0, 1, 2].map(k => sohleZwischen(SOHLE_FARBEN.map(z => [z[0], z[1][k]]), 0, 1, i / 100)));
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
+    const i = (y * S + x) * 4; if (!d[i + 3]) continue;
+    const b = bezug[(y / R | 0) * (S / R) + (x / R | 0)];
+    let c = SOHLE_UNBEKANNT;
+    if (b){
+      const q = feld(rot, x, y, r1) / Math.max(1, feld(gruen, x, y, r1));
+      const tiefe = b.glw - hoehe[Math.max(0, Math.min(1399, Math.round((q - 0.5) * 1000)))];
+      if (tiefe < -SOHLE_UFER_M){ d[i + 3] = 0; continue; }   // Ufer: Karte frei lassen
+      c = farben[Math.max(0, Math.min(130, Math.round((tiefe - b.soll) * 100)))];
+    }
+    const s = Math.max(0.35, Math.min(1.6, 1 + 1.6 * (hell(i) / Math.max(1, feld(licht, x, y, r2) / feld(voll, x, y, r2)) - 1)));
+    for (let k = 0; k < 3; k++) d[i + k] = s < 1 ? c[k] * s : c[k] + (255 - c[k]) * (s - 1);
   }
   g.putImageData(daten, 0, 0);
 }
@@ -3291,22 +3361,27 @@ async function sohleKachel(z, x, y, signal){
   const w = Math.min(...ecken.map(e => e[0])) - 2 * m, o = Math.max(...ecken.map(e => e[0])) + 2 * m;
   const s = Math.min(...ecken.map(e => e[1])) - 2 * m, h = Math.max(...ecken.map(e => e[1])) + 2 * m;
   const B = Math.round((o - w) / m), H = Math.round((h - s) / m);
-  const antwort = await fetch(SOHLE_URL + '?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=Relief,ContourLine&STYLES=,Hoehenlinien&CRS=EPSG:25832&BBOX='
-    + [w, s, o, h].map(v => v.toFixed(2)).join(',') + '&WIDTH=' + B + '&HEIGHT=' + H + '&FORMAT=image/png&TRANSPARENT=true', {signal});
-  const blob = await antwort.blob();
-  if (!antwort.ok || !blob.type.startsWith('image')) throw new Error('Sohle: keine Kachel');
-  const roh = await createImageBitmap(blob);
+  for (let i = 0; i < 40 && !sohleAchse(); i++) await new Promise(f => setTimeout(f, 250));   // Netz oder Kilometertafeln laden noch
+  // Relief und Höhenlinien getrennt holen, sonst verfälschen die Linien die Farben
+  const hole = async (ebene, stil) => {
+    const antwort = await fetch(SOHLE_URL + '?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=' + ebene + '&STYLES=' + stil + '&CRS=EPSG:25832&BBOX='
+      + [w, s, o, h].map(v => v.toFixed(2)).join(',') + '&WIDTH=' + B + '&HEIGHT=' + H + '&FORMAT=image/png&TRANSPARENT=true', {signal});
+    const blob = await antwort.blob();
+    if (!antwort.ok || !blob.type.startsWith('image')) throw new Error('Sohle: keine Kachel');
+    return createImageBitmap(blob);
+  };
+  const [roh, linien] = await Promise.all([hole('Relief', ''), hole('ContourLine', 'Hoehenlinien').catch(() => null)]);
   const px = e => [(e[0] - w) / (o - w) * B, (h - e[1]) / (h - s) * H];
   const p0 = px(nw), p1 = px(no), p2 = px(sw);
   const a = (p1[0] - p0[0]) / S, b = (p1[1] - p0[1]) / S, c = (p2[0] - p0[0]) / S, d = (p2[1] - p0[1]) / S, det = a * d - b * c;
   const g = bild.getContext('2d');
   g.setTransform(d / det, -b / det, -c / det, a / det, (c * p0[1] - d * p0[0]) / det, (b * p0[0] - a * p0[1]) / det);
-  g.filter = 'contrast(1.6) brightness(0.95)';   // Kolke und Bänke deutlicher
   g.drawImage(roh, 0, 0);
   if (roh.close) roh.close();
-  sohleBlau(g, S);
+  sohleFaerben(g, S, m, (fx, fy) => [la(y + fy), lo(x + fx)]);
+  if (linien){ g.globalAlpha = 0.5; g.drawImage(linien, 0, 0); g.globalAlpha = 1; if (linien.close) linien.close(); }
   if (streifen){
-    g.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'destination-in';
     g.lineWidth = streifen.breite; g.lineCap = g.lineJoin = 'round'; g.stroke(streifen.weg);
   }
@@ -3351,7 +3426,7 @@ function wechsleSohle(){
   dreiSohle();
   if (!karte || !sohleSchicht) return;
   if (neu) sohleSchicht.addTo(karte); else karte.removeLayer(sohleSchicht);
-  if (typeof meldung === 'function') meldung(neu ? 'Flusssohle eingeschaltet – reinzoomen, ab mittlerer Vergrößerung sichtbar' : 'Flusssohle ausgeblendet');
+  if (typeof meldung === 'function') meldung(neu ? 'Flusssohle eingeschaltet – bitte reinzoomen. Tiefen geschätzt, nicht zum Navigieren' : 'Flusssohle ausgeblendet');
 }
 function wechsleEnc(){
   const neu = !encAn(); ls.set('enc', neu);
