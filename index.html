@@ -4060,8 +4060,9 @@ function dreiStandort(la, lo){
     dreiKurs = Math.abs(winkelDiff(bezug, rk)) > 90 ? (rk + 180) % 360 : rk;
   } else if (bewegt != null){ dreiKurs = bewegt; dreiKursBekannt = true; }
   dreiZiel = {la, lo, kurs: dreiKurs};
-  if (!dreiIst) dreiIst = {...dreiZiel};
+  const erster = !dreiIst; if (erster) dreiIst = {...dreiZiel};
   if (!drei) return;
+  if (erster && dreiAn && dreiFolgen) dreiKamera(true);   // erster GPS-Punkt: Kamera ans Schiff holen
   if (!dreiMarker){
     const el = document.createElement('div');
     el.className = 'drei_schiff';
