@@ -4020,6 +4020,7 @@ function dreiLichter(art, o){
   if (art === 'still') SCHIFF_LICHTER.deck.forEach(l => { const p = ort(l[0], l[1], l[2]); schein(p, Math.max(6, 8.5 * meter), '255,214,150', 0.3); [-4.6, 4.6].forEach(z => schein(ort(l[0], l[1] + 1.2, z), Math.max(2, 0.9 * meter), '255,240,205', 0.95, true)); });
   const seite = winkelDiff(o.kurs, drei.getBearing() + 180);   // aus welcher Richtung schaut man aufs Schiff
   SCHIFF_LICHTER[art].forEach(l => {
+    if (Math.abs(l[2]) > 4 && l[2] * Math.sin(seite * Math.PI / 180) < -0.5) return;   // Seitenlicht auf der abgewandten Seite: vom Aufbau verdeckt
     const p = ort(l[0], l[1], l[2]), an = [seite, seite + 360].some(w => w >= l[4] && w <= l[5]);
     schein(p, an ? Math.max(9, 2.4 * meter) : Math.max(4, 1.1 * meter), l[3], an ? 1 : 0.45, an);   // außerhalb des Sektors nur schwacher Widerschein
   });
