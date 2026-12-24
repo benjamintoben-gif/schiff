@@ -3,7 +3,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const S = new THREE.Group();
   const M = f => new THREE.MeshLambertMaterial({color: new THREE.Color(f).convertSRGBToLinear()});
   const m = {schwarz: M(0x1b1d22), weiss: M(0xf4f6f8), blau: M(0x1747b0), hell: M(0x7f9fb8), rot: M(0xc93a3a), deck: M(0xb4bac0), dachblau: M(0x5f7f9e), stahl: M(0xaab2b9),
-    dunkel: M(0x3a4148), glas: M(0x141c26), orange: M(0xf08a1c), pumpe: M(0x2f6fae), gelb: M(0xf2c81e), rost: M(0x7a4b34), rettung: M(0xe2502c), gold: M(0xf3c300), beton: M(0x8d9094)};
+    dunkel: M(0x3a4148), glas: M(0x141c26), orange: M(0xf08a1c), pumpe: M(0x2f6fae), gelb: M(0xf2c81e), rost: M(0x7a4b34), rettung: M(0xe2502c), gold: M(0xf3c300), beton: M(0x8d9094), deckel: M(0xd3d7da)};
   const add = (g, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, ziel = S) => { const o = new THREE.Mesh(g, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); ziel.add(o); return o; };
   const kiste = (mat, l, h, b, x, y, z, ry = 0) => add(new THREE.BoxGeometry(l, h, b), mat, x, y + h / 2, z, 0, ry);
   const rohr = (mat, r, a, b, seg = 8) => { const v = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), g = new THREE.CylinderGeometry(r, r, v.length(), seg); const o = add(g, mat, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); return o; };
@@ -110,9 +110,18 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   // Kran backbord, umgelegt
   add(new THREE.CylinderGeometry(.62, .7, 2.6, 16), m.weiss, -51.3, 3.7, -3.6); kiste(m.weiss, 1.3, 1.1, 1.1, -51.2, 4.9, -3.6);
   const arm = add(new THREE.BoxGeometry(12.6, .62, .62), m.weiss, -44.8, 5.78, -3.75, 0, 0, .03); kiste(m.dunkel, 5, .1, .7, -45.5, 5.3, -3.75);
+  // Maschinenraumdeckel mittig direkt hinter dem Steuerhaus: 4,5 m lang, 3 m breit, 20 cm hoch, liegt auf dem leicht geneigten Dach
+  add(new THREE.BoxGeometry(4.5, .2, 3), m.deckel, -43.85, 5.19, 0, 0, 0, .036);
   // Beiboot steuerbord, Schornstein, Antennenkuppel, Poller, Flagge
   const boot = new THREE.Shape(); boot.moveTo(-2, -.75); boot.lineTo(1, -.75); boot.quadraticCurveTo(2, -.6, 2.4, 0); boot.quadraticCurveTo(2, .6, 1, .75); boot.lineTo(-2, .75);
   const bg = new THREE.ExtrudeGeometry(boot, {depth: .6, bevelEnabled: false}); bg.rotateX(-Math.PI / 2); add(bg, m.stahl, -43.8, 5.15, 3); kiste(m.dunkel, .5, .9, .4, -46, 5.15, 3); kiste(m.dunkel, 2.6, .06, .9, -43.9, 5.74, 3);
+  // Floß hinter dem Beiboot: 3 m lang, 1,9 m breit, 50 cm hoch; zwei runde Schwimmkörper, Platte aus Tränenblech
+  for (const z of [2.28, 3.72]) rohr(m.stahl, .23, [-50, 5.094, z], [-47, 5.202, z], 18);
+  add(new THREE.BoxGeometry(3, .04, 1.9), m.deckel, -48.5, 5.398, 3, 0, 0, .036);
+  const blech = document.createElement('canvas'); blech.width = 704; blech.height = 442; const bl = blech.getContext('2d'); bl.fillStyle = '#b9bfc4'; bl.fillRect(0, 0, 704, 442); bl.lineCap = 'round'; bl.lineWidth = 7;
+  for (let i = 0; i < 22; i++) for (let j = 0; j < 14; j++){ const x = 16 + i * 32, y = 16 + j * 31.6, d = (i + j) % 2 ? 9 : -9; for (const [f, v] of [['#7d858c', 2], ['#eef1f3', 0]]){ bl.strokeStyle = f; bl.beginPath(); bl.moveTo(x - 9 + v, y - d + v); bl.lineTo(x + 9 + v, y + d + v); bl.stroke(); } }
+  const bt = new THREE.CanvasTexture(blech); bt.encoding = THREE.sRGBEncoding; bt.anisotropy = 8;
+  const bp = new THREE.PlaneGeometry(2.96, 1.86); bp.rotateX(-Math.PI / 2); add(bp, new THREE.MeshLambertMaterial({map: bt}), -48.5, 5.423, 3, 0, 0, .036);
   add(new THREE.CylinderGeometry(.62, .7, 1.7, 16), m.weiss, -52.2, 3.2, 3.5);
   bogen(m.rost, .4, [[-52.2, 3.9, 3.5], [-52.2, 5.2, 3.5], [-52.5, 5.9, 3.5], [-53.5, 6.25, 3.5]]);
   rohr(m.stahl, .08, [-53.4, 2.4, -.5], [-53.4, 5, -.5]); add(new THREE.SphereGeometry(.62, 18, 12), m.weiss, -53.4, 5.7, -.5); add(new THREE.CylinderGeometry(.62, .5, .6, 18), m.weiss, -53.4, 5.35, -.5);
