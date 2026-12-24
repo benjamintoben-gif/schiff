@@ -82,12 +82,11 @@
  #kartenkasten.voll #karte .k_knopfbox{align-items:flex-start}
  #karte.drei .leaflet-control-zoom,#karte.drei .leaflet-control-attribution{display:none}
  #karte .k_knopfbox{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
- #sohle_skala{position:absolute;left:52px;top:10px;z-index:990;width:168px;box-sizing:border-box;background:rgba(255,255,255,.93);color:#102030;border-radius:8px;padding:5px 9px;font-size:11px;line-height:1.3;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
- #kartenkasten.voll #sohle_skala{left:6px;top:auto;bottom:calc(250px + env(safe-area-inset-bottom,0px))}
- #sohle_skala .balken{height:11px;border-radius:3px;margin-top:4px}
- #sohle_skala .zahlen{position:relative;height:16px}
- #sohle_skala .zahlen i{position:absolute;transform:translateX(-50%);font-style:normal}
- #sohle_skala .zahlen i:last-child{transform:translateX(-100%)}
+ #sohle_skala{position:absolute;left:52px;top:10px;z-index:990;width:122px;box-sizing:border-box;background:rgba(255,255,255,.88);color:#102030;border-radius:6px;padding:3px 7px;font-size:9px;line-height:1.25;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+ #kartenkasten.voll #sohle_skala{left:8px;top:calc(var(--panel_unten,130px) + 6px)}   /* Fahransicht: gleich unter der Anzeige oben */
+ #sohle_skala .balken{height:7px;border-radius:2px;margin-top:2px}
+ #sohle_skala .zahlen{position:relative;height:12px}
+ #sohle_skala .zahlen i{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}
  .drei_schiff{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
  #karte .k_luftknopf{background:#fff;color:#102030;border:2px solid rgba(0,0,0,.3);border-radius:8px;font-size:16px;padding:6px 10px;margin:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
  :root.nacht #karte:not(.luftbild) .leaflet-tile-pane .leaflet-layer:first-child{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
@@ -1201,10 +1200,9 @@ Object.assign(UEBERSETZUNG_PL, {
   "Stand": "Stan",
   "Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Farben: geschätzte Wassertiefe beim heutigen Pegel. Rot = bis 1,50 m oder trocken, orange = etwa 2,50 m, gelb = bis 3,20 m, blau = tiefer, grau = keine Angabe. Ohne aktuelle Pegel gilt der Gleichwertige Wasserstand (GlW), das steht dann an der Skala. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m). Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.": "Przycisk „〰️ Sohle“ pokazuje dno rzeki z modelu wysokości WSV jako relief z poziomicami. Kolory: szacunkowa głębokość wody przy dzisiejszym stanie wody. Czerwony = do 1,50 m lub sucho, pomarańczowy = ok. 2,50 m, żółty = do 3,20 m, niebieski = głębiej, szary = brak danych. Bez aktualnych wodowskazów obowiązuje GlW, co widać wtedy przy skali. Głębokości są oszacowane z kolorów mapy (błąd do ok. 1 m). Pomiary mogą mieć kilka lat. Nie do nawigacji. Liczby przy liniach: metry nad poziomem morza. Tylko Niemcy (między ok. km 570 a 630 tylko poziomice), w 2D i 3D, widoczne dopiero po przybliżeniu.",
   "Flusssohle eingeschaltet – bitte reinzoomen. Tiefen geschätzt, nicht zum Navigieren": "Dno rzeki włączone – przybliż mapę. Głębokości szacunkowe, nie do nawigacji",
-  "Pegel von": "Wodowskaz z",
-  "Wassertiefe jetzt": "Głębokość wody teraz",
-  "Wassertiefe bei GlW": "Głębokość wody przy GlW",
-  "Grob geschätzt, bis 1 m Fehler": "Szacunkowo, błąd do 1 m",
+  "Tiefe jetzt": "Głębokość teraz",
+  "Tiefe bei GlW": "Głębokość przy GlW",
+  "geschätzt, ±1 m": "szacunkowo, ±1 m",
   "Nicht zum Navigieren": "Nie do nawigacji",
   "Flusssohle ausgeblendet": "Dno rzeki wyłączone",
   "Amtliche Karte (Inland ENC) eingeblendet – zu sehen in der 2D-Karte": "Mapa urzędowa (Inland ENC) włączona – widoczna w mapie 2D",
@@ -3422,6 +3420,7 @@ async function sohleKachel(z, x, y, signal){
   return bild;
 }
 // Kleine Farbskala auf der Karte, in 2D und 3D
+let sohlePanelWacht = null;
 function zeigeSohleSkala(){
   const k = $('karte'); if (!k) return;
   let el = $('sohle_skala');
@@ -3429,11 +3428,20 @@ function zeigeSohleSkala(){
   if (!el){ el = document.createElement('div'); el.id = 'sohle_skala'; k.appendChild(el); }
   const von = 1, bis = 5, ort = t => ((t - von) / (bis - von) * 100).toFixed(1) + '%', farbe = c => 'rgb(' + c.join(',') + ')';
   const zeiten = SOHLE_PEGEL.map(p => pegelWerte[p[0]]).filter(v => v && Date.now() - v.zeit < SOHLE_PEGEL_ALT_H * 36e5).map(v => +v.zeit);
-  el.innerHTML = '<b>' + (zeiten.length ? 'Wassertiefe jetzt' : 'Wassertiefe bei GlW') + '</b>'
-    + (zeiten.length ? '<div>Pegel von ' + new Date(Math.min(...zeiten)).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + '</div>' : '')
+  el.innerHTML = '<b>' + (zeiten.length ? 'Tiefe jetzt' : 'Tiefe bei GlW') + '</b>'
+    + (zeiten.length ? ' <span>(' + new Date(Math.min(...zeiten)).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ')</span>' : '')
     + '<div class="balken" style="background:linear-gradient(90deg,' + SOHLE_FARBEN.map(z => farbe(z[1]) + ' ' + ort(z[0])).join(',') + ')"></div>'
-    + '<div class="zahlen">' + [1.5, 2.5, 3.2, 4.5].map(t => '<i style="left:' + ort(t) + '">' + t.toFixed(1).replace('.', ',') + '</i>').join('') + '<i style="left:100%">m</i></div>'
-    + '<div>Grob geschätzt, bis 1 m Fehler</div><div>Nicht zum Navigieren</div>';
+    + '<div class="zahlen">' + [1.5, 2.5, 3.2, 4.5].map(t => '<i style="left:' + ort(t) + '">' + t.toFixed(1).replace('.', ',') + (t === 4.5 ? ' m' : '') + '</i>').join('') + '</div>'
+    + '<div>geschätzt, ±1 m</div><div>Nicht zum Navigieren</div>';
+  const panel = $('fahrpanel');
+  if (panel && !sohlePanelWacht && window.ResizeObserver){
+    // Die Anzeige oben ist je nach Inhalt verschieden hoch, die Skala rutscht mit
+    sohlePanelWacht = new ResizeObserver(() => {
+      const unten = panel.getBoundingClientRect().bottom - k.getBoundingClientRect().top;
+      $('kartenkasten').style.setProperty('--panel_unten', Math.max(0, Math.round(unten)) + 'px');
+    });
+    sohlePanelWacht.observe(panel); sohlePanelWacht.observe(k);
+  }
 }
 // Nach neuen Pegeln: Skala und Farben nachziehen, aber nur wenn sich der Wasserstand geändert hat
 let sohlePegelStand = '';
