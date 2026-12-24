@@ -175,9 +175,9 @@ function baueSchaum(THREE){
         float vorn = 52.0 - p.x;                        // Bugwelle: schmaler Saum am Bug, läuft schräg weg
         if (vorn > -2.0 && vorn < 75.0){
           float rumpf = 5.7 * pow(clamp(vorn / 13.0, 0.0, 1.0), 0.6), ab = rumpf + 0.6 + vorn * 0.2;
-          float saum = 1.0 - smoothstep(0.0, 1.1 + vorn * 0.045, abs(s - ab));
-          float k = saum * (0.45 + 0.55 * r(vec2(p.x * 0.8 + zeit * 2.0, s * 1.5))) * (1.0 - smoothstep(10.0, 28.0 + 45.0 * kraft, vorn)) * smoothstep(-2.0, 1.0, vorn);
-          a = max(a, k * (0.15 + 0.75 * kraft));
+          float saum = 1.0 - smoothstep(0.0, 1.7 + vorn * 0.06, abs(s - ab));
+          float k = saum * (0.6 + 0.4 * r(vec2(p.x * 0.8 + zeit * 2.0, s * 1.5))) * (1.0 - smoothstep(10.0, 28.0 + 45.0 * kraft, vorn)) * smoothstep(-2.0, 1.0, vorn);
+          a = max(a, k * (0.4 + 0.6 * kraft));
         }
         gl_FragColor = vec4(vec3(0.93, 0.97, 1.0) * hell, a * smoothstep(0.0, 0.08, kraft));
       }`});
