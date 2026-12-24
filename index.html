@@ -3922,7 +3922,7 @@ function routenKurs(la, lo){
   return peilung(p[i0][0], p[i0][1], p[i1][0], p[i1][1]);
 }
 // ----- Eigenes Schiff als 3D-Modell in echter Größe (nur für das Schiff, das nachgebaut ist; alle anderen behalten den Pfeil) -----
-const THREE_VERSION = '0.128.0', DREI_SCHIFF_ZOOM = 15, DREI_SCHIFF_NAH = 16.4;   // darunter Pfeil, weil das Schiff zu klein wird / normale Nähe mit Modell
+const THREE_VERSION = '0.128.0', DREI_SCHIFF_ZOOM = 15, DREI_SCHIFF_NAH = 16.2;   // darunter Pfeil, weil das Schiff zu klein wird / normale Nähe mit Modell
 const DREI_GPS_X = -39;   // das Handy liegt im Steuerhaus: diese Stelle des Modells (m ab Schiffsmitte) kommt auf den GPS-Punkt
 let dreiModell = null, dreiModellLaedt = null, dreiModellName = '', dreiSchiffLicht = 1, dreiSchaumKraft = 0, dreiSchaumZeit = 0, dreiSchaumUhr = 0, dreiLichtBild = null, dreiSchiffTakt = null;
 function dreiHatModell(){ return !!(schiff && EICHWERTE.name.test(schiff.name || '') && Math.abs(schiff.laenge - 110) < 2); }
