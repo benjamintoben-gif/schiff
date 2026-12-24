@@ -214,7 +214,7 @@
     <div id="tiefenliste"></div>
     <div class="klein" style="margin-top:8px">Tiefenatlas Rhein der WSV aus den Peilungen. Die Karten zeigen die gemessenen Tiefen bezogen auf den Gleichwertigen Wasserstand (GlW), Untiefen und Fehlstellen sind dort farbig markiert. Tippen öffnet die PDF bei ELWIS (6 bis 22 MB, Internet nötig). Für die Niederlande und Belgien gibt es bei ELWIS keine Tiefenkarten. Das Deckblatt jeder Karte gehört zur Erklärung dazu. Maßgeblich bleiben ELWIS und Inland-ECDIS.</div>
     <div class="klein" style="margin-top:6px">Zusätzlich auf der Karte: Knopf „⚓ ENC“ blendet die amtliche Binnenschifffahrtskarte (Inland ENC der WSV) ein. Nur Deutschland, nur zur Übersicht.</div>
-    <div class="klein" style="margin-top:6px">Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Farbfläche mit Höhenlinien. Die Werte sind Meter über Normalnull, keine Wassertiefe, und die Messungen können mehrere Jahre alt sein. Nur Deutschland, nur in der 2D-Karte, erst beim Reinzoomen sichtbar.</div>
+    <div class="klein" style="margin-top:6px">Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Die Werte sind Meter über Normalnull, keine Wassertiefe, und die Messungen können mehrere Jahre alt sein. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.</div>
   </details>
   <div class="klein" id="k_legende">Blauer Punkt = dein Standort (erst nach „Start“). Grün = Bunkerstationen, orange Linie = berechnete Strecke. Karte: OpenStreetMap, Seezeichen: OpenSeaMap. Nur zur Übersicht – maßgeblich bleibt Inland-ECDIS.</div>
   </section>
@@ -1193,8 +1193,7 @@ Object.assign(UEBERSETZUNG_PL, {
   "Tiefenkarten:": "Mapy głębokości:",
   "Amtliche Karte (Inland ENC):": "Mapa urzędowa (Inland ENC):",
   "Stand": "Stan",
-  "Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Farbfläche mit Höhenlinien. Die Werte sind Meter über Normalnull, keine Wassertiefe, und die Messungen können mehrere Jahre alt sein. Nur Deutschland, nur in der 2D-Karte, erst beim Reinzoomen sichtbar.": "Przycisk „〰️ Sohle“ pokazuje dno rzeki z modelu wysokości WSV jako kolorową powierzchnię z poziomicami. Wartości to metry nad poziomem morza, nie głębokość wody, a pomiary mogą mieć kilka lat. Tylko Niemcy, tylko w mapie 2D, widoczne dopiero po przybliżeniu.",
-  "Flusssohle eingeschaltet – zu sehen in der 2D-Karte, ab mittlerer Vergrößerung": "Dno rzeki włączone – widoczne w mapie 2D, od średniego przybliżenia",
+  "Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Die Werte sind Meter über Normalnull, keine Wassertiefe, und die Messungen können mehrere Jahre alt sein. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.": "Przycisk „〰️ Sohle“ pokazuje dno rzeki z modelu wysokości WSV jako relief z poziomicami. Wartości to metry nad poziomem morza, nie głębokość wody, a pomiary mogą mieć kilka lat. Tylko Niemcy (między ok. km 570 a 630 tylko poziomice), w 2D i 3D, widoczne dopiero po przybliżeniu.",
   "Flusssohle eingeschaltet – reinzoomen, ab mittlerer Vergrößerung sichtbar": "Dno rzeki włączone – przybliż, widoczne od średniego przybliżenia",
   "Flusssohle ausgeblendet": "Dno rzeki wyłączone",
   "Amtliche Karte (Inland ENC) eingeblendet – zu sehen in der 2D-Karte": "Mapa urzędowa (Inland ENC) włączona – widoczna w mapie 2D",
@@ -3212,10 +3211,7 @@ async function baueKarte(){
   new LuftKnopf().addTo(karte);
   encSchicht = L.tileLayer.wms('https://via.bund.de/wsv/ienc/wms', {layers: 'IENC', format: 'image/png', transparent: true, version: '1.3.0', maxZoom: 18, minZoom: 9, zIndex: 15, opacity: 0.9, bounds: [[47.3, 5.8], [54.0, 15.1]], attribution: 'Inland ENC © WSV (dl-de/zero-2-0)'});
   if (encAn()) encSchicht.addTo(karte);
-  // Flusssohle: Höhenmodell der Bundeswasserstraßen (DGM-W) der WSV. Der Dienst kann kein EPSG:3857,
-  // darum werden die Kacheln in EPSG:4326 angefragt – bei Kachelgröße ist der Unterschied unsichtbar.
-  const sohleWms = (layer, style, z, op) => L.tileLayer.wms('https://via.bund.de/wsv/inspire/el/wms', {layers: layer, styles: style, format: 'image/png', transparent: true, version: '1.3.0', crs: L.CRS.EPSG4326, maxZoom: 18, minZoom: 11, zIndex: z, opacity: op, bounds: [[47.3, 5.8], [54.0, 15.1]]});
-  sohleSchicht = L.layerGroup([sohleWms('ElevationGridCoverage', 'DEM', 13, 0.85), sohleWms('ContourLine', 'Hoehenlinien', 14, 1)]);
+  sohleSchicht = baueSohle();
   karte.attributionControl.addAttribution('Flusssohle: Höhenmodell BWaStr © WSV (dl-de/zero-2-0)');
   if (sohleAn()) sohleSchicht.addTo(karte);
   karte.on('moveend', luftQuellen);
@@ -3239,13 +3235,111 @@ var strassenKarte = null, luftbildKarte = null;
 // ----- Amtliche Binnenschifffahrtskarte (Inland ENC der WSV, WMS, dl-de/zero-2-0, frei) – nur Deutschland -----
 var encSchicht = null;
 function encAn(){ return ls.get('enc') === true; }
+// ----- Flusssohle: Relief und Höhenlinien aus dem Höhenmodell der Bundeswasserstraßen (WSV, dl-de/zero-2-0) -----
+// „ElevationGridCoverage“ hat für den Rhein keine Daten, darum „Relief“. Das Relief zeichnet der Dienst nur in UTM (EPSG:25832)
+// lagerichtig, in EPSG:4326 verzerrt. Jede Kachel wird deshalb in UTM geholt und hier auf die Kartenkachel gedreht.
+const SOHLE_URL = 'https://via.bund.de/wsv/inspire/el/wms', SOHLE_VON = 13, SOHLE_BIS = 15, SOHLE_PX = 512, SOHLE_BREITE_M = 480;
+const SOHLE_GRENZEN = [[47.3, 5.8], [54.0, 15.1]];
+function utm32(la, lo){
+  const a = 6378137, f = 1 / 298.257222101, e2 = f * (2 - f), k0 = 0.9996, r = Math.PI / 180;
+  const p = la * r, l = (lo - 9) * r, si = Math.sin(p), co = Math.cos(p), t = Math.tan(p) ** 2, ep = e2 / (1 - e2), c = ep * co * co, A = l * co;
+  const N = a / Math.sqrt(1 - e2 * si * si);
+  const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p)
+    + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - (35 * e2 ** 3 / 3072) * Math.sin(6 * p));
+  return [500000 + k0 * N * (A + (1 - t + c) * A ** 3 / 6 + (5 - 18 * t + t * t + 72 * c - 58 * ep) * A ** 5 / 120),
+    k0 * (M + N * Math.tan(p) * (A * A / 2 + (5 - t + 9 * c + 4 * c * c) * A ** 4 / 24 + (61 - 58 * t + t * t + 600 * c - 330 * ep) * A ** 6 / 720))];
+}
+// Nur den Fluss zeigen: Streifen entlang der Fahrwasser-Linie. Liegt keine Linie in der Kachel, wird gar nichts abgefragt.
+// Ohne geladene Linie (null) bleibt die Kachel ganz.
+function sohleStreifen(z, x, y, meter){
+  if (!netz || !netz.adj) return null;
+  const S = SOHLE_PX, n = 2 ** z, breite = SOHLE_BREITE_M / meter, rand = breite / 2, weg = new Path2D();
+  const px = i => (netz.lon[i] + 180) / 360 * n * S - x * S, py = i => (1 - Math.asinh(Math.tan(netz.lat[i] * Math.PI / 180)) / Math.PI) / 2 * n * S - y * S;
+  let da = false;
+  for (let i = 0; i < netz.lat.length; i++){
+    const ax = px(i);
+    if (ax < -8 * S || ax > 9 * S) continue;
+    const ay = py(i);
+    if (ay < -8 * S || ay > 9 * S) continue;
+    for (let k = 0; k < netz.adj[i].length; k += 2){
+      const j = netz.adj[i][k]; if (j < i) continue;
+      const bx = px(j), by = py(j);
+      if (Math.max(ax, bx) < -rand || Math.min(ax, bx) > S + rand || Math.max(ay, by) < -rand || Math.min(ay, by) > S + rand) continue;
+      weg.moveTo(ax, ay); weg.lineTo(bx, by); da = true;
+    }
+  }
+  return {da, weg, breite};
+}
+async function sohleKachel(z, x, y, signal){
+  const S = SOHLE_PX, n = 2 ** z, lo = i => i / n * 360 - 180, la = i => Math.atan(Math.sinh(Math.PI * (1 - 2 * i / n))) * 180 / Math.PI;
+  const bild = document.createElement('canvas'); bild.width = bild.height = S;
+  const nw = utm32(la(y), lo(x)), no = utm32(la(y), lo(x + 1)), sw = utm32(la(y + 1), lo(x)), so = utm32(la(y + 1), lo(x + 1));
+  const ecken = [nw, no, sw, so], m = Math.hypot(no[0] - nw[0], no[1] - nw[1]) / S;   // Meter je Bildpunkt
+  const streifen = sohleStreifen(z, x, y, m);
+  if (streifen && !streifen.da) return bild;
+  const w = Math.min(...ecken.map(e => e[0])) - 2 * m, o = Math.max(...ecken.map(e => e[0])) + 2 * m;
+  const s = Math.min(...ecken.map(e => e[1])) - 2 * m, h = Math.max(...ecken.map(e => e[1])) + 2 * m;
+  const B = Math.round((o - w) / m), H = Math.round((h - s) / m);
+  const antwort = await fetch(SOHLE_URL + '?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=Relief,ContourLine&STYLES=,Hoehenlinien&CRS=EPSG:25832&BBOX='
+    + [w, s, o, h].map(v => v.toFixed(2)).join(',') + '&WIDTH=' + B + '&HEIGHT=' + H + '&FORMAT=image/png&TRANSPARENT=true', {signal});
+  const blob = await antwort.blob();
+  if (!antwort.ok || !blob.type.startsWith('image')) throw new Error('Sohle: keine Kachel');
+  const roh = await createImageBitmap(blob);
+  const px = e => [(e[0] - w) / (o - w) * B, (h - e[1]) / (h - s) * H];
+  const p0 = px(nw), p1 = px(no), p2 = px(sw);
+  const a = (p1[0] - p0[0]) / S, b = (p1[1] - p0[1]) / S, c = (p2[0] - p0[0]) / S, d = (p2[1] - p0[1]) / S, det = a * d - b * c;
+  const g = bild.getContext('2d');
+  g.setTransform(d / det, -b / det, -c / det, a / det, (c * p0[1] - d * p0[0]) / det, (b * p0[0] - a * p0[1]) / det);
+  g.filter = 'contrast(1.6) brightness(0.95)';   // Kolke und Bänke deutlicher
+  g.drawImage(roh, 0, 0);
+  if (roh.close) roh.close();
+  if (streifen){
+    g.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'destination-in';
+    g.lineWidth = streifen.breite; g.lineCap = g.lineJoin = 'round'; g.stroke(streifen.weg);
+  }
+  return bild;
+}
+// 2D-Karte
+function baueSohle(){
+  const Sohle = L.GridLayer.extend({createTile(k, fertig){
+    const box = document.createElement('div');
+    sohleKachel(k.z, k.x, k.y).then(b => { b.style.width = b.style.height = '100%'; box.appendChild(b); fertig(null, box); }).catch(e => fertig(e, box));
+    return box;
+  }});
+  return new Sohle({minZoom: SOHLE_VON, maxZoom: 18, maxNativeZoom: SOHLE_BIS, zIndex: 13, opacity: 0.85, bounds: SOHLE_GRENZEN});
+}
+// 3D-Ansicht: über der Wasserfläche, aber unter Straßen, Häusern, Schrift, Strecke und Seezeichen
+let sohleProtokoll = false;
+function dreiSohle(){
+  if (!drei || !drei.getSource('hoehe')) return;   // Stil noch nicht geladen – dreiEbenen() ruft hier gleich wieder an
+  if (!sohleAn()){
+    if (drei.getLayer('sohle')) drei.removeLayer('sohle');
+    if (drei.getSource('sohle')) drei.removeSource('sohle');
+    return;
+  }
+  if (drei.getLayer('sohle')) return;
+  if (!sohleProtokoll){
+    sohleProtokoll = true;
+    maplibregl.addProtocol('sohle', async (p, abbruch) => {
+      const [z, x, y] = p.url.replace('sohle://', '').split('/').map(Number);
+      return {data: await createImageBitmap(await sohleKachel(z, x, y, abbruch.signal))};
+    });
+  }
+  const g = SOHLE_GRENZEN;
+  drei.addSource('sohle', {type: 'raster', tiles: ['sohle://{z}/{x}/{y}'], tileSize: 256, minzoom: SOHLE_VON, maxzoom: SOHLE_BIS, bounds: [g[0][1], g[0][0], g[1][1], g[1][0]],
+    attribution: 'Flusssohle: Höhenmodell BWaStr © WSV (dl-de/zero-2-0)'});
+  const ebenen = drei.getStyle().layers.map(e => e.id), w = ebenen.indexOf('water');
+  drei.addLayer({id: 'sohle', type: 'raster', source: 'sohle', paint: {'raster-opacity': 0.85}}, w >= 0 ? ebenen[w + 1] : (ebenen.includes('strecke') ? 'strecke' : undefined));
+}
 var sohleSchicht = null;
 function sohleAn(){ return ls.get('sohle') === true; }
 function wechsleSohle(){
   const neu = !sohleAn(); ls.set('sohle', neu);
+  dreiSohle();
   if (!karte || !sohleSchicht) return;
   if (neu) sohleSchicht.addTo(karte); else karte.removeLayer(sohleSchicht);
-  if (typeof meldung === 'function') meldung(neu ? (dreiAn ? 'Flusssohle eingeschaltet – zu sehen in der 2D-Karte, ab mittlerer Vergrößerung' : 'Flusssohle eingeschaltet – reinzoomen, ab mittlerer Vergrößerung sichtbar') : 'Flusssohle ausgeblendet');
+  if (typeof meldung === 'function') meldung(neu ? 'Flusssohle eingeschaltet – reinzoomen, ab mittlerer Vergrößerung sichtbar' : 'Flusssohle ausgeblendet');
 }
 function wechsleEnc(){
   const neu = !encAn(); ls.set('enc', neu);
@@ -3356,6 +3450,7 @@ function dreiEbenen(){
       'icon-allow-overlap': true, 'icon-ignore-placement': true,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.3, 15, 0.65, 17, 1.1]}});
   }
+  dreiSohle();
   dreiTuerme();
   dreiHimmel();
   dreiZeichenHolen();
