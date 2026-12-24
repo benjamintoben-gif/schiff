@@ -171,14 +171,14 @@ function baueSchaum(THREE){
         float punkt = max(length(dFdx(p)), length(dFdy(p)));
         float hinten = -53.0 - p.x;
         if (hinten > -1.5){                             // Schraubenwasser
-          float h = max(hinten, 0.0), lang = 35.0 + 300.0 * kraft * (0.45 + 0.55 * kraft), t = h / lang;
+          float h = max(hinten, 0.0), lang = max(12.0, 174.4 * kraft - 24.4), t = h / lang;   // 30 m bei 5 km/h, 150 m ab 18 km/h
           float breit = 3.4 + 1.4 * kraft + 7.0 * (1.0 - exp(-h / 90.0)) + h * 0.012;
           vec2 q = vec2(x * 0.16, p.y * 0.34);
           vec2 zieh = vec2(wolke(q + 3.7, punkt * 0.34), wolke(q + 9.2, punkt * 0.34)) - 0.5;      // Wirbel verziehen das Muster
           float schaum = wolke(vec2(x * 0.22, p.y * 0.5) + zieh * 2.6, punkt * 0.5);
           float rand = s + zieh.y * (2.0 + 0.10 * breit * 5.0);
           float kante = 1.0 - smoothstep(breit * 0.45, breit * 1.08, rand);
-          float kern = exp(-pow(p.y / (1.6 + 0.02 * h), 2.0)) * exp(-h / (18.0 + 50.0 * kraft));   // helle Spur direkt hinter der Schraube
+          float kern = exp(-pow(p.y / (1.6 + 0.02 * h), 2.0)) * exp(-h / (6.0 + 34.0 * kraft)) * (1.0 - smoothstep(0.5, 1.0, t));   // helle Spur direkt hinter der Schraube
           float dichte = smoothstep(0.34 + 0.20 * t, 0.70 + 0.12 * t, schaum + 0.16 * (1.0 - t));
           a = kante * (dichte * 0.85 + 0.12) * pow(max(0.0, 1.0 - t), 1.25) * (0.35 + 0.6 * kraft);
           a = max(a, kern * (0.45 + 0.4 * kraft) * (0.7 + 0.3 * schaum)) * smoothstep(-1.5, 1.0, hinten);
