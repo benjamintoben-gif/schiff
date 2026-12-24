@@ -152,3 +152,41 @@ function schiffZusammenfassen(THREE, S){
   });
   return aus;
 }
+// Schraubenwasser und Bugwelle: eine Fläche auf dem Wasser, Schaum wandert nach achtern.
+// kraft 0 (steht) bis 1 (volle Fahrt) bestimmt Länge, Breite und Deckkraft; hell = Tageslicht.
+function baueSchaum(THREE){
+  const L = 250, B = 70, X = 62;   // Fläche von 62 m vor bis 188 m hinter die Schiffsmitte
+  const mat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: {zeit: {value: 0}, kraft: {value: 0}, hell: {value: 1}},
+    vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `precision highp float; varying vec2 p; uniform float zeit, kraft, hell;
+      float z(vec2 a){ return fract(sin(dot(a, vec2(12.9898, 78.233))) * 43758.5453); }
+      float r(vec2 a){ vec2 i = floor(a), f = fract(a); f = f * f * (3.0 - 2.0 * f); return mix(mix(z(i), z(i + vec2(1, 0)), f.x), mix(z(i + vec2(0, 1)), z(i + vec2(1, 1)), f.x), f.y); }
+      void main(){
+        float a = 0.0, s = abs(p.y);
+        float hinten = -53.0 - p.x;
+        if (hinten > 0.0){                              // Schraubenwasser
+          float lang = 25.0 + 105.0 * kraft, t = hinten / lang;
+          float breit = 3.6 + hinten * 0.05 + 1.2 * kraft;
+          float kante = 1.0 - smoothstep(breit * 0.55, breit, s + (r(vec2(p.x * 0.25 + zeit * 0.25, p.y * 0.4)) - 0.5) * 2.2);
+          float schaum = r(vec2(p.x * 0.35 + zeit, p.y * 1.3)) * 0.6 + r(vec2(p.x * 1.1 + zeit * 3.0, p.y * 2.6)) * 0.4;
+          a = kante * smoothstep(0.28, 0.72, schaum + 0.22 * (1.0 - t)) * (1.0 - smoothstep(0.35, 1.0, t)) * (0.25 + 0.65 * kraft) * smoothstep(0.0, 2.0, hinten + 1.0);
+        }
+        float vorn = 52.0 - p.x;                        // Bugwelle: schmaler Saum am Bug, läuft schräg weg
+        if (vorn > -2.0 && vorn < 60.0){
+          float rumpf = 5.7 * pow(clamp(vorn / 13.0, 0.0, 1.0), 0.6), ab = rumpf + 0.5 + vorn * 0.16;
+          float saum = 1.0 - smoothstep(0.0, 0.5 + vorn * 0.02, abs(s - ab));
+          float k = saum * (0.45 + 0.55 * r(vec2(p.x * 0.8 + zeit * 2.0, s * 1.5))) * (1.0 - smoothstep(6.0, 18.0 + 40.0 * kraft, vorn)) * smoothstep(-2.0, 1.0, vorn);
+          a = max(a, k * 0.5 * kraft);
+        }
+        gl_FragColor = vec4(vec3(0.93, 0.97, 1.0) * hell, a * smoothstep(0.0, 0.08, kraft));
+      }`});
+  const g = new THREE.PlaneGeometry(L, B); g.rotateX(-Math.PI / 2); g.translate(X - L / 2, 0.06, 0);
+  const o = new THREE.Mesh(g, mat); o.renderOrder = 2; return o;
+}
+// Lichter in Schiffsmaßen: [x, y, z, Farbe, von, bis] – von/bis = sichtbar bei dieser Seitenpeilung (Grad, 0 = voraus, + = Steuerbord)
+const SCHIFF_LICHTER = {
+  fahrt: [[50, 9.8, 0, '255,250,235', -112.5, 112.5], [-39.3, 8, 4.1, '60,255,120', 0, 112.5], [-39.3, 8, -4.1, '255,50,45', -112.5, 0], [-54.4, 4.2, 0, '255,250,235', 112.5, 247.5]],
+  still: [[50, 9.8, 0, '255,250,235', -180, 180]],
+  deck: [[41, 4.4, 0], [30, 3, 0], [18, 3, 0], [6, 3, 0], [-6, 3, 0], [-18, 3, 0], [-30, 3, 0], [-45, 5.6, 0], [-52.5, 3.4, 0]]
+};

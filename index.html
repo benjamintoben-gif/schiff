@@ -3732,7 +3732,7 @@ function dreiHimmel(){
   }
 }
 const DREI_HELLIGKEIT = {tag: 1, daemmerung: 0.6, nacht: 0.4};
-setInterval(() => { if (dreiAn){ dreiHimmel(); dreiWetterHolen(); } }, 60000);
+setInterval(() => { if (dreiAn){ dreiHimmel(); dreiWetterHolen(); if (dreiModell && drei) drei.triggerRepaint(); } }, 60000);
 
 // ----- Aufrechte Seezeichen (Daten fest in der App: zeichen.json aus OpenStreetMap) -----
 let dreiZeichenListe = [], dreiZeichenLaeuft = false;
@@ -3918,7 +3918,7 @@ function routenKurs(la, lo){
 // ----- Eigenes Schiff als 3D-Modell in echter Größe (nur für das Schiff, das nachgebaut ist; alle anderen behalten den Pfeil) -----
 const THREE_VERSION = '0.128.0', DREI_SCHIFF_ZOOM = 15.5, DREI_SCHIFF_NAH = 17;   // darunter Pfeil, weil das Schiff zu klein wird / normale Nähe mit Modell
 const DREI_GPS_X = -39;   // das Handy liegt im Steuerhaus: diese Stelle des Modells (m ab Schiffsmitte) kommt auf den GPS-Punkt
-let dreiModell = null, dreiModellLaedt = null, dreiModellName = '', dreiSchiffLicht = 1;
+let dreiModell = null, dreiModellLaedt = null, dreiModellName = '', dreiSchiffLicht = 1, dreiSchaumKraft = 0, dreiSchaumZeit = 0, dreiSchaumUhr = 0, dreiLichtBild = null, dreiSchiffTakt = null;
 function dreiHatModell(){ return !!(schiff && EICHWERTE.name.test(schiff.name || '') && Math.abs(schiff.laenge - 110) < 2); }
 function dreiSkript(src){ return new Promise((ok, nein) => { const j = document.createElement('script'); j.src = src; j.onload = ok; j.onerror = () => { j.remove(); nein(); }; document.head.appendChild(j); }); }
 function dreiModellLaden(){
@@ -3937,7 +3937,40 @@ function dreiSchiffOrt(){
   return {la: p[0][0], lo: p[0][1], kurs: peilung(p[0][0], p[0][1], p[i][0], p[i][1])};
 }
 function dreiSchiffSichtbar(){ return !!(dreiModell && drei && drei.getLayer('schiff3d') && dreiHatModell() && drei.getZoom() >= DREI_SCHIFF_ZOOM); }
-function dreiSchiffPfeil(){ if (dreiMarker) dreiMarker.getElement().style.visibility = dreiSchiffSichtbar() ? 'hidden' : ''; }
+function dreiSchiffSteht(){ return aktuelleKmh === 0 || (!dreiIst && !aktuelleKmh); }   // vor Anker, festgemacht oder nur am Startpunkt gezeigt
+// Schraubenwasser und Bugwelle folgen dem gemessenen Tempo: 0 = steht, 1 = ab 18 km/h
+function dreiSchaum(M){
+  const jetzt = performance.now(), dt = Math.min((jetzt - dreiSchaumUhr) / 1000, 0.5); dreiSchaumUhr = jetzt;
+  const v = aktuelleKmh || 0, soll = v < 1 ? 0 : Math.min(1, 0.1 + 0.9 * (v - 1) / 17);
+  dreiSchaumKraft += (soll - dreiSchaumKraft) * (1 - Math.exp(-dt / 2)); if (!soll && dreiSchaumKraft < 0.01) dreiSchaumKraft = 0;
+  dreiSchaumZeit = (dreiSchaumZeit + dt * (0.4 + v * 0.09)) % 1000;
+  const u = M.schaum.material.uniforms; u.zeit.value = dreiSchaumZeit; u.kraft.value = dreiSchaumKraft; u.hell.value = Math.max(0.3, dreiSchiffLicht);
+  M.schaum.visible = dreiSchaumKraft > 0;
+  if (M.schaum.visible && !dreiSchiffTakt) dreiSchiffTakt = setTimeout(() => { dreiSchiffTakt = null; if (drei && dreiAn && !document.hidden) drei.triggerRepaint(); }, 50);   // etwa 20 Bilder je Sekunde, im Stand keine
+}
+// Lichter liegen als eigenes Bild über der Karte, damit die Nachtabdunklung sie nicht mit abdunkelt
+function dreiLichter(art, o){
+  if (!art && !dreiLichtBild) return;
+  const k = drei.getCanvas(), b = k.clientWidth, h = k.clientHeight, f = Math.min(2, window.devicePixelRatio || 1);
+  if (!dreiLichtBild){ dreiLichtBild = document.createElement('canvas'); dreiLichtBild.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none'; k.after(dreiLichtBild); }
+  const c = dreiLichtBild; if (c.width !== Math.round(b * f) || c.height !== Math.round(h * f)){ c.width = Math.round(b * f); c.height = Math.round(h * f); c.style.width = b + 'px'; c.style.height = h + 'px'; }
+  const g = c.getContext('2d'); g.setTransform(f, 0, 0, f, 0, 0); g.clearRect(0, 0, b, h);
+  if (!art) return;
+  const M = dreiModell; M.dreh.updateMatrixWorld(true);
+  const Q = new THREE.Matrix4().multiplyMatrices(M.kamera.projectionMatrix, M.dreh.matrixWorld);
+  const ort = (x, y, z) => { const v = new THREE.Vector4(x - DREI_GPS_X, y, z, 1).applyMatrix4(Q); return v.w > 0 ? [(v.x / v.w + 1) / 2 * b, (1 - v.y / v.w) / 2 * h] : null; };
+  const m1 = ort(0, 3, -5.7), m2 = ort(0, 3, 5.7), m3 = ort(-6, 3, 0), m4 = ort(6, 3, 0); if (!m1 || !m2 || !m3 || !m4) return;
+  const meter = Math.max(Math.hypot(m1[0] - m2[0], m1[1] - m2[1]), Math.hypot(m3[0] - m4[0], m3[1] - m4[1])) / 11.7;   // Bildpunkte je Meter am Schiff
+  const schein = (p, r, farbe, staerke, kern) => { if (!p) return; const v = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); v.addColorStop(0, 'rgba(' + farbe + ',' + staerke + ')'); if (kern) v.addColorStop(0.22, 'rgba(' + farbe + ',' + staerke * 0.55 + ')'); v.addColorStop(1, 'rgba(' + farbe + ',0)'); g.fillStyle = v; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); };
+  g.globalCompositeOperation = 'lighter';
+  if (art === 'still') SCHIFF_LICHTER.deck.forEach(l => { const p = ort(l[0], l[1], l[2]); schein(p, Math.max(6, 8.5 * meter), '255,214,150', 0.3); [-4.6, 4.6].forEach(z => schein(ort(l[0], l[1] + 1.2, z), Math.max(2, 0.9 * meter), '255,240,205', 0.95, true)); });
+  const seite = winkelDiff(o.kurs, drei.getBearing() + 180);   // aus welcher Richtung schaut man aufs Schiff
+  SCHIFF_LICHTER[art].forEach(l => {
+    const p = ort(l[0], l[1], l[2]), an = [seite, seite + 360].some(w => w >= l[4] && w <= l[5]);
+    schein(p, an ? Math.max(9, 2.4 * meter) : Math.max(4, 1.1 * meter), l[3], an ? 1 : 0.45, an);   // außerhalb des Sektors nur schwacher Widerschein
+  });
+}
+function dreiSchiffPfeil(){ if (dreiMarker) dreiMarker.getElement().style.visibility = dreiSchiffSichtbar() ? 'hidden' : ''; if (dreiLichtBild && !dreiSchiffSichtbar()) dreiLichter(null); }
 async function dreiSchiffEbene(){
   if (!drei || !dreiHatModell()) return dreiSchiffPfeil();
   try { await dreiModellLaden(); } catch(e) { return; }   // ohne Netz bleibt der Pfeil
@@ -3948,10 +3981,11 @@ async function dreiSchiffEbene(){
     const himmel = new THREE.HemisphereLight(0xe6f2ff, 0x6d8798, 0.8), sonne = new THREE.DirectionalLight(0xfff3df, 0.85); sonne.position.set(-40, 90, 60);
     const koerper = schiffZusammenfassen(THREE, baueSchiff(THREE, {name: schiff.name, heimat: 'Collenberg'}));
     koerper.position.x = -DREI_GPS_X;
+    const schaum = baueSchaum(THREE); schaum.position.x = -DREI_GPS_X;
     const schatten = new THREE.Mesh(new THREE.PlaneGeometry(113, 15), new THREE.MeshBasicMaterial({color: 0x04121f, transparent: true, opacity: 0.28, depthWrite: false}));
     schatten.rotation.x = -Math.PI / 2; schatten.position.set(-DREI_GPS_X - 1, -0.9, 1.5); schatten.renderOrder = -1;
-    const dreh = new THREE.Group(); dreh.add(koerper, schatten); szene.add(himmel, sonne, dreh);
-    dreiModell = {szene, dreh, himmel, sonne, kamera: new THREE.Camera(), maler: dreiModell ? dreiModell.maler : null}; dreiModellName = schiff.name;
+    const dreh = new THREE.Group(); dreh.add(koerper, schatten, schaum); szene.add(himmel, sonne, dreh);
+    dreiModell = {szene, dreh, schaum, himmel, sonne, kamera: new THREE.Camera(), maler: dreiModell ? dreiModell.maler : null}; dreiModellName = schiff.name;
   }
   drei.addLayer({id: 'schiff3d', type: 'custom', renderingMode: '3d',
     onAdd(k, gl){
@@ -3960,15 +3994,18 @@ async function dreiSchiffEbene(){
       m.autoClear = false; m.outputEncoding = THREE.sRGBEncoding; dreiModell.maler = m; dreiModell.gl = gl;
     },
     render(gl, a){
-      const o = dreiSchiffOrt(), M = dreiModell; if (!o || !dreiSchiffSichtbar()) return;
+      const o = dreiSchiffOrt(), M = dreiModell; if (!o || !dreiSchiffSichtbar()) return dreiLichter(null);
       const c = maplibregl.MercatorCoordinate.fromLngLat([o.lo, o.la]), s = c.meterInMercatorCoordinateUnits();
       const hoch = (drei.getTerrain() && drei.queryTerrainElevation([o.lo, o.la])) || 0;   // Höhe des Wassers im Geländemodell
-      M.himmel.intensity = 0.8 * dreiSchiffLicht; M.sonne.intensity = 0.85 * dreiSchiffLicht;
+      const dunkel = dreiTageszeit() !== 'tag', deck = dunkel && dreiSchiffSteht();   // steht das Schiff nachts, ist das Deck beleuchtet
+      M.himmel.intensity = 0.8 * dreiSchiffLicht * (deck ? 1.7 : 1); M.sonne.intensity = 0.85 * dreiSchiffLicht * (deck ? 1.7 : 1);
+      dreiSchaum(M);
       M.dreh.rotation.y = (90 - o.kurs) * Math.PI / 180;
       M.kamera.projectionMatrix = new THREE.Matrix4().fromArray(a.defaultProjectionData.mainMatrix)
         .multiply(new THREE.Matrix4().makeTranslation(c.x, c.y, hoch * s).scale(new THREE.Vector3(s, -s, s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
       M.maler.resetState(); M.maler.clearDepth();   // sonst schneidet das unebene Geländemodell in den Rumpf
       M.maler.render(M.szene, M.kamera); M.maler.resetState();
+      dreiLichter(dunkel ? (deck ? 'still' : 'fahrt') : null, o);
     }}, drei.getLayer('zeichen') ? 'zeichen' : undefined);
   dreiSchiffPfeil(); drei.triggerRepaint();
 }
