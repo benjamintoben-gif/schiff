@@ -185,6 +185,7 @@
       <div id="fp_oben"><span id="fp_tempo">– km/h</span><span style="text-align:right;flex:1;min-width:0"><span id="fp_km"></span><span id="fp_symbole"><span id="fp_kanal"></span><span id="fp_begegnung"></span></span></span></div>
       <div id="fp_eta" style="font-size:19px;margin:2px 0 4px"></div>
       <div id="fp_nfb" style="font-size:16px;margin-top:4px"></div>
+      <div id="fp_gps" hidden style="font-size:16px;font-weight:bold;color:#ffd84a;margin-top:4px"></div>
       <div id="fp_hinweis"></div>
     </div>
     <div id="fp_knoepfe" hidden>
@@ -1213,6 +1214,12 @@ Object.assign(UEBERSETZUNG_PL, {
   "Flusssohle:": "Dno rzeki:",
   "Fahrlinien:": "Linie jazdy:",
   "Die App zeichnet gefahrene Wege auf und speichert sie auf deinem Gerät. Ist der Hinweis dazu bestätigt, werden fertige Fahrten an einen Speicher bei Cloudflare (Cloudflare Inc., USA) gesendet: Weg, Fahrtrichtung und Wasserstand, kein Name und keine Angabe zum Schiff. Die Eingangszeit wird nach 2 Tagen gelöscht. Die gesendeten Wege werden auf die Geräte aller Nutzer geladen, ohne Zeiten und ohne Hinweis, von wem sie stammen. Zweck sind gemeinsame Fahrlinien für alle Nutzer (Art. 6 Abs. 1 lit. f DSGVO). Widerspruch und Löschung: E-Mail an die Adresse im Impressum; nenne dabei Strecke und Tag der Fahrt, weil Fahrten sonst keiner Person zuzuordnen sind.": "Aplikacja zapisuje przebyte trasy na twoim urządzeniu. Po potwierdzeniu informacji zakończone rejsy są wysyłane do pamięci w Cloudflare (Cloudflare Inc., USA): trasa, kierunek i stan wody, bez nazwy i bez danych statku. Czas odbioru jest usuwany po 2 dniach. Wysłane trasy są pobierane na urządzenia wszystkich użytkowników, bez godzin i bez informacji, od kogo pochodzą. Celem są wspólne linie jazdy dla wszystkich użytkowników (art. 6 ust. 1 lit. f RODO). Sprzeciw i usunięcie: e-mail na adres w nocie prawnej; podaj odcinek i dzień rejsu, bo inaczej rejsów nie można przypisać do osoby.",
+  "GPS nicht erlaubt. In den Handy-Einstellungen bei der App den genauen Standort erlauben, dann hier tippen.": "GPS nie jest dozwolony. W ustawieniach telefonu zezwól aplikacji na dokładną lokalizację, potem dotknij tutaj.",
+  "GPS ist aus. Zum Starten hier tippen.": "GPS jest wyłączony. Dotknij tutaj, aby włączyć.",
+  "GPS noch zu ungenau": "GPS jeszcze zbyt niedokładny",
+  "Handy ans Fenster legen und „Genauer Standort“ für die App einschalten.": "Połóż telefon przy oknie i włącz „Dokładną lokalizację“ dla aplikacji.",
+  "GPS wird gesucht…": "Szukanie GPS…", "Suche läuft…": "Trwa szukanie…",
+  "Handy ans Fenster legen.": "Połóż telefon przy oknie.",
   "Fahrlinien gemeinsam verbessern": "Wspólne ulepszanie linii jazdy",
   "Die App zeichnet deine gefahrenen Wege auf und schickt sie an einen gemeinsamen Speicher, auch schon aufgezeichnete Fahrten. Daraus entstehen Fahrlinien für alle, die die App nutzen, und mit jeder Fahrt werden sie besser. Gesendet werden Weg, Fahrtrichtung und Wasserstand, kein Name, kein Schiff und keine Uhrzeit. Mehr dazu unter Datenschutz.": "Aplikacja zapisuje przebyte trasy i wysyła je do wspólnej pamięci, także rejsy już zapisane. Powstają z nich linie jazdy dla wszystkich użytkowników aplikacji, a z każdym rejsem są coraz lepsze. Wysyłane są trasa, kierunek i stan wody, bez nazwy, bez danych statku i bez godziny. Więcej w ochronie danych.",
   "Verstanden": "Rozumiem",
@@ -3915,7 +3922,7 @@ function routenKurs(la, lo){
   return peilung(p[i0][0], p[i0][1], p[i1][0], p[i1][1]);
 }
 // ----- Eigenes Schiff als 3D-Modell in echter Größe (nur für das Schiff, das nachgebaut ist; alle anderen behalten den Pfeil) -----
-const THREE_VERSION = '0.128.0', DREI_SCHIFF_ZOOM = 15.5, DREI_SCHIFF_NAH = 17;   // darunter Pfeil, weil das Schiff zu klein wird / normale Nähe mit Modell
+const THREE_VERSION = '0.128.0', DREI_SCHIFF_ZOOM = 15, DREI_SCHIFF_NAH = 16.4;   // darunter Pfeil, weil das Schiff zu klein wird / normale Nähe mit Modell
 const DREI_GPS_X = -39;   // das Handy liegt im Steuerhaus: diese Stelle des Modells (m ab Schiffsmitte) kommt auf den GPS-Punkt
 let dreiModell = null, dreiModellLaedt = null, dreiModellName = '', dreiSchiffLicht = 1, dreiSchaumKraft = 0, dreiSchaumZeit = 0, dreiSchaumUhr = 0, dreiLichtBild = null, dreiSchiffTakt = null;
 function dreiHatModell(){ return !!(schiff && EICHWERTE.name.test(schiff.name || '') && Math.abs(schiff.laenge - 110) < 2); }
@@ -3930,6 +3937,7 @@ function dreiModellLaden(){
 // Wo liegt das Schiff? GPS, sonst am Startpunkt der berechneten Fahrt
 function dreiSchiffOrt(){
   if (dreiIst) return dreiIst;
+  if (gpsAktiv) return null;   // GPS läuft, hat aber noch keinen Punkt: lieber kein Schiff als eins am falschen Ort
   const p = dreiPfad; if (!p || p.length < 2) return null;
   let i = 1, w = distanz(p[0][0], p[0][1], p[1][0], p[1][1]);
   while (i < p.length - 1 && w < 150){ w += distanz(p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]); i++; }
@@ -3981,9 +3989,7 @@ async function dreiSchiffEbene(){
     const koerper = schiffZusammenfassen(THREE, baueSchiff(THREE, {name: schiff.name, heimat: 'Collenberg'}));
     koerper.position.x = -DREI_GPS_X;
     const schaum = baueSchaum(THREE); schaum.position.x = -DREI_GPS_X;
-    const schatten = new THREE.Mesh(new THREE.PlaneGeometry(113, 15), new THREE.MeshBasicMaterial({color: 0x04121f, transparent: true, opacity: 0.28, depthWrite: false}));
-    schatten.rotation.x = -Math.PI / 2; schatten.position.set(-DREI_GPS_X - 1, -0.9, 1.5); schatten.renderOrder = -1;
-    const dreh = new THREE.Group(); dreh.add(koerper, schatten, schaum); szene.add(himmel, sonne, dreh);
+    const dreh = new THREE.Group(); dreh.add(koerper, schaum); szene.add(himmel, sonne, dreh);
     dreiModell = {szene, dreh, schaum, himmel, sonne, kamera: new THREE.Camera(), maler: dreiModell ? dreiModell.maler : null}; dreiModellName = schiff.name;
   }
   drei.addLayer({id: 'schiff3d', type: 'custom', renderingMode: '3d',
@@ -4483,6 +4489,7 @@ $('probefahrt').onclick = ()=>{
 // Android stoppt das GPS einer Webseite z. B. nach einem Anruf, bei kurz ausgeschaltetem Bildschirm oder
 // wenn eine andere App im Vordergrund war – ohne Fehlermeldung. Darum: Wächter + Neustart bei Rückkehr.
 const GPS_WAECHTER_MS = 25000;   // so lange ohne neuen GPS-Punkt → GPS neu starten
+const GPS_SUCHE_MS = 120000;     // vor dem ersten guten Punkt länger warten: jeder Neustart bricht die Satellitensuche ab
 let gpsId = null, gpsAktiv = false, gpsLetzterPunkt = 0, gpsStartZeit = 0, gpsNeustarts = 0;
 function gpsFehler(e){
   let t;
@@ -4491,16 +4498,34 @@ function gpsFehler(e){
   else if (e.code === 3) t = 'GPS antwortet nicht – wird neu gestartet…';
   else t = 'GPS nicht verfügbar.';
   $('status').textContent = t;
-  if (fahrmodus) $('fp_hinweis').textContent = '❗ ' + t;
+  gpsFehlt = e.code === 1;
   if (e.code === 1) gpsAktiv = false;   // ohne Erlaubnis nicht ständig neu versuchen
 }
 function gpsStarten(){
   if (!navigator.geolocation) return false;
   if (gpsId !== null){ try { navigator.geolocation.clearWatch(gpsId); } catch(e) {} gpsId = null; }
-  gpsAktiv = true; gpsStartZeit = Date.now();
+  gpsAktiv = true; gpsStartZeit = Date.now(); gpsFehlt = false; setTimeout(gpsAnzeige, 0);
   gpsId = navigator.geolocation.watchPosition(pruefe, gpsFehler, {enableHighAccuracy: true, maximumAge: 0, timeout: 20000});
   return true;
 }
+// Zeile in der Fahransicht: sagt, warum gerade keine Position da ist
+let gpsGenau = null, gpsGutZeit = 0, gpsFehlt = false;
+function gpsAnzeige(){
+  const el = $('fp_gps'); if (!el) return;
+  let t = '';
+  if (!fahrmodus || simLaeuft) t = '';
+  else if (gpsFehlt) t = '❗ GPS nicht erlaubt. In den Handy-Einstellungen bei der App den genauen Standort erlauben, dann hier tippen.';
+  else if (!gpsAktiv) t = '❗ GPS ist aus. Zum Starten hier tippen.';
+  else if (Date.now() - gpsGutZeit > 30000){
+    const s = Math.round((Date.now() - Math.max(gpsStartZeit, gpsGutZeit)) / 1000);
+    t = gpsGenau > GPS_MAX_UNGENAU ? '📡 GPS noch zu ungenau (± ' + Math.round(gpsGenau) + ' m).' + (s > 60 ? ' Handy ans Fenster legen und „Genauer Standort“ für die App einschalten.' : ' Suche läuft…')
+      : '📡 GPS wird gesucht…' + (s > 60 ? ' Handy ans Fenster legen.' : '');
+  }
+  if (el.textContent !== tr(t)) el.textContent = t;
+  el.hidden = !t;
+}
+setInterval(gpsAnzeige, 3000);
+$('fp_gps').onclick = () => { if (!gpsAktiv){ fahrmodusAus(); $('start').onclick(); } };
 function gpsNeustart(grund){
   if (!gpsAktiv || simLaeuft) return;
   gpsNeustarts++;
@@ -4511,7 +4536,7 @@ function gpsNeustart(grund){
 setInterval(()=>{
   if (!gpsAktiv || simLaeuft || document.visibilityState !== 'visible') return;
   const seit = Date.now() - Math.max(gpsLetzterPunkt, gpsStartZeit);
-  if (seit > GPS_WAECHTER_MS) gpsNeustart('kein Signal');
+  if (seit > (gpsGut ? GPS_WAECHTER_MS : GPS_SUCHE_MS)) gpsNeustart('kein Signal');
 }, 5000);
 // Zurück in der App (Anruf vorbei, Bildschirm wieder an): GPS sofort neu starten
 document.addEventListener('visibilitychange', ()=>{
@@ -4526,10 +4551,10 @@ window.addEventListener('online', ()=>{ if (gpsAktiv && Date.now() - gpsLetzterP
 const GPS_MAX_UNGENAU = 150, GPS_MAX_MS = 50 / 3.6, GPS_GLAETT_MS = 5;   // m, m/s (50 km/h), m/s Bewegungsfreiheit für den Filter
 let gpsGut = null, gpsVerworfen = 0, gpsFilter = null;
 function gpsPunktOk(la, lo, gen, t){
+  if (gen > GPS_MAX_UNGENAU) return false;   // nur grob über Funkmasten/WLAN geortet: Schiff läge sonst an Land
   if (!gpsGut) return true;
   const dt = (t - gpsGut.t) / 1000;
   if (dt > 120 || gpsVerworfen >= 3) return true;
-  if (gen > GPS_MAX_UNGENAU) return false;
   const d = distanz(gpsGut.la, gpsGut.lo, la, lo);
   return !(d > 2 * (gen + gpsGut.gen) + 30 && d / Math.max(dt, 1) > GPS_MAX_MS);
 }
@@ -4581,12 +4606,13 @@ function pruefe(pos){
   if (simLaeuft) return;   // während der Probefahrt keine echten GPS-Werte
   gpsLetzterPunkt = Date.now();   // für den Wächter: GPS lebt (auch wenn der Punkt gleich verworfen wird)
   const roh = pos.coords, accuracy = roh.accuracy || 50;
+  gpsGenau = accuracy;
   if (!gpsPunktOk(roh.latitude, roh.longitude, accuracy, pos.timestamp)){
-    gpsVerworfen++;
+    gpsVerworfen++; gpsAnzeige();
     $('status').textContent = 'GPS-Punkt verworfen (ungenau oder Sprung, ' + Math.round(accuracy) + ' m) – warte auf nächsten…';
     return;
   }
-  gpsVerworfen = 0;
+  gpsVerworfen = 0; gpsGutZeit = Date.now();
   gpsGut = {la: roh.latitude, lo: roh.longitude, gen: accuracy, t: pos.timestamp};
   const glatt = gpsGlaetten(roh.latitude, roh.longitude, accuracy, pos.timestamp);
   const la = glatt.la, lo = glatt.lo;
