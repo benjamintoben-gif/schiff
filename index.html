@@ -1164,6 +1164,11 @@ Object.assign(UEBERSETZUNG_PL, {
   "Neckarmündung – Lorch": "ujście Neckaru – Lorch", "Duisburg – Grenze NL": "Duisburg – granica NL", "Grenze NL – Gorinchem": "granica NL – Gorinchem",
   "Begegnungsregeln auf dieser Fahrt:": "Zasady mijania na tej trasie:",
   "Großverband (über 186,5 m oder 22,9 m breit): Begegnungsverbot zu Tal bei": "Duży zestaw (ponad 186,5 m lub 22,9 m szerokości): zakaz mijania w dół rzeki przy",
+  "Nur diese Strecke zeigen": "Pokaż tylko tę trasę",
+  "Letzte Strecke wieder geladen:": "Przywrócono ostatnią trasę:", "Zum Weiterfahren auf „Start“ tippen.": "Aby jechać dalej, naciśnij „Start“.",
+  "Die alte Strecke passt nicht zur Fahrtrichtung und wurde entfernt. Bitte neu berechnen.": "Stara trasa nie pasuje do kierunku jazdy i została usunięta. Proszę obliczyć ponownie.",
+  "Die alte Strecke passt nicht. Bitte neu berechnen.": "Stara trasa nie pasuje. Proszę obliczyć ponownie.",
+  "Achtung. Jetzt gilt Kanal": "Uwaga. Teraz obowiązuje kanał", "Jetzt gilt Kanal": "Teraz obowiązuje kanał", "Gleich voraus.": "Tuż przed nami.", "Jetzt.": "Teraz.",
   "🎣 Hindernisse ansagen": "🎣 Zapowiadaj przeszkody",
   "Feste Stellen zum Abstandhalten, z. B. Aalkutter bei Grieth: Hinweis und Ansage 500 m vorher": "Stałe miejsca, od których trzeba zachować odstęp, np. kuter węgorzowy koło Grieth: wskazówka i zapowiedź 500 m wcześniej",
   "Aalkutter bei Grieth, Abstand halten!": "Kuter węgorzowy koło Grieth, zachować odstęp!",
@@ -2164,6 +2169,7 @@ async function berechneFahrt(){
     funkStrecke = {start: kA, ziel: kB, zweig, titel: ortName('r_von') + ' – ' + ortName('r_nach')};
   } else funkStrecke = null;
   nfbStrecke = funkStrecke ? {...funkStrecke} : null;
+  funkAlle = false;
   zeigeFunk();
   if (funkStrecke) $('funkkasten').open = true;
   zeigeRouteAufKarte(a, b);
@@ -2171,6 +2177,7 @@ async function berechneFahrt(){
   nfbZusammenfassung = true; zeigeNfB(); if (!nfbDaten) holeNfB(true); else sageNfBZusammenfassung();
 
   fahrtZiel = {lage: b, name: ortName('r_nach'), tal: ri === 'Tal', km: kB, zweig};
+  fahrtWieder = null; merkeFahrt(a, b);
   // Restweg unterwegs: einmal alle Wege zum Ziel ausrechnen (stimmt auch aus Hafenbecken heraus)
   if (netz && netz.routenM && b.lat != null){ const kz = naechsterKnoten(b.lat, b.lon); if (kz.d <= NETZ_MAX_ABSTAND){ fahrtZiel.netzDist = dijkstra(kz.i); fahrtZiel.zd = kz.d; fahrtZiel.v = netzVersion; } }
   const min = fahrMin + schl.length * SCHLEUSE_MIN;
@@ -2463,6 +2470,7 @@ $('r_hier').onclick = ()=>{
 // ----- Funkkanäle anzeigen -----
 // Ohne berechnete Fahrt: alle Kanäle. Nach „Berechnen“: nur die Kanäle der Strecke,
 // in Fahrtrichtung sortiert, mit dem km, an dem gewechselt wird.
+let funkAlle = false;     // true = Liste zeigt alle Kanäle, die Strecke bleibt trotzdem aktiv
 let funkStrecke = null;   // {start, ziel, titel}
 // ----- Kanäle bearbeiten -----
 const escH = t => String(t ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -2531,14 +2539,16 @@ $('fe_standard').onclick = ()=>{
 
 function zeigeFunk(){
   let html = '';
-  if (!funkStrecke){
+  if (!funkStrecke || funkAlle){
     $('funktitel').textContent = 'Funkkanäle (alle)';
     let abschnitt = '';
     FUNK.forEach(([a, bereich, ruf, kanal])=>{
       if (a !== abschnitt){ html += '<div style="margin-top:8px;font-weight:bold">' + a + '</div>'; abschnitt = a; }
       html += '<div class="zeile"><span>' + ruf + '<br><span class="klein">' + bereich + '</span></span><span><b>Kanal ' + kanal + '</b></span></div>';
     });
+    if (funkStrecke) html = '<div style="text-align:center"><button id="funknur" style="font-size:16px;padding:8px 12px">Nur diese Strecke zeigen</button></div>' + html;
     $('funkliste').innerHTML = html;
+    if (funkStrecke) $('funknur').onclick = ()=>{ funkAlle = false; zeigeFunk(); };
     return;
   }
   const {start, ziel} = funkStrecke;
@@ -2569,7 +2579,7 @@ function zeigeFunk(){
   }
   html += '<div style="text-align:center"><button id="funkalle" style="font-size:16px;padding:8px 12px">Alle Kanäle zeigen</button></div>';
   $('funkliste').innerHTML = html;
-  $('funkalle').onclick = ()=>{ funkStrecke = null; zeigeFunk(); bereiteKanalAnsagen(); };
+  $('funkalle').onclick = ()=>{ funkAlle = true; zeigeFunk(); };   // nur die Anzeige, Ansagen laufen weiter
 }
 function funkZeile(x, wann){
   const [a, bereich, ruf, kanal] = x.e;
@@ -2584,9 +2594,10 @@ function funkZeile(x, wann){
 // Einzelne Stellen (Hafen, Schleuse, Brücke): Ansage „Kanal xy bereithalten“.
 let kanalWechsel = [], kanalStart = null, letzteAnsage = null;          // [{km, text, kurz}]
 const angesagt = new Set();
+let kanalVerpasst = null;   // {i, n, zeit}: möglicher verpasster Wechsel, wird erst nach mehreren GPS-Punkten nachgeholt
 function kanalSprech(k){ return String(k).replace(/\s*\(.*\)/, '').replace(/,\s*/g, ' oder ').replace(/^0(\d)$/, 'null $1'); }
 function bereiteKanalAnsagen(){
-  kanalWechsel = []; angesagt.clear(); nfbVorausGesagt.clear();
+  kanalWechsel = []; angesagt.clear(); kanalVerpasst = null; nfbVorausGesagt.clear();
   if (!funkStrecke) return;
   const {start, ziel} = funkStrecke, tal = ziel > start;
   const lo = Math.min(start, ziel), hi = Math.max(start, ziel);
@@ -2612,7 +2623,7 @@ function bereiteKanalAnsagen(){
         kurz = ruf + ': Kanal ' + kanal;
         text = rufS + ', Kanal ' + kanalSprech(kanal) + ' bereithalten.';
       }
-      kanalWechsel.push({km: eintritt(e), text, kurz, kanal, verkehr: verkehr(e)});
+      kanalWechsel.push({km: eintritt(e), text, kurz, kanal, verkehr: verkehr(e), ruf: rufS, von: e[4], bis: e[5]});
     });
 }
 // ----- Stimme einstellen (auf dem Handy gespeichert) -----
@@ -2678,12 +2689,12 @@ function sprichKanal(text, abbrechen){   // abbrechen = laufende Ansage stoppen,
 }
 let kanalSymbol = null;   // kleines Kanal-Symbol im Fahrpanel, nur kurz nach der Ansage
 const KANAL_SYMBOL_MS = 120000;
-function kanalAnsage(w){
+function kanalAnsage(w, rest){
   const m = /Kanal\s*(\S+)\s*→\s*Kanal\s*(\S+)/.exec(w.kurz || '');
   kanalSymbol = {text: m ? m[1] + ' → ' + m[2] : String(w.kanal ?? ''), km: w.km, zeit: Date.now()};
   $('hinweis').textContent = 'km ' + kmText(w.km) + ': ' + w.kurz;
   if (navigator.vibrate && an('vibration')) navigator.vibrate([400, 200, 400]);
-  sprichKanal('In einem Kilometer. ' + w.text);
+  sprichKanal((rest > 0.7 ? 'In einem Kilometer. ' : rest > 0 ? 'Gleich voraus. ' : 'Jetzt. ') + w.text);
 }
 // Position im selben km-System wie die Funkliste (ab Dordrecht Strecken-km)
 function funkPosition(){
@@ -2769,12 +2780,25 @@ function pruefeKanalwechsel(){
   const tal = funkStrecke.ziel > funkStrecke.start;
   if ((richtung === 'Tal') !== tal) return;              // nur in Fahrtrichtung der berechneten Strecke
   const pos = funkPosition(); if (pos == null) return;
+  const restZu = w => tal ? w.km - pos : pos - w.km;
+  let voraus = false, letzter = -1;
   kanalWechsel.forEach((w, i)=>{
-    if (angesagt.has(i)) return;
-    const rest = tal ? w.km - pos : pos - w.km;
-    if (rest <= KANAL_VORLAUF_KM && rest > -0.3){ angesagt.add(i); kanalAnsage(w); }
-    else if (rest <= -0.3) angesagt.add(i);               // schon vorbei
+    const rest = restZu(w);
+    if (rest > 3) angesagt.delete(i);                     // noch weit weg (z. B. nach einem GPS-Sprung): wieder scharf
+    if (w.verkehr && rest <= -0.3) letzter = i;           // letzter Wechsel, der schon hinter uns liegt
+    if (w.verkehr && rest <= KANAL_VORLAUF_KM && rest > -0.3) voraus = true;
+    if (!angesagt.has(i) && rest <= KANAL_VORLAUF_KM && rest > -0.3){ angesagt.add(i); kanalAnsage(w, rest); }
   });
+  // Verpasst (GPS weg, App neu gestartet)? Dann den jetzt gültigen Kanal nachholen – erst wenn mehrere GPS-Punkte das bestätigen
+  const w = kanalWechsel[letzter];
+  if (!w || voraus || angesagt.has(letzter) || pos < w.von || pos > w.bis){ kanalVerpasst = null; return; }
+  if (!kanalVerpasst || kanalVerpasst.i !== letzter) kanalVerpasst = {i: letzter, n: 0, zeit: Date.now()};
+  if (++kanalVerpasst.n < 3 || Date.now() - kanalVerpasst.zeit < 8000) return;
+  angesagt.add(letzter); kanalVerpasst = null;
+  $('hinweis').textContent = 'Jetzt gilt Kanal ' + w.kanal + ' (' + w.ruf + ')';
+  letzteAnsage = {text: 'Jetzt gilt Kanal ' + w.kanal + ' (' + w.ruf + ')', zeit: Date.now()};
+  if (navigator.vibrate && an('vibration')) navigator.vibrate([400, 200, 400]);
+  sprichKanal('Achtung. Jetzt gilt Kanal ' + kanalSprech(w.kanal) + '. ' + w.ruf + '.');
 }
 $('funktest').onclick = ()=>{
   const w = kanalWechsel.find(x => / auf Kanal /.test(x.text)) || {km: 749.3, kurz: 'Kanal 21 → Kanal 18', text: 'Kanal 21 auf Kanal 18 wechseln. Duisburg Revierzentrale.'};
@@ -3920,6 +3944,55 @@ function aktualisiereFahrpanel(){
 
 // ----- Live-Ankunftszeit: Reststrecke ab aktueller Position / Tempo der letzten 10 Min. -----
 let fahrtZiel = null;
+// ----- Berechnete Fahrt merken: bleibt nach einem Neustart der App erhalten (Android beendet sie im Hintergrund) -----
+const FAHRT_GILT_MS = 24 * 3600e3;    // so lange nach dem letzten GPS-Punkt gilt die gemerkte Fahrt noch
+let fahrtWieder = null;                // nach dem Neustart geholt: {pos} = erste Position, zum Prüfen der Richtung
+let fahrtGemerkt = 0;
+function merkeFahrt(von, nach){
+  if (!funkStrecke || !fahrtZiel){ vergissFahrt(); return; }
+  fahrtGemerkt = Date.now();
+  const l = o => ({lat: o.lat ?? null, lon: o.lon ?? null, km: o.km ?? null});
+  ls.set('fahrt', {zeit: fahrtGemerkt, strecke: funkStrecke, von: l(von), nach: l(nach), ziel: {name: fahrtZiel.name, tal: fahrtZiel.tal, km: fahrtZiel.km, zweig: fahrtZiel.zweig}});
+}
+function vergissFahrt(){ try { localStorage.removeItem('fahrt'); } catch(e) {} }
+function holeFahrt(){
+  const f = ls.get('fahrt');
+  if (!f || !f.strecke || !f.ziel || !f.nach || funkStrecke) return;
+  if (!(Date.now() - f.zeit < FAHRT_GILT_MS)){ vergissFahrt(); return; }
+  funkStrecke = f.strecke; nfbStrecke = {...f.strecke};
+  fahrtZiel = {...f.ziel, lage: f.nach};
+  fahrtWieder = {pos: null}; fahrtGemerkt = f.zeit;
+  zeigeFunk(); bereiteKanalAnsagen(); zeigeNfB();
+  meldung('Letzte Strecke wieder geladen: ' + funkStrecke.titel + '. Zum Weiterfahren auf „Start“ tippen.');
+}
+function zeigeFahrtWieder(){   // Linie auf der Karte, sobald das Fahrwasser geladen ist
+  const f = ls.get('fahrt'); if (!fahrtWieder || !f || !karte) return;
+  zeigeRouteAufKarte(f.von, f.nach);
+  if (fahrmodus){ setzeMitfahren(true); if (letztePos) karte.setView([letztePos.latitude, letztePos.longitude], FAHR_ZOOM); }
+}
+// Bei jedem GPS-Punkt: Zeit auffrischen, am Ziel vergessen, falsche alte Strecke (Schiff fährt andersherum) verwerfen
+function pflegeFahrt(){
+  if (!funkStrecke || !fahrtZiel) return;
+  const pos = funkPosition();
+  if (fahrtWieder && pos != null){
+    if (fahrtWieder.pos == null) fahrtWieder.pos = pos;
+    if ((fahrtZiel.tal ? fahrtWieder.pos - pos : pos - fahrtWieder.pos) > 2){
+      fahrtWieder = null; vergissFahrt();
+      funkStrecke = null; nfbStrecke = null; fahrtZiel = null; richtung = null;
+      if (routeLinie && karte){ karte.removeLayer(routeLinie); routeLinie = null; }
+      zeigeFunk(); bereiteKanalAnsagen(); zeigeNfB();
+      meldung('Die alte Strecke passt nicht zur Fahrtrichtung und wurde entfernt. Bitte neu berechnen.');
+      sprichKanal('Die alte Strecke passt nicht. Bitte neu berechnen.');
+      return;
+    }
+  }
+  const rest = restStrecke();
+  if (rest != null && rest < 0.3){ vergissFahrt(); return; }
+  if (Date.now() - fahrtGemerkt > 60000){
+    fahrtGemerkt = Date.now();
+    const f = ls.get('fahrt'); if (f){ f.zeit = fahrtGemerkt; ls.set('fahrt', f); }
+  }
+}
 const tempoVerlauf = [];
 function schnittTempo(){
   // Schnitt der letzten 10 Minuten, nur aus Werten in Fahrt (kurzes Stehen z. B. an der Schleuse verfälscht ihn nicht)
@@ -3966,6 +4039,7 @@ function probefahrtStop(){
   clearInterval(simTimer); simLaeuft = false;
   $('probefahrt').textContent = '▶ Probefahrt';
   aktKm = null; aktRoutenKm = null; richtung = null; aktuelleKmh = null; aktKnoten = null; tempoGlatt = null;
+  bereiteKanalAnsagen(); hindernisAngesagt.clear(); risikoAngesagt.clear(); begegnungAngesagt.clear();   // für die echte Fahrt alles wieder scharf
   $('status').textContent = 'Probefahrt beendet';
   aktualisiereFahrpanel();
 }
@@ -4142,6 +4216,7 @@ function pruefe(pos){
     verlauf.push({w: wert, t: pos.timestamp});
     while (verlauf.length && pos.timestamp - verlauf[0].t > 120000) verlauf.shift();
     const aenderung = wert - verlauf[0].w;
+    pflegeFahrt();
     if (fahrtZiel && fahrtZiel.tal != null) richtung = fahrtZiel.tal ? 'Tal' : 'Berg';   // Fahrt berechnet: Richtung steht fest
     else if (aktuelleKmh >= 2){ if (aenderung > 0.15) richtung = 'Tal'; else if (aenderung < -0.15) richtung = 'Berg'; }
   }
@@ -4354,9 +4429,10 @@ setTimeout(zeigeNlFeld, 0);
 schiff = ls.get('schiffsdaten');
 if (schiff && schiff.laenge) zeigeHaupt(); else zeigeSetup();
 holePegel();
-baueKarte();
+const karteFertig = baueKarte();
 ladeKmTafeln().then(()=> zeichneOrte());
-ladeNetz();   // gleichzeitig laden, nicht nacheinander
+holeFahrt();
+Promise.all([ladeNetz(), karteFertig]).then(zeigeFahrtWieder);   // gleichzeitig laden, nicht nacheinander
 holeNfB(false);
 
 // ===== Design: Bereiche (Menüleiste unten) und Tag/Nacht-Modus =====
