@@ -90,12 +90,6 @@
  #sohle_skala .stufen span:last-child{width:50%}
  #sohle_skala .zahlen{position:relative;height:12px}
  #sohle_skala .zahlen i{position:absolute;transform:translateX(-50%);font-style:normal;white-space:nowrap}
- #karte .k_tiefgang{display:flex;align-items:center;gap:5px;background:#fff;color:#102030;border:2px solid rgba(0,0,0,.3);border-radius:8px;font-size:14px;padding:4px 8px;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
- #karte .k_sohlereihe{display:flex;gap:6px;flex-direction:row-reverse;align-items:stretch}
- #kartenkasten.voll #karte .k_sohlereihe{flex-direction:row}
- #karte .k_tiefgang span:first-child{text-transform:capitalize}
- #karte .k_tiefgang[hidden]{display:none}
- #karte .k_tiefgang input{width:54px;box-sizing:border-box;margin:0;padding:5px 4px;font-size:16px;text-align:center;background:#fff;color:#102030;border:1px solid #8a97a3;border-radius:6px}
  .drei_schiff{width:40px;height:40px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
  #karte .k_luftknopf{background:#fff;color:#102030;border:2px solid rgba(0,0,0,.3);border-radius:8px;font-size:16px;padding:6px 10px;margin:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
  :root.nacht #karte:not(.luftbild) .leaflet-tile-pane .leaflet-layer:first-child{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
@@ -232,8 +226,8 @@
     <div id="tiefenliste"></div>
     <div class="klein" style="margin-top:8px">Tiefenatlas Rhein der WSV aus den Peilungen. Die Karten zeigen die gemessenen Tiefen bezogen auf den Gleichwertigen Wasserstand (GlW), Untiefen und Fehlstellen sind dort farbig markiert. Tippen öffnet die PDF bei ELWIS (6 bis 22 MB, Internet nötig). Für die Niederlande und Belgien gibt es bei ELWIS keine Tiefenkarten. Das Deckblatt jeder Karte gehört zur Erklärung dazu. Maßgeblich bleiben ELWIS und Inland-ECDIS.</div>
     <div class="klein" style="margin-top:6px">Zusätzlich auf der Karte: Knopf „⚓ ENC“ blendet die amtliche Binnenschifffahrtskarte (Inland ENC der WSV) ein. Nur Deutschland, nur zur Übersicht.</div>
-    <div class="klein" style="margin-top:6px">Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Farben: geschätzte Wassertiefe beim heutigen Pegel. Rot = bis 1,50 m oder trocken, orange = etwa 2,50 m, gelb = bis 3,20 m, grün = ab 3,20 m, blau = etwa ab 4,50 m, grau = keine Angabe. Ohne aktuelle Pegel gilt der Gleichwertige Wasserstand (GlW), das steht dann an der Skala. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m). Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.</div>
-    <div class="klein" style="margin-top:6px">Mit deinem Tiefgang: Bei eingeschalteter Sohle auf der Karte den aktuellen Tiefgang eintippen (tiefste Stelle des Schiffs). Dann zeigen die Farben, ob es für dein Schiff reicht. Gerechnet wird Tiefgang plus Sicherheitsabstand unter dem Kiel aus „Fahrt berechnen“. Rot = weniger Wasser, als du brauchst. Gelb = weniger als 1 m Reserve, das kann wegen des Schätzfehlers auch zu flach sein. Grün = mindestens 1 m Reserve, blau = mindestens 2 m. Das Einsinken bei Fahrt (Squat) ist nicht eingerechnet. Neue Pegel holt die App alle 15 Minuten und beim Öffnen, die Farben ändern sich dann von selbst. Die Uhrzeit an der Skala ist der Stand des ältesten Pegels, rot = älter als 3 Stunden. Feld leer = normale Farben. Auch Grün ist keine Garantie, maßgeblich sind Peilungen, Inland-ECDIS und das Echolot.</div>
+    <div class="klein" style="margin-top:6px">Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Farben: geschätzte Wassertiefe beim heutigen Pegel. Rot = bis 1,50 m oder trocken, orange = etwa 2,50 m, gelb = etwa 3,20 m, grün = etwa ab 3,70 m, blau = etwa ab 4,50 m, grau = keine Angabe. Die Farben gehen weich ineinander über. Ohne aktuelle Pegel gilt der Gleichwertige Wasserstand (GlW), das steht dann an der Skala. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m). Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.</div>
+    <div class="klein" style="margin-top:6px">Mit deinem Tiefgang: Bei „Fahrt berechnen“ den aktuellen Tiefgang eintippen (tiefste Stelle des Schiffs) und auf der Karte die Sohle einschalten. Dann zeigen die Farben, ob es für dein Schiff reicht. Gerechnet wird Tiefgang plus Sicherheitsabstand unter dem Kiel. Rot und Orange = flacher als dein Tiefgang. Gelb = der Sicherheitsabstand fehlt teilweise. Grün = ab deinem Tiefgang plus Sicherheitsabstand, blau = etwa ab 1,50 m mehr. Achtung: Auch Grün kann wegen des Schätzfehlers von etwa 1 m zu flach sein, solange an der Skala „knapp“ steht. Das Einsinken bei Fahrt (Squat) ist nicht eingerechnet. Neue Pegel holt die App alle 15 Minuten und beim Öffnen, die Farben ändern sich dann von selbst. Die Uhrzeit an der Skala ist der Stand des ältesten Pegels, rot = älter als 3 Stunden. Feld leer = normale Farben. Auch Grün ist keine Garantie, maßgeblich sind Peilungen, Inland-ECDIS und das Echolot.</div>
   </details>
   <div class="klein" id="k_legende">Blauer Punkt = dein Standort (erst nach „Start“). Grün = Bunkerstationen, orange Linie = berechnete Strecke. Karte: OpenStreetMap, Seezeichen: OpenSeaMap. Nur zur Übersicht – maßgeblich bleibt Inland-ECDIS.<br>Fahrlinien aus den Fahrten aller Nutzer: rot = Bergfahrt, grün = Talfahrt, gestrichelt = weniger als 10 Fahrten. Sie zeigen nur, wo andere Schiffe fahren, nicht ob es heute für dein Schiff tief genug ist. Nicht zum Navigieren.<br><span id="fl_stand"></span><br><span id="fl_teilen_stand"></span></div>
   </section>
@@ -244,6 +238,7 @@
     <div style="text-align:center"><button id="r_hier" style="font-size:16px;padding:8px 12px">📍 Aktuelle Position als Start</button></div>
     <label>Nach</label><select id="r_nach" translate="no"></select><input id="r_nachkm" inputmode="decimal" placeholder="oder Rhein-km eintippen">
     <label>Sicherheitsabstand unter dem Kiel (m)</label><input id="r_kiel" inputmode="decimal" value="0,20">
+    <label>Aktueller Tiefgang (m), tiefste Stelle – leer lassen = ohne</label><input id="r_tiefgang" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="z. B. 2,80">
     <div id="nlblock" hidden><label>Fahrrinnentiefe Niederlande/Belgien (m) – nur Ersatz: Bei Niedrigwasser nimmt die App automatisch die Minst Gepeilde Diepte der Waal von Rijkswaterstaat. Standard 3,00</label><input id="r_nltiefe" inputmode="decimal" placeholder="z. B. 3,10"></div>
     <details style="margin-top:10px"><summary style="font-size:16px">Erfahrungswerte (cm auf den Pegel = Abladetiefe)</summary>
       <div id="erfliste"></div>
@@ -1213,12 +1208,16 @@ Object.assign(UEBERSETZUNG_PL, {
   "Tiefenkarten:": "Mapy głębokości:",
   "Amtliche Karte (Inland ENC):": "Mapa urzędowa (Inland ENC):",
   "Stand": "Stan",
-  "Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Farben: geschätzte Wassertiefe beim heutigen Pegel. Rot = bis 1,50 m oder trocken, orange = etwa 2,50 m, gelb = bis 3,20 m, grün = ab 3,20 m, blau = etwa ab 4,50 m, grau = keine Angabe. Ohne aktuelle Pegel gilt der Gleichwertige Wasserstand (GlW), das steht dann an der Skala. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m). Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.": "Przycisk „〰️ Sohle“ pokazuje dno rzeki z modelu wysokości WSV jako relief z poziomicami. Kolory: szacunkowa głębokość wody przy dzisiejszym stanie wody. Czerwony = do 1,50 m lub sucho, pomarańczowy = ok. 2,50 m, żółty = do 3,20 m, zielony = od 3,20 m, niebieski = od ok. 4,50 m, szary = brak danych. Bez aktualnych wodowskazów obowiązuje GlW, co widać wtedy przy skali. Głębokości są oszacowane z kolorów mapy (błąd do ok. 1 m). Pomiary mogą mieć kilka lat. Nie do nawigacji. Liczby przy liniach: metry nad poziomem morza. Tylko Niemcy (między ok. km 570 a 630 tylko poziomice), w 2D i 3D, widoczne dopiero po przybliżeniu.",
+  "Knopf „〰️ Sohle“ zeigt die Flusssohle aus dem Höhenmodell der WSV als Relief mit Höhenlinien. Farben: geschätzte Wassertiefe beim heutigen Pegel. Rot = bis 1,50 m oder trocken, orange = etwa 2,50 m, gelb = etwa 3,20 m, grün = etwa ab 3,70 m, blau = etwa ab 4,50 m, grau = keine Angabe. Die Farben gehen weich ineinander über. Ohne aktuelle Pegel gilt der Gleichwertige Wasserstand (GlW), das steht dann an der Skala. Die Tiefen sind aus Kartenfarben geschätzt (Fehler bis etwa 1 m). Die Messungen können mehrere Jahre alt sein. Nicht zum Navigieren. Zahlen an den Linien: Meter über Normalnull. Nur Deutschland (zwischen etwa km 570 und 630 nur Höhenlinien), in 2D und 3D, erst beim Reinzoomen sichtbar.": "Przycisk „〰️ Sohle“ pokazuje dno rzeki z modelu wysokości WSV jako relief z poziomicami. Kolory: szacunkowa głębokość wody przy dzisiejszym stanie wody. Czerwony = do 1,50 m lub sucho, pomarańczowy = ok. 2,50 m, żółty = ok. 3,20 m, zielony = od ok. 3,70 m, niebieski = od ok. 4,50 m, szary = brak danych. Kolory płynnie przechodzą jeden w drugi. Bez aktualnych wodowskazów obowiązuje GlW, co widać wtedy przy skali. Głębokości są oszacowane z kolorów mapy (błąd do ok. 1 m). Pomiary mogą mieć kilka lat. Nie do nawigacji. Liczby przy liniach: metry nad poziomem morza. Tylko Niemcy (między ok. km 570 a 630 tylko poziomice), w 2D i 3D, widoczne dopiero po przybliżeniu.",
   "Flusssohle eingeschaltet – bitte reinzoomen. Tiefen geschätzt, nicht zum Navigieren": "Dno rzeki włączone – przybliż mapę. Głębokości szacunkowe, nie do nawigacji",
-  "Mit deinem Tiefgang: Bei eingeschalteter Sohle auf der Karte den aktuellen Tiefgang eintippen (tiefste Stelle des Schiffs). Dann zeigen die Farben, ob es für dein Schiff reicht. Gerechnet wird Tiefgang plus Sicherheitsabstand unter dem Kiel aus „Fahrt berechnen“. Rot = weniger Wasser, als du brauchst. Gelb = weniger als 1 m Reserve, das kann wegen des Schätzfehlers auch zu flach sein. Grün = mindestens 1 m Reserve, blau = mindestens 2 m. Das Einsinken bei Fahrt (Squat) ist nicht eingerechnet. Neue Pegel holt die App alle 15 Minuten und beim Öffnen, die Farben ändern sich dann von selbst. Die Uhrzeit an der Skala ist der Stand des ältesten Pegels, rot = älter als 3 Stunden. Feld leer = normale Farben. Auch Grün ist keine Garantie, maßgeblich sind Peilungen, Inland-ECDIS und das Echolot.": "Z twoim zanurzeniem: przy włączonym dnie wpisz na mapie aktualne zanurzenie (najgłębszy punkt statku). Kolory pokazują wtedy, czy wody wystarczy dla twojego statku. Liczy się zanurzenie plus zapas pod stępką z „Oblicz rejs“. Czerwony = mniej wody, niż potrzebujesz. Żółty = mniej niż 1 m zapasu, z powodu błędu szacunku może być za płytko. Zielony = co najmniej 1 m zapasu, niebieski = co najmniej 2 m. Osiadanie w ruchu (squat) nie jest uwzględnione. Nowe stany wody aplikacja pobiera co 15 minut i przy otwarciu, kolory zmieniają się wtedy same. Godzina przy skali to stan najstarszego wodowskazu, czerwona = starszy niż 3 godziny. Puste pole = zwykłe kolory. Zielony też nie jest gwarancją, decydują pomiary, Inland-ECDIS i echosonda.",
+  "Mit deinem Tiefgang: Bei „Fahrt berechnen“ den aktuellen Tiefgang eintippen (tiefste Stelle des Schiffs) und auf der Karte die Sohle einschalten. Dann zeigen die Farben, ob es für dein Schiff reicht. Gerechnet wird Tiefgang plus Sicherheitsabstand unter dem Kiel. Rot und Orange = flacher als dein Tiefgang. Gelb = der Sicherheitsabstand fehlt teilweise. Grün = ab deinem Tiefgang plus Sicherheitsabstand, blau = etwa ab 1,50 m mehr. Achtung: Auch Grün kann wegen des Schätzfehlers von etwa 1 m zu flach sein, solange an der Skala „knapp“ steht. Das Einsinken bei Fahrt (Squat) ist nicht eingerechnet. Neue Pegel holt die App alle 15 Minuten und beim Öffnen, die Farben ändern sich dann von selbst. Die Uhrzeit an der Skala ist der Stand des ältesten Pegels, rot = älter als 3 Stunden. Feld leer = normale Farben. Auch Grün ist keine Garantie, maßgeblich sind Peilungen, Inland-ECDIS und das Echolot.": "Z twoim zanurzeniem: w „Oblicz rejs“ wpisz aktualne zanurzenie (najgłębszy punkt statku) i włącz dno na mapie. Kolory pokazują wtedy, czy wody wystarczy dla twojego statku. Liczy się zanurzenie plus zapas pod stępką. Czerwony i pomarańczowy = płycej niż twoje zanurzenie. Żółty = częściowo brakuje zapasu bezpieczeństwa. Zielony = od twojego zanurzenia plus zapas, niebieski = od ok. 1,50 m więcej. Uwaga: z powodu błędu szacunku ok. 1 m także zielony może być za płytki, dopóki przy skali jest „mało“. Osiadanie w ruchu (squat) nie jest uwzględnione. Nowe stany wody aplikacja pobiera co 15 minut i przy otwarciu, kolory zmieniają się wtedy same. Godzina przy skali to stan najstarszego wodowskazu, czerwona = starszy niż 3 godziny. Puste pole = zwykłe kolory. Zielony też nie jest gwarancją, decydują pomiary, Inland-ECDIS i echosonda.",
   "Tiefe jetzt": "Głębokość teraz",
   "flach": "płytko", "knapp": "mało", "reicht": "wystarczy",
   "Eingabe vom": "Wpis z",
+  "Aktueller Tiefgang (m), tiefste Stelle – leer lassen = ohne": "Aktualne zanurzenie (m), najgłębszy punkt – puste = bez",
+  "Dein Tiefgang:": "Twoje zanurzenie:",
+  "tiefer als die max. Abladetiefe": "głębiej niż maks. zanurzenie",
+  "bis zur max. Abladetiefe": "do maks. zanurzenia",
   "Bitte einen Tiefgang zwischen 0,50 und 5,00 m eingeben.": "Podaj zanurzenie między 0,50 a 5,00 m.",
   "Tiefe bei GlW": "Głębokość przy GlW",
   "geschätzt, ±1 m": "szacunkowo, ±1 m",
@@ -2347,6 +2346,13 @@ async function berechneFahrt(){
       html += '<b>Engste Stelle:</b> Abschnitt Pegel ' + engste.name + ' (' + (engste.vor ? 'Vorhersage ' : '') + engste.w + ' cm), Fahrrinne ca. ' + m(engste.ft) + '<br>' +
         '<b>Max. Abladetiefe:</b> ' + m(ablade) + ' (nach ELWIS, mit ' + m(kiel) + ' Sicherheitsabstand – kein Erfahrungswert eingetragen)<br>';
     }
+    const eigen = sohleTiefgang();
+    if (eigen){
+      const luft = Math.round((ablade - eigen.m) * 100) / 100, luecke = ohnePegel.length || (bis > 857.67 && !nlGilt);   // Abschnitt ohne Angabe: kein Grün
+      html += '<b>Dein Tiefgang:</b> ' + m(eigen.m) + (Date.now() - eigen.zeit > 864e5 ? ' <span class="orange">(Eingabe vom ' + new Date(eigen.zeit).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'}) + ')</span>' : '') + ' – ' +
+        (luft < 0 ? '<span class="rot">' + m(-luft) + ' tiefer als die max. Abladetiefe</span>'
+          : '<span class="' + (luecke ? 'orange' : 'gruen') + '">noch ' + m(luft) + ' bis zur max. Abladetiefe</span>') + '<br>';
+    }
     const s = schiff || {};
     if (s.tiefgangmax && s.tragf && s.tiefgang){
       const minlad = s.minlad || 0;
@@ -3246,17 +3252,9 @@ async function baueKarte(){
     const b = L.DomUtil.create('button', 'k_luftknopf', box);
     const d = L.DomUtil.create('button', 'k_luftknopf k_dreiknopf', box);
     const n = L.DomUtil.create('button', 'k_luftknopf', box);
-    const reihe = L.DomUtil.create('div', 'k_sohlereihe', box);
-    const so = L.DomUtil.create('button', 'k_luftknopf', reihe);
-    const tg = L.DomUtil.create('label', 'k_tiefgang', reihe);
-    tg.innerHTML = '<span>Tiefgang</span><input id="sohle_tiefgang" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="–"><span>m</span>';
-    const tgFeld = tg.querySelector('input');
-    tgFeld.value = sohleTiefgangText();
-    tgFeld.addEventListener('focus', () => tgFeld.select());
-    tgFeld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') tgFeld.blur(); });
-    tgFeld.addEventListener('change', () => { setzeSohleTiefgang(tgFeld.value); tgFeld.value = sohleTiefgangText(); });
+    const so = L.DomUtil.create('button', 'k_luftknopf', box);
     b.type = 'button'; d.type = 'button'; n.type = 'button'; so.type = 'button';
-    const beschriften = () => { b.textContent = kartenArt() === 'luft' ? '🗺️ Karte' : '🛰️ Luftbild'; d.textContent = dreiAn ? '▭ 2D' : '🧊 3D'; n.textContent = encAn() ? '⚓ ENC ✓' : '⚓ ENC'; so.textContent = sohleAn() ? '〰️ Sohle ✓' : '〰️ Sohle'; tg.hidden = !sohleAn(); };
+    const beschriften = () => { b.textContent = kartenArt() === 'luft' ? '🗺️ Karte' : '🛰️ Luftbild'; d.textContent = dreiAn ? '▭ 2D' : '🧊 3D'; n.textContent = encAn() ? '⚓ ENC ✓' : '⚓ ENC'; so.textContent = sohleAn() ? '〰️ Sohle ✓' : '〰️ Sohle'; };
     L.DomEvent.on(n, 'click', e => { L.DomEvent.stop(e); wechsleEnc(); beschriften(); });
     L.DomEvent.on(so, 'click', e => { L.DomEvent.stop(e); wechsleSohle(); beschriften(); });
     beschriften();
@@ -3296,7 +3294,7 @@ function encAn(){ return ls.get('enc') === true; }
 // ----- Flusssohle: Relief und Höhenlinien aus dem Höhenmodell der Bundeswasserstraßen (WSV, dl-de/zero-2-0) -----
 // „ElevationGridCoverage“ hat für den Rhein keine Daten, darum „Relief“. Das Relief zeichnet der Dienst nur in UTM (EPSG:25832)
 // lagerichtig, in EPSG:4326 verzerrt. Jede Kachel wird deshalb in UTM geholt und hier auf die Kartenkachel gedreht.
-const SOHLE_URL = 'https://via.bund.de/wsv/inspire/el/wms', SOHLE_VON = 13, SOHLE_BIS = 15, SOHLE_PX = 512, SOHLE_BREITE_M = 480;
+const SOHLE_URL = 'https://via.bund.de/wsv/inspire/el/wms', SOHLE_VON = 13, SOHLE_BIS = 15, SOHLE_PX = 512, SOHLE_RAND = 32, SOHLE_BREITE_M = 480;
 const SOHLE_GRENZEN = [[47.3, 5.8], [54.0, 15.1]];
 function utm32(la, lo){
   const a = 6378137, f = 1 / 298.257222101, e2 = f * (2 - f), k0 = 0.9996, r = Math.PI / 180;
@@ -3336,16 +3334,18 @@ const SOHLE_HOEHE = [[0, 0.5], [5, 0.795], [10, 1.0335], [15, 1.105], [20, 1.141
 const SOHLE_GLW = [[400.61, 90.84], [424.73, 86.67], [443.37, 84.79], [498.27, 80.08], [518.08, 78.48], [528.36, 77.16], [546.23, 68.44], [591.49, 58.46],
   [613.78, 52.41], [654.8, 44.13], [688, 36.43], [744.2, 25.44], [780.8, 18.38], [814, 12.95], [837.4, 9.92], [851.9, 8.74], [865.5, 7.9]];
 // Geschätzte Wassertiefe in m -> Farbe. Die Skala auf der Karte wird daraus gezeichnet.
-const SOHLE_FARBEN = [[1.5, [214, 32, 32]], [2.5, [245, 125, 25]], [3.2, [250, 215, 60]], [3.21, [60, 175, 75]], [3.7, [60, 175, 75]], [4.5, [45, 120, 195]]];
-// Eigener Tiefgang (Eingabe auf der Karte): Farben nach „reicht das Wasser“. Unter 1 m Reserve nur gelb, weil die Tiefen bis etwa 1 m danebenliegen können.
+const SOHLE_FARBEN = [[1.5, [214, 32, 32]], [2.5, [245, 125, 25]], [3.2, [250, 215, 60]], [3.7, [60, 175, 75]], [4.5, [45, 120, 195]]];
+// Eigener Tiefgang (Eingabe bei „Fahrt berechnen“): Farben nach „reicht das Wasser“. Die Tiefen können bis etwa 1 m danebenliegen, darum steht an der Skala bis 1 m Reserve „knapp“.
 function sohleTiefgang(){ const t = ls.get('sohle_tiefgang'); return t && t.m >= 0.5 && t.m <= 5 ? t : null; }
 function sohleTiefgangText(){ const t = sohleTiefgang(); return t ? t.m.toFixed(2).replace('.', ',') : ''; }
 function sohleKiel(){ const k = zahl($('r_kiel').value); return isNaN(k) || k < 0 ? 0.2 : k; }
 function sohleBedarf(){ const t = sohleTiefgang(); return t ? Math.round((t.m + sohleKiel()) * 100) / 100 : null; }
 function sohleFarben(){
   const b = sohleBedarf(); if (b === null) return SOHLE_FARBEN;
-  const rot = [214, 32, 32], gelb = [250, 215, 60], gruen = [60, 175, 75], blau = [45, 120, 195];
-  return [[b - 0.01, rot], [b, gelb], [b + 0.99, gelb], [b + 1, gruen], [b + 1.99, gruen], [b + 2, blau]];
+  const rot = [214, 32, 32], orange = [245, 125, 25], gelb = [250, 215, 60], gruen = [60, 175, 75], blau = [45, 120, 195];
+  // Ab der eingestellten Tiefe (Tiefgang + Sicherheitsabstand) grün. Gelb liegt nur im Sicherheitsabstand, flacher als der Tiefgang ist immer orange bis rot.
+  const k = Math.max(0.1, sohleKiel());
+  return [[b - k - 0.3, rot], [b - k, orange], [b - k / 2, gelb], [b, gruen], [b + 0.5, gruen], [b + 1.5, blau]];
 }
 function setzeSohleTiefgang(text){
   text = String(text).trim();
@@ -3356,6 +3356,9 @@ function setzeSohleTiefgang(text){
   sohleNeuerPegel();
 }
 $('r_kiel').addEventListener('change', () => sohleNeuerPegel());
+$('r_tiefgang').value = sohleTiefgangText();
+$('r_tiefgang').addEventListener('change', e => { setzeSohleTiefgang(e.target.value); e.target.value = sohleTiefgangText(); });
+$('r_tiefgang').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 // Pegel, an denen der Unterschied zum GlW gemessen wird: Rhein-km; GlW in cm steht in FAHRRINNE
 const SOHLE_PEGEL = [['SPEYER', 400.61], ['MANNHEIM', 424.73], ['WORMS', 443.37], ['MAINZ', 498.27], ['OESTRICH', 518.08], ['KAUB', 546.23], ['KOBLENZ', 591.49],
   ['ANDERNACH', 613.78], ['BONN', 654.8], ['KÖLN', 688], ['DÜSSELDORF', 744.2], ['DUISBURG-RUHRORT', 780.8], ['WESEL', 814], ['EMMERICH', 851.9]];
@@ -3430,8 +3433,19 @@ function sohleFaerben(g, S, m, ort){
   // Wasserspiegel alle 32 Bildpunkte bestimmen, das reicht
   const R = 32, bezug = [], pegel = sohleMitPegel() ? sohlePegel() : null;
   for (let y = 0; y < S; y += R) for (let x = 0; x < S; x += R) bezug.push(sohleBezug(...ort((x + R / 2) / S, (y + R / 2) / S), pegel));
-  const hoehe = new Float32Array(1400);   // Rot/Grün 0,5 bis 1,9 in Tausendstel-Schritten
-  for (let i = 0; i < 1400; i++) hoehe[i] = sohleZwischen(SOHLE_HOEHE, 1, 0, 0.5 + i / 1000);
+  const hoehe = new Float32Array(14000);   // Rot/Grün 0,5 bis 1,9 in Zehntausendstel-Schritten
+  for (let i = 0; i < 14000; i++) hoehe[i] = sohleZwischen(SOHLE_HOEHE, 1, 0, 0.5 + i / 10000);
+  const zuHoehe = q => hoehe[Math.max(0, Math.min(13999, Math.round((q - 0.5) * 10000)))];
+  // Der Dienst liefert nur ganze Farbstufen, eine Stufe ist etwa 1 m Höhe. Ohne Glätten sieht man das als harte Bänder.
+  // Geglättet wird nur innerhalb einer Stufe und zur vorsichtigen Seite: nie tiefer als gemessen, höchstens eine Stufe flacher. Kleine Untiefen bleiben so stehen.
+  const genau = new Float32Array(S * S), halb = new Float32Array(S * S), r3 = Math.max(2, Math.min(SOHLE_RAND / 2 - 2, Math.round(20 / m)));
+  for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++) if (d[j * 4 + 3]) genau[j] = feld(rot, x, y, r1) / Math.max(1, feld(gruen, x, y, r1));
+  let weich = genau;
+  for (let n = 0; n < 2; n++){
+    const alt = weich, su = summe(i => d[i + 3] ? alt[i / 4] : 0), neu = n ? new Float32Array(S * S) : halb;
+    for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++) if (d[j * 4 + 3]) neu[j] = feld(su, x, y, r3) / feld(voll, x, y, r3);
+    weich = neu;
+  }
   const farben = [], stufen = sohleFarben(), tiefst = Math.max(500, Math.ceil(stufen[stufen.length - 1][0] * 100));   // 0 bis mindestens 5 m Tiefe in cm-Schritten
   for (let i = 0; i <= tiefst; i++) farben.push([0, 1, 2].map(k => sohleZwischen(stufen.map(z => [z[0], z[1][k]]), 0, 1, i / 100)));
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
@@ -3439,9 +3453,9 @@ function sohleFaerben(g, S, m, ort){
     const b = bezug[(y / R | 0) * (S / R) + (x / R | 0)];
     let c = SOHLE_UNBEKANNT;
     if (b){
-      const q = feld(rot, x, y, r1) / Math.max(1, feld(gruen, x, y, r1));
-      const sohle = hoehe[Math.max(0, Math.min(1399, Math.round((q - 0.5) * 1000)))];
-      if (sohle > b.ufer){ d[i + 3] = 0; continue; }   // Ufer: Karte frei lassen
+      const q = genau[i / 4], stufe = feld(voll, x, y, r1) / Math.max(1, feld(gruen, x, y, r1));
+      if (zuHoehe(q) > b.ufer){ d[i + 3] = 0; continue; }   // Ufer: Karte frei lassen
+      const sohle = zuHoehe(Math.max(q, Math.min(q + stufe, weich[i / 4])));   // q kleiner = tiefer
       c = farben[Math.max(0, Math.min(tiefst, Math.floor((b.spiegel - sohle) * 100)))];
     }
     const s = Math.max(0.35, Math.min(1.6, 1 + 1.6 * (hell(i) / Math.max(1, feld(licht, x, y, r2) / feld(voll, x, y, r2)) - 1)));
@@ -3452,8 +3466,10 @@ function sohleFaerben(g, S, m, ort){
 async function sohleKachel(z, x, y, signal){
   const S = SOHLE_PX, n = 2 ** z, lo = i => i / n * 360 - 180, la = i => Math.atan(Math.sinh(Math.PI * (1 - 2 * i / n))) * 180 / Math.PI;
   const bild = document.createElement('canvas'); bild.width = bild.height = S;
-  const nw = utm32(la(y), lo(x)), no = utm32(la(y), lo(x + 1)), sw = utm32(la(y + 1), lo(x)), so = utm32(la(y + 1), lo(x + 1));
-  const ecken = [nw, no, sw, so], m = Math.hypot(no[0] - nw[0], no[1] - nw[1]) / S;   // Meter je Bildpunkt
+  // Rundum etwas Rand mitrechnen, sonst entstehen durch das Glätten Kanten zwischen den Kacheln
+  const T = S + 2 * SOHLE_RAND, rd = SOHLE_RAND / S, x0 = x - rd, y0 = y - rd, x1 = x + 1 + rd, y1 = y + 1 + rd;
+  const nw = utm32(la(y0), lo(x0)), no = utm32(la(y0), lo(x1)), sw = utm32(la(y1), lo(x0)), so = utm32(la(y1), lo(x1));
+  const ecken = [nw, no, sw, so], m = Math.hypot(no[0] - nw[0], no[1] - nw[1]) / T;   // Meter je Bildpunkt
   const streifen = sohleStreifen(z, x, y, m);
   if (streifen && !streifen.da) return bild;
   const w = Math.min(...ecken.map(e => e[0])) - 2 * m, o = Math.max(...ecken.map(e => e[0])) + 2 * m;
@@ -3471,17 +3487,19 @@ async function sohleKachel(z, x, y, signal){
   const [roh, linien] = await Promise.all([hole('Relief', ''), hole('ContourLine', 'Hoehenlinien').catch(() => null)]);
   const px = e => [(e[0] - w) / (o - w) * B, (h - e[1]) / (h - s) * H];
   const p0 = px(nw), p1 = px(no), p2 = px(sw);
-  const a = (p1[0] - p0[0]) / S, b = (p1[1] - p0[1]) / S, c = (p2[0] - p0[0]) / S, d = (p2[1] - p0[1]) / S, det = a * d - b * c;
-  const g = bild.getContext('2d');
+  const a = (p1[0] - p0[0]) / T, b = (p1[1] - p0[1]) / T, c = (p2[0] - p0[0]) / T, d = (p2[1] - p0[1]) / T, det = a * d - b * c;
+  const gross = document.createElement('canvas'); gross.width = gross.height = T;
+  const g = gross.getContext('2d', {willReadFrequently: true});
   g.setTransform(d / det, -b / det, -c / det, a / det, (c * p0[1] - d * p0[0]) / det, (b * p0[0] - a * p0[1]) / det);
   g.drawImage(roh, 0, 0);
   if (roh.close) roh.close();
-  sohleFaerben(g, S, m, (fx, fy) => [la(y + fy), lo(x + fx)]);
+  sohleFaerben(g, T, m, (fx, fy) => [la(y0 + fy * T / S), lo(x0 + fx * T / S)]);
   if (linien){ g.globalAlpha = 0.5; g.drawImage(linien, 0, 0); g.globalAlpha = 1; if (linien.close) linien.close(); }
+  const f = bild.getContext('2d');
+  f.drawImage(gross, -SOHLE_RAND, -SOHLE_RAND);
   if (streifen){
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalCompositeOperation = 'destination-in';
-    g.lineWidth = streifen.breite; g.lineCap = g.lineJoin = 'round'; g.stroke(streifen.weg);
+    f.globalCompositeOperation = 'destination-in';
+    f.lineWidth = streifen.breite; f.lineCap = f.lineJoin = 'round'; f.stroke(streifen.weg);
   }
   return bild;
 }
@@ -3498,7 +3516,7 @@ function zeigeSohleSkala(){
     + (zeiten.length ? ' <span' + (Date.now() - Math.min(...zeiten) > 3 * 36e5 ? ' style="color:#c01818;font-weight:700"' : '') + '>(' + new Date(Math.min(...zeiten)).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) + ')</span>' : '')
     + '<div class="balken" style="background:linear-gradient(90deg,' + sohleFarben().map(z => farbe(z[1]) + ' ' + ort(z[0])).join(',') + ')"></div>'
     + '<div class="zahlen">' + (tg ? [bedarf, bedarf + 1, bedarf + 2] : [1.5, 2.5, 3.2, 4.5]).map(t => '<i style="left:' + ort(t) + '">' + t.toFixed(tg ? 2 : 1).replace('.', ',') + (t === (tg ? bedarf + 2 : 4.5) ? ' m' : '') + '</i>').join('') + '</div>'
-    + (tg ? '<div class="stufen"><span>flach</span><span>knapp</span><span>reicht</span></div>'
+    + (tg ? '<div>Dein Tiefgang: <b>' + sohleTiefgangText() + ' m</b></div><div class="stufen"><span>flach</span><span>knapp</span><span>reicht</span></div>'
       + (Date.now() - tg.zeit > 864e5 ? '<div><b>Eingabe vom ' + new Date(tg.zeit).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit'}) + '</b></div>' : '') : '')
     + '<div>geschätzt, ±1 m</div><div>Nicht zum Navigieren</div>';
   const panel = $('fahrpanel');
