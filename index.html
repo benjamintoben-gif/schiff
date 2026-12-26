@@ -1355,14 +1355,16 @@ const m = v => v.toLocaleString(LOC, {maximumFractionDigits:2}) + ' m';
 // ----- Schiffsdaten (werden auf dem Handy gespeichert) -----
 // ----- Eichwerte (Tiefgang m, Ladung t) für das eigene Schiff -----
 // Werden nicht angezeigt, nur zum Rechnen der Ladung benutzt. Gelten nur, wenn der Schiffsname passt.
-const EICHWERTE = {name: /angelika/i, paare: [[1.55,500],[1.61,600],[1.83,900],[2.05,1100],[2.15,1200],[2.20,1300],[2.27,1350],[2.35,1450],[2.65,1750],[2.77,1900],[2.90,2100],[3.00,2200],[3.10,2300],[3.20,2400]]};
+// Aus der amtlichen Eichtabelle (Verdrängung je Eintauchung, Süßwasser), abzüglich 67 t für alles, was außer der Ladung an Bord ist (Mittel aus den eigenen Reisen).
+// Ab 3,00 m steigt der Abzug, damit der feste Punkt 3,20 m = 2400 t genau stimmt. Mehr als „max“ wird nie geladen.
+const EICHWERTE = {name: /angelika/i, max: 2400, paare: [[1.10,12],[1.20,122],[1.30,233],[1.40,345],[1.50,459],[1.60,572],[1.70,686],[1.80,801],[1.90,915],[2.00,1030],[2.10,1146],[2.20,1261],[2.30,1377],[2.40,1493],[2.50,1609],[2.60,1726],[2.70,1843],[2.80,1960],[2.90,2077],[3.00,2195],[3.10,2297],[3.20,2400]]};
 function eichPaare(){ return schiff && schiff.name && EICHWERTE.name.test(schiff.name) ? EICHWERTE.paare : null; }
 function ladungNachEichung(tg){
   const p = eichPaare();
   let i = 0;
   while (i < p.length - 2 && tg > p[i + 1][0]) i++;
   const [t1, l1] = p[i], [t2, l2] = p[i + 1];
-  return l1 + (tg - t1) / (t2 - t1) * (l2 - l1);   // zwischen zwei Werten gerade, außerhalb mit der Steigung des nächsten Abschnitts
+  return Math.min(EICHWERTE.max, l1 + (tg - t1) / (t2 - t1) * (l2 - l1));   // zwischen zwei Werten gerade, außerhalb mit der Steigung des nächsten Abschnitts
 }
 const FELDER = ['name','typ','eni','mmsi','laenge','breite','tiefgang','tiefgangmax','tragf','minlad','tiefgangmin','hoehe'];
 const PFLICHT = ['laenge','breite','tiefgang'];
@@ -2360,7 +2362,7 @@ async function berechneFahrt(){
       const minlad = s.minlad || 0;
       const tg = Math.min(ablade, s.tiefgangmax);
       let t;
-      const nachEichung = !!eichPaare();
+      const nachEichung = !!eichPaare(), hoechst = nachEichung ? Math.min(s.tragf, EICHWERTE.max) : s.tragf;
       if (nachEichung){
         t = ladungNachEichung(tg);
       } else if (s.tiefgangmin && minlad && s.tiefgangmax > s.tiefgangmin){
@@ -2369,10 +2371,10 @@ async function berechneFahrt(){
       } else {
         t = (tg - s.tiefgang) / (s.tiefgangmax - s.tiefgang) * s.tragf;
       }
-      t = Math.max(0, Math.min(s.tragf, Math.floor(t / 10) * 10));
+      t = Math.max(0, Math.min(hoechst, Math.floor(t / 10 + 1e-6) * 10));
       const zuWenig = minlad && t < minlad;
       Object.assign(letzteBerechnung, {ladung: t, ablade, voll: ablade >= s.tiefgangmax, zuWenig, engste: engste.name});
-      const klasse = (t <= 0 || zuWenig) ? 'rot' : t < s.tragf ? 'orange' : 'gruen';
+      const klasse = (t <= 0 || zuWenig) ? 'rot' : t < hoechst ? 'orange' : 'gruen';
       html += '<b>Max. Ladung' + (mitVorhersage ? ' (laut Vorhersage)' : '') + ':</b> <span class="' + klasse + '" style="font-size:22px">ca. ' + t.toLocaleString(LOC) + ' t</span>' +
         (ablade >= s.tiefgangmax ? ' (volle Abladung möglich)' : '') +
         (nachEichung ? ' <span class="klein">(nach Eichwerten)</span>' : '') +
