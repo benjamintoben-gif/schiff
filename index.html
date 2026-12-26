@@ -3809,7 +3809,7 @@ function dreiEbenen(){
   drei.setTerrain({source: 'hoehe', exaggeration: 1.5});
   if (!drei.getSource('strecke')){
     drei.addSource('strecke', {type: 'geojson', data: dreiStreckeDaten()});
-    drei.addLayer({id: 'strecke', type: 'line', source: 'strecke', paint: {'line-color': '#ff9f1a', 'line-width': 6, 'line-opacity': 0.9}, layout: {'line-cap': 'round', 'line-join': 'round'}});
+    drei.addLayer({id: 'strecke', type: 'line', source: 'strecke', paint: {'line-color': '#ff9f1a', 'line-width': 3, 'line-opacity': 0.9}, layout: {'line-cap': 'round', 'line-join': 'round'}});
   }
   // Seezeichen stehen aufrecht am Ufer und drehen sich immer zum Betrachter (wie bei einer echten Vorbeifahrt)
   dreiZeichenBilder();
@@ -4040,7 +4040,9 @@ function dreiHimmel(){
   const hell = DREI_HELLIGKEIT[phase] * (1 - 0.15 * trueb);
   const luft = drei.getStyle().layers.filter(l => l.id.startsWith('luft_') && l.type === 'raster');
   if (luft.length){
-    luft.forEach(l => drei.setPaintProperty(l.id, 'raster-brightness-max', hell));
+    // Farben leicht nachbessern: nur Luftbild und Schiff, nie Zeichen, Fahrlinie oder Tiefenfarben
+    const [satt, kontrast] = sohleAn() ? [0, 0] : DREI_FARBE[phase];
+    luft.forEach(l => { drei.setPaintProperty(l.id, 'raster-brightness-max', hell); drei.setPaintProperty(l.id, 'raster-saturation', satt * (1 - trueb)); drei.setPaintProperty(l.id, 'raster-contrast', kontrast); });
     drei.setPaintProperty('luft_grund', 'background-color', farbeMischen('#000000', '#5b6650', hell));
     drei.getCanvas().style.filter = ''; dreiSchiffLicht = hell;
   } else {
@@ -4102,6 +4104,8 @@ function dreiNiederschlag(){
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dreiNiederschlag(); });
 const DREI_HELLIGKEIT = {tag: 1, daemmerung: 0.6, nacht: 0.4};
+const DREI_FARBE = {tag: [0.12, 0.08], daemmerung: [0.08, 0.06], nacht: [-0.3, 0.05]};   // Luftbild: Sättigung, Kontrast
+const DREI_HIMMELSFARBE = {tag: 0xe6f2ff, daemmerung: 0xe3d3dc, nacht: 0xb4c8f0};
 setInterval(() => { if (dreiAn){ dreiHimmel(); dreiWetterHolen(); if (dreiModell && drei) drei.triggerRepaint(); } }, 60000);
 
 // ----- Aufrechte Seezeichen (Daten fest in der App: zeichen.json aus OpenStreetMap) -----
@@ -4252,8 +4256,27 @@ async function dreiZeichenHolen(){
   }
   dreiZeichenNah(true);
 }
+// Linie nur für die Anzeige abrunden: geht weiter durch alle Punkte, dazwischen als Kurve statt gerade.
+// Gerechnet wird überall mit den ursprünglichen Punkten.
+function linieRund(p){
+  if (!p || p.length < 3) return p || [];
+  const c = Math.cos(p[0][0] * Math.PI / 180), q = p.filter((x, i) => !i || x[0] !== p[i - 1][0] || x[1] !== p[i - 1][1]).map(x => [x[0], x[1] * c]);
+  if (q.length < 3) return p;
+  const spiegeln = (a, b) => [2 * a[0] - b[0], 2 * a[1] - b[1]], n = q.length, aus = [];
+  const mix = (a, b, ta, tb, t) => { const f = (t - ta) / (tb - ta); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+  for (let i = 0; i < n - 1; i++){
+    const A = i ? q[i - 1] : spiegeln(q[0], q[1]), B = q[i], C = q[i + 1], D = i < n - 2 ? q[i + 2] : spiegeln(q[n - 1], q[n - 2]);
+    const w = (a, b) => Math.sqrt(Math.hypot(a[0] - b[0], a[1] - b[1])), t1 = w(A, B), t2 = t1 + w(B, C), t3 = t2 + w(C, D);
+    const teile = Math.max(1, Math.min(16, Math.ceil(Math.hypot(B[0] - C[0], B[1] - C[1]) * 111195 / 20)));
+    for (let k = 0; k < teile; k++){
+      const t = t1 + (t2 - t1) * k / teile, a = mix(A, B, 0, t1, t), b = mix(B, C, t1, t2, t), d = mix(C, D, t2, t3, t);
+      const e = mix(mix(a, b, 0, t2, t), mix(b, d, t1, t3, t), t1, t2, t); aus.push([e[0], e[1] / c]);
+    }
+  }
+  aus.push([q[n - 1][0], q[n - 1][1] / c]); return aus;
+}
 function dreiStreckeDaten(){
-  return {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: (dreiPfad || []).map(p => [p[1], p[0]])}};
+  return {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: linieRund(dreiPfad).map(p => [p[1], p[0]])}};
 }
 function dreiRoute(pfad){
   dreiPfad = pfad;
@@ -4370,6 +4393,29 @@ function dreiSchaum(M, o){
   if (M.schaum.visible) dreiSpurBiegen(M, o);
   if (M.schaum.visible && !dreiSchiffTakt) dreiSchiffTakt = setTimeout(() => { dreiSchiffTakt = null; if (drei && dreiAn && !document.hidden) drei.triggerRepaint(); }, 50);   // etwa 20 Bilder je Sekunde, im Stand keine
 }
+// Lichter auf dem Wasser: jede Lampe zieht eine gebrochene Lichtspur auf den Betrachter zu.
+// Rumpf als Kasten: was er verdeckt, wird nicht gezeichnet. Mit Sohle aus, damit die Tiefenfarben stimmen.
+function dreiLichtSpur(M, g, wasser, meter, L, farbe, staerke, oben){
+  const E = M.kamera.position.clone().applyMatrix4(new THREE.Matrix4().copy(M.dreh.matrixWorld).invert()); E.x += DREI_GPS_X;
+  if (E.y < 1 || L[1] < 0.3) return;
+  const LX = 55.5, BZ = 5.75, weite = dreiSchiffSteht() ? 12 : 24, zeit = performance.now() / 1000;
+  const verdeckt = (a, b) => { let v = 0, n = 1; for (const [p, q, u, o] of [[a[0], b[0], -LX, LX], [a[1], b[1], 0, oben], [a[2], b[2], -BZ, BZ]]){
+    const d = q - p; if (Math.abs(d) < 1e-6){ if (p < u || p > o) return false; continue; }
+    const s = (u - p) / d, t = (o - p) / d; v = Math.max(v, Math.min(s, t)); n = Math.min(n, Math.max(s, t)); } return n - v > 1e-4; };
+  const auge = [E.x, E.y, E.z], dx = E.x - L[0], dz = E.z - L[2], fern = Math.hypot(dx, dz) || 1, mitte = L[1] / (L[1] + E.y) * fern, breit = 0.35 * mitte + 0.5 * L[1] + 0.8;
+  g.lineCap = 'round';
+  for (let i = 0; i < 34; i++){
+    const u = (i + 0.5) / 17 - 1, welle = Math.sin(i * 12.9 + zeit * 1.7) * 0.5 + Math.sin(i * 7.3 - zeit * 2.6) * 0.5;
+    const weg = mitte + u * 2 * breit, quer = welle * (0.15 + 0.05 * L[1]); if (weg < 0.1) continue;
+    const W = [L[0] + (dx * weg - dz * quer) / fern, 0, L[2] + (dz * weg + dx * quer) / fern];
+    const ab = Math.hypot(Math.max(Math.abs(W[0]) - LX, 0), Math.max(Math.abs(W[2]) - BZ, 0));
+    if (ab <= 0 || ab >= weite || verdeckt(W, auge) || verdeckt(L, W)) continue;
+    const flach = Math.pow(1 - E.y / Math.hypot(E.x - W[0], E.y, E.z - W[2]), 3);   // flacher Blick spiegelt stärker
+    const a = staerke * (0.34 + 0.6 * flach) * Math.exp(-3 * u * u) * (0.65 + 0.35 * welle) * Math.min(1, 2 * (1 - ab / weite)), p = wasser(W[0], W[2]); if (!p || a < 0.02) continue;
+    const l = meter * (0.35 + 0.3 * Math.abs(welle));
+    for (const [d, k] of [[0.8, 0.3], [0.26, 0.8]]){ g.strokeStyle = 'rgba(' + farbe + ',' + (a * k).toFixed(3) + ')'; g.lineWidth = Math.max(0.7, d * meter); g.beginPath(); g.moveTo(p[0] - l, p[1]); g.lineTo(p[0] + l, p[1]); g.stroke(); }
+  }
+}
 // Lichter liegen als eigenes Bild über der Karte, damit die Nachtabdunklung sie nicht mit abdunkelt
 function dreiLichter(art, o){
   if (!art && !dreiLichtBild) return;
@@ -4385,8 +4431,11 @@ function dreiLichter(art, o){
   const meter = Math.max(Math.hypot(m1[0] - m2[0], m1[1] - m2[1]), Math.hypot(m3[0] - m4[0], m3[1] - m4[1])) / 11.7;   // Bildpunkte je Meter am Schiff
   const schein = (p, r, farbe, staerke, kern) => { if (!p) return; const v = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); v.addColorStop(0, 'rgba(' + farbe + ',' + staerke + ')'); if (kern) v.addColorStop(0.22, 'rgba(' + farbe + ',' + staerke * 0.55 + ')'); v.addColorStop(1, 'rgba(' + farbe + ',0)'); g.fillStyle = v; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); };
   g.globalCompositeOperation = 'lighter';
+  const hoehe = (x, y) => y + lage.hub + x * lage.kipp, aufWasser = dreiSchoen && !sohleAn() && drei.getZoom() >= DREI_SCHOEN_ZOOM;
+  const wasser = (x, z) => ort(x, -lage.hub - x * lage.kipp, z);
+  const spur = (x, y, z, farbe, staerke) => { if (aufWasser) dreiLichtSpur(M, g, wasser, meter, [x, hoehe(x, y), z], farbe, staerke, Math.max(0.3, 2.4 + lage.hub)); };
   if (art === 'still'){   // Deckbeleuchtung: Neonröhren, 1,2 m lang, mattes Licht
-    const roehre = (x, y, z) => { const a = ort(x - 0.6, y, z), e = ort(x + 0.6, y, z); if (!a || !e) return;
+    const roehre = (x, y, z) => { spur(x, y, z, '225,235,245', 0.5); const a = ort(x - 0.6, y, z), e = ort(x + 0.6, y, z); if (!a || !e) return;
       schein(ort(x, y - 1, z), Math.max(4, 3.6 * meter), '225,235,245', 0.1);
       g.lineCap = 'round'; for (const [b, s] of [[0.5, 0.16], [0.16, 0.7]]){ g.strokeStyle = 'rgba(232,240,248,' + s + ')'; g.lineWidth = Math.max(b > 0.3 ? 2 : 0.8, b * meter); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(e[0], e[1]); g.stroke(); } };
     SCHIFF_LICHTER.deck.forEach(l => roehre(l[0], l[1] + 1.2, 0));   // in der Schiffsmitte
@@ -4396,6 +4445,7 @@ function dreiLichter(art, o){
   SCHIFF_LICHTER[art].forEach(l => {
     if (Math.abs(l[2]) > 4 && l[2] * Math.sin(seite * Math.PI / 180) < -0.5) return;   // Seitenlicht auf der abgewandten Seite: vom Aufbau verdeckt
     const p = ort(l[0], l[1], l[2]), an = [seite, seite + 360].some(w => w >= l[4] && w <= l[5]);
+    if (an) spur(l[0], l[1], l[2], l[3], 0.9);
     schein(p, an ? Math.max(9, 2.4 * meter) : Math.max(4, 1.1 * meter), l[3], an ? 1 : 0.45, an);   // außerhalb des Sektors nur schwacher Widerschein
   });
 }
@@ -4467,7 +4517,7 @@ async function dreiSchiffEbene(){
       const c = maplibregl.MercatorCoordinate.fromLngLat([o.lo, o.la]), s = c.meterInMercatorCoordinateUnits();
       const hoch = (drei.getTerrain() && drei.queryTerrainElevation([o.lo, o.la])) || 0;   // Höhe des Wassers im Geländemodell
       const dunkel = dreiTageszeit() !== 'tag', deck = dunkel && dreiSchiffSteht();   // steht das Schiff nachts, ist das Deck beleuchtet
-      const licht = dreiSchiffLicht * (deck ? 1.15 : 1); so = dreiSonnenlicht(); M.himmel.intensity = DREI_LICHT[0] * licht * (1.5 - 0.5 * so.klar); M.sonne.intensity = DREI_LICHT[1] * licht * so.klar; M.sonne.color.setHex(so.farbe);
+      const licht = dreiSchiffLicht * (deck ? 1.15 : 1); so = dreiSonnenlicht(); M.himmel.color.setHex(DREI_HIMMELSFARBE[dreiTageszeit()]); M.himmel.intensity = DREI_LICHT[0] * licht * (1.5 - 0.5 * so.klar); M.sonne.intensity = DREI_LICHT[1] * licht * so.klar; M.sonne.color.setHex(so.farbe);
       M.koerper.children.forEach(k => { k.material.envMapIntensity = DREI_LICHT[2] * licht; });
       dreiSchaum(M, o);
       const lage = dreiLage(); M.koerper.position.y = lage.hub; M.koerper.rotation.z = lage.kipp;
@@ -4749,7 +4799,7 @@ function zeigeRouteAufKarte(a, b){
   if (!pfad){ meldung('Strecke kann nicht auf der Karte gezeigt werden – für einen der Orte fehlt die Lage.'); return; }
   dreiRoute(pfad);
   if (!netz) meldung('Fahrwasser-Linie noch nicht geladen – Strecke vorerst als gerade Linie.');
-  routeLinie = L.polyline(pfad, {color: '#ff9f1a', weight: 5, opacity: 0.9}).addTo(karte);
+  routeLinie = L.polyline(linieRund(pfad), {color: '#ff9f1a', weight: 3, opacity: 0.9}).addTo(karte);
   setzeMitfahren(false);
   karte.fitBounds(routeLinie.getBounds(), {padding: [20, 20]});
 }
@@ -5800,16 +5850,16 @@ async function flRechnen(){
 function flStaerke(r){ return !richtung || richtung === r ? 1 : 0.35; }
 function flDaten(){
   return {type: 'FeatureCollection', features: flLinien.map(l => ({type: 'Feature', properties: {farbe: FL_FARBE[l.r], fest: l.fest, staerke: flStaerke(l.r)},
-    geometry: {type: 'LineString', coordinates: l.p.map(p => [p[1], p[0]])}}))};
+    geometry: {type: 'LineString', coordinates: linieRund(l.p).map(p => [p[1], p[0]])}}))};
 }
 function flDrei(){
   if (!drei || !drei.getLayer('strecke')) return;
   if (drei.getSource('fahrlinien')){ drei.getSource('fahrlinien').setData(flDaten()); return; }
   drei.addSource('fahrlinien', {type: 'geojson', data: flDaten()});
   const vor = drei.getLayer('zeichen') ? 'zeichen' : undefined, rund = {'line-cap': 'round', 'line-join': 'round'};
-  drei.addLayer({id: 'fahrlinien_rand', type: 'line', source: 'fahrlinien', layout: rund, paint: {'line-color': '#fff', 'line-width': 8, 'line-opacity': ['*', 0.9, ['get', 'staerke']]}}, vor);
-  drei.addLayer({id: 'fahrlinien', type: 'line', source: 'fahrlinien', filter: ['get', 'fest'], layout: rund, paint: {'line-color': ['get', 'farbe'], 'line-width': 5, 'line-opacity': ['get', 'staerke']}}, vor);
-  drei.addLayer({id: 'fahrlinien_vor', type: 'line', source: 'fahrlinien', filter: ['!', ['get', 'fest']], paint: {'line-color': ['get', 'farbe'], 'line-width': 5, 'line-dasharray': [2, 1.5], 'line-opacity': ['get', 'staerke']}}, vor);
+  drei.addLayer({id: 'fahrlinien_rand', type: 'line', source: 'fahrlinien', layout: rund, paint: {'line-color': '#fff', 'line-width': 4.5, 'line-opacity': ['*', 0.9, ['get', 'staerke']]}}, vor);
+  drei.addLayer({id: 'fahrlinien', type: 'line', source: 'fahrlinien', filter: ['get', 'fest'], layout: rund, paint: {'line-color': ['get', 'farbe'], 'line-width': 2.5, 'line-opacity': ['get', 'staerke']}}, vor);
+  drei.addLayer({id: 'fahrlinien_vor', type: 'line', source: 'fahrlinien', filter: ['!', ['get', 'fest']], paint: {'line-color': ['get', 'farbe'], 'line-width': 2.5, 'line-dasharray': [4, 3], 'line-opacity': ['get', 'staerke']}}, vor);
 }
 function flAnzeigen(){
   const stand = richtung + '|' + !!karte;
@@ -5819,9 +5869,9 @@ function flAnzeigen(){
     if (!flSchicht) flSchicht = L.layerGroup().addTo(karte);
     flSchicht.clearLayers();
     flLinien.forEach(l => {
-      const o = flStaerke(l.r);
-      L.polyline(l.p, {color: '#fff', weight: 7, opacity: 0.9 * o, interactive: false}).addTo(flSchicht);
-      L.polyline(l.p, {color: FL_FARBE[l.r], weight: 4, opacity: o, dashArray: l.fest ? null : '10 8', interactive: false}).addTo(flSchicht);
+      const o = flStaerke(l.r), p = linieRund(l.p);
+      L.polyline(p, {color: '#fff', weight: 4, opacity: 0.9 * o, interactive: false}).addTo(flSchicht);
+      L.polyline(p, {color: FL_FARBE[l.r], weight: 2.5, opacity: o, dashArray: l.fest ? null : '10 8', interactive: false}).addTo(flSchicht);
     });
   }
   flDrei();
