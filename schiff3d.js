@@ -498,5 +498,5 @@ function baueSchaum(THREE){
 const SCHIFF_LICHTER = {
   fahrt: [[49.75, 9.4, 0, '255,250,235', -112.5, 112.5], [-37.9, 4.4, 4.6, '60,255,120', 0, 112.5], [-37.9, 4.4, -4.6, '255,50,45', -112.5, 0], [-54.4, 4.2, 0, '255,250,235', 112.5, 247.5]],
   still: [],   // beim Stillliegen sind Topp- und Hecklicht aus, nur die Deckbeleuchtung brennt
-  deck: [[41, 4.4, 0], [30, 3, 0], [18, 3, 0], [6, 3, 0], [-6, 3, 0], [-18, 3, 0], [-30, 3, 0], [-45, 5.6, 0]]
+  deck: [[30, 3, 0], [18, 3, 0], [6, 3, 0], [-6, 3, 0], [-18, 3, 0], [-30, 3, 0]]   // keine Lampe hinter dem Steuerhaus und keine auf der Wohnung vorn
 };
