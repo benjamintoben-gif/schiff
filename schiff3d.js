@@ -1,9 +1,10 @@
 // Rhein-Navigation: Tankschiff (110 x 11,40 m) als 3D-Modell für die 3D-Karte, wird erst dort geladen. Maße in Metern. +x = Bug, +y = oben, +z = Steuerbord, y 0 = Wasserlinie.
 function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const S = new THREE.Group();
-  const M = f => new THREE.MeshLambertMaterial({color: new THREE.Color(f).convertSRGBToLinear()});
-  const m = {schwarz: M(0x1b1d22), weiss: M(0xf4f6f8), blau: M(0x1747b0), hell: M(0x7f9fb8), rot: M(0xc93a3a), deck: M(0xb4bac0), dachblau: M(0x5f7f9e), stahl: M(0xaab2b9),
-    dunkel: M(0x3a4148), glas: M(0x141c26), orange: M(0xf08a1c), pumpe: M(0x2f6fae), gelb: M(0xf2c81e), rost: M(0x7a4b34), rettung: M(0xe2502c), gold: M(0xf3c300), beton: M(0x8d9094), deckel: M(0xd3d7da), gruen: M(0x1f8a4c)};
+  // rau: 0 = spiegelglatt, 1 = matt; metall: 0 = Lack, 1 = blankes Metall
+  const M = (f, rau = .42, metall = 0) => new THREE.MeshStandardMaterial({color: new THREE.Color(f).convertSRGBToLinear(), roughness: rau, metalness: metall});
+  const m = {schwarz: M(0x1b1d22, .4), weiss: M(0xf4f6f8, .35), blau: M(0x1747b0), hell: M(0x7f9fb8), rot: M(0xc93a3a), deck: M(0xb4bac0, .75), dachblau: M(0x5f7f9e, .65), stahl: M(0xb4bbc1, .38, .4),
+    dunkel: M(0x3a4148), glas: M(0x141c26, .06), orange: M(0xf08a1c), pumpe: M(0x2f6fae), gelb: M(0xf2c81e), rost: M(0x7a4b34, .85), rettung: M(0xe2502c), gold: M(0xf3c300), beton: M(0x8d9094, .7), deckel: M(0xd3d7da, .4, .5), gruen: M(0x1f8a4c)};
   const add = (g, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, ziel = S) => { const o = new THREE.Mesh(g, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); ziel.add(o); return o; };
   const kiste = (mat, l, h, b, x, y, z, ry = 0) => add(new THREE.BoxGeometry(l, h, b), mat, x, y + h / 2, z, 0, ry);
   const rohr = (mat, r, a, b, seg = 8) => { const v = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), g = new THREE.CylinderGeometry(r, r, v.length(), seg); const o = add(g, mat, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); return o; };
@@ -274,7 +275,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const blech = document.createElement('canvas'); blech.width = 704; blech.height = 442; const bl = blech.getContext('2d'); bl.fillStyle = '#b9bfc4'; bl.fillRect(0, 0, 704, 442); bl.lineCap = 'round'; bl.lineWidth = 7;
   for (let i = 0; i < 22; i++) for (let j = 0; j < 14; j++){ const x = 16 + i * 32, y = 16 + j * 31.6, d = (i + j) % 2 ? 9 : -9; for (const [f, v] of [['#7d858c', 2], ['#eef1f3', 0]]){ bl.strokeStyle = f; bl.beginPath(); bl.moveTo(x - 9 + v, y - d + v); bl.lineTo(x + 9 + v, y + d + v); bl.stroke(); } }
   const bt = new THREE.CanvasTexture(blech); bt.encoding = THREE.sRGBEncoding; bt.anisotropy = 8;
-  const bp = new THREE.PlaneGeometry(2.96, 1.86); bp.rotateX(-Math.PI / 2); add(bp, new THREE.MeshLambertMaterial({map: bt}), -48.5, 5.423, 3, 0, 0, .036);
+  const bp = new THREE.PlaneGeometry(2.96, 1.86); bp.rotateX(-Math.PI / 2); add(bp, new THREE.MeshStandardMaterial({roughness: .5, map: bt}), -48.5, 5.423, 3, 0, 0, .036);
   add(new THREE.CylinderGeometry(.62, .7, 1.7, 16), m.weiss, -52.2, 3.2, 3.5);
   const ab = new THREE.CatmullRomCurve3([[-52.2, 3.8, 3.5], [-52.2, 4.5, 3.5], [-52.42, 5.08, 3.5], [-52.95, 5.42, 3.5], [-53.45, 5.5, 3.5]].map(q => new THREE.Vector3(...q)));   // Auspuff mit schwarzer Öffnung nach achtern
   // Rohrende schräg abgeschnitten: oben länger als unten
@@ -448,7 +449,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
 
   // ----- Schriftzüge -----
   const schrift = (text, farbe, b, h) => { const k = document.createElement('canvas'); k.width = 1024; k.height = 1024 * h / b; const g = k.getContext('2d'); g.fillStyle = farbe; g.textAlign = 'center'; g.textBaseline = 'middle'; let p = k.height * .98; do { g.font = 'bold ' + p + 'px Arial, Helvetica, sans-serif'; p -= 2; } while (g.measureText(text).width > 1000 && p > 8); g.fillText(text, 512, k.height * .54);
-    const t = new THREE.CanvasTexture(k); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshLambertMaterial({map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -4})); };
+    const t = new THREE.CanvasTexture(k); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({roughness: .5, map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -4})); };
   if (name){
     const o = schrift(name.toUpperCase(), '#15171b', 4.6, .72); o.position.set(-55.06, 2.96, 0); o.rotation.y = -Math.PI / 2; S.add(o);
     for (const s of [-1, 1]){   // Name am Bug: folgt der Rundung des Rumpfs und dem Anstieg der weißen Fläche
@@ -540,6 +541,51 @@ function baueSchaum(THREE){
   };
   o.userData.biegen(x => [x, 0]);
   return o;
+}
+// Himmel als Lichtquelle: einmal berechnet, davon bekommen Lack, Stahl und Scheiben ihre Spiegelung
+function baueHimmelslicht(THREE, maler){
+  const welt = new THREE.Scene(), g = new THREE.SphereGeometry(50, 32, 24);
+  const kugel = new THREE.Mesh(g, new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 r; void main(){ r = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 r; void main(){ vec3 d = normalize(r); float h = d.y;
+      vec3 oben = mix(vec3(0.80, 0.84, 0.86), vec3(0.40, 0.48, 0.58), pow(clamp(h, 0.0, 1.0), 0.55));
+      vec3 unten = mix(vec3(0.30, 0.36, 0.36), vec3(0.10, 0.15, 0.16), clamp(-h * 2.0, 0.0, 1.0));
+      vec3 f = mix(unten, oben, smoothstep(-0.03, 0.03, h));
+      gl_FragColor = vec4(f, 1.0);
+      #include <encodings_fragment>
+      }`}));
+  welt.add(kugel);
+  const P = new THREE.PMREMGenerator(maler), bild = P.fromScene(welt, 0, 0.1, 100).texture;
+  P.dispose(); g.dispose(); kugel.material.dispose(); return bild;
+}
+// Wasser direkt ums Schiff: kleine Flusswellen, darin spiegeln sich Schiff und Himmel. Nach außen läuft es weich aus.
+// staerke: 1 = normal; mit eingeschalteter Sohle sehr klein, damit die Tiefenfarben ablesbar bleiben.
+function baueWasser(THREE){
+  const R = 26, g = new THREE.PlaneGeometry(110 + 2 * R, 11.4 + 2 * R); g.rotateX(-Math.PI / 2);
+  const mat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, extensions: {derivatives: true},
+    uniforms: {spiegel: {value: null}, aufl: {value: new THREE.Vector2(1, 1)}, auge: {value: new THREE.Vector3(0, 50, 0)}, sonne: {value: new THREE.Vector3(0, 1, 0)}, weg: {value: 0}, uhr: {value: 0}, hell: {value: 1}, staerke: {value: 1}, weite: {value: 24}, klar: {value: 1}, wind: {value: 1}},
+    vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `precision highp float; varying vec3 p; uniform sampler2D spiegel; uniform vec2 aufl; uniform vec3 auge, sonne; uniform float weg, uhr, hell, staerke, weite, klar, wind;   // klar: 1 = Sonne, 0 = ganz bedeckt; wind: Wellenhöhe
+      void main(){
+        float ab = length(max(abs(p.xz) - vec2(50.0, 5.0), 0.0)), rand = 1.0 - smoothstep(weite * 0.3, weite, ab);
+        if (rand * staerke < 0.004) discard;
+        vec2 q = vec2(p.x + weg, p.z), n = vec2(0.0);
+        float punkt = max(length(dFdx(p.xz)), length(dFdy(p.xz))), k = 0.45;
+        for (int i = 0; i < 14; i++){                   // 14 Wellenlängen (14 m bis 40 cm) übereinander; was kleiner als ein Bildpunkt ist, fällt weg
+          float f = float(i), w = 0.6 + 1.25 * sin(f * 2.4 + 0.7); vec2 d = vec2(cos(w), sin(w));
+          n += d * cos(dot(d, q) * k + uhr * sqrt(9.81 * k) + f * 4.1) * 0.034 * wind * (1.0 - smoothstep(0.8, 2.4, k * punkt));
+          k *= 1.32;
+        }
+        vec3 N = normalize(vec3(-n.x, 1.0, -n.y)), V = normalize(auge - p), S = reflect(-V, N); S.y = abs(S.y);
+        float F = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+        vec3 himmel = mix(mix(vec3(0.66, 0.69, 0.72), vec3(0.50, 0.54, 0.58), S.y), mix(vec3(0.80, 0.87, 0.92), vec3(0.36, 0.53, 0.74), pow(clamp(S.y, 0.0, 1.0), 0.6)), klar) * (1.0 + 1.6 * (n.x + n.y));
+        float glanz = pow(max(dot(S, sonne), 0.0), 220.0) * klar;
+        vec4 b = texture2D(spiegel, (gl_FragCoord.xy + clamp(n * 5.0 / punkt, -40.0, 40.0)) / aufl);
+        vec3 farbe = b.rgb * 0.82 + himmel * hell * (1.0 - b.a) + vec3(1.0, 0.95, 0.85) * glanz * hell;
+        float a = mix(clamp(0.16 + F * 1.2, 0.0, 0.55), clamp(0.42 + F, 0.0, 0.75), b.a) + 0.5 * glanz;
+        gl_FragColor = vec4(farbe, clamp(a, 0.0, 0.85) * rand * staerke);
+      }`});
+  const o = new THREE.Mesh(g, mat); o.renderOrder = 1; o.frustumCulled = false; return o;
 }
 // Lichter in Schiffsmaßen: [x, y, z, Farbe, von, bis] – von/bis = sichtbar bei dieser Seitenpeilung (Grad, 0 = voraus, + = Steuerbord)
 const SCHIFF_LICHTER = {
