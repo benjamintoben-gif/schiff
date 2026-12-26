@@ -12,20 +12,21 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
 
   // ----- Rumpf -----
   const B = 5.7, VORN = 40, HINTEN = -37, KIEL = -2.8;   // y 0 = Wasserlinie bei 2,80 m Tiefgang; die App hebt und senkt das Schiff
-  const oben = x => 2.2 + 1.35 * glatt(VORN, 55, x) + .9 * glatt(HINTEN + 1, HINTEN - 3, x) + .25 * glatt(-46, -55, x);   // Deckskante
+  const SPITZ = 34.5;   // hier läuft die Schanz vorn nach hinten spitz aus
+  const oben = x => 2.2 + 1.35 * Math.pow(Math.max(0, (x - SPITZ) / (55 - SPITZ)), 1.1) + .9 * glatt(HINTEN + 1, HINTEN - 3, x) + .25 * glatt(-46, -55, x);   // Deckskante
   const halb = (x, y) => {   // halbe Breite; unter Wasser schlanker, vorn und achtern verjüngt
     const tief = Math.min(1, Math.max(0, (2.4 - y) / 3.4));
-    if (x > VORN){ const spitze = 55 - 2.6 * tief, t = Math.min(1, (x - VORN) / (spitze - VORN)); return B * Math.pow(1 - Math.pow(t, 2.3), .72); }
-    if (x < -43){ const t = Math.min(1, (-43 - x) / 12); return B * (1 - .13 * t * t) * (1 - tief * .55 * Math.pow(t, 1.5)); }
+    if (x > VORN){ const spitze = 55 - 1.4 * tief, t = Math.min(1, (x - VORN) / (spitze - VORN)); return B * Math.pow(1 - Math.pow(t, 2.3), .72); }
+    if (x < -43){ const t = Math.min(1, (-43 - x) / 12); return B * (1 - .13 * t * t) * (1 - tief * .35 * Math.pow(t, 1.5)); }
     return B;
   };
-  const heck = y => -55 + 2.1 * Math.min(1, Math.max(0, (1.95 - y) / 2.95));   // Heck läuft unten nach vorn
+  const heck = y => -55 + 1.3 * Math.min(1, Math.max(0, (1.95 - y) / 2.95));   // Heck läuft unten nach vorn
   const N = 130, xs = [...Array(N + 1)].map((_, i) => -55 + 110 * (.5 - .5 * Math.cos(Math.PI * i / N)));
   function band(mat, von, bis, x0 = -55, x1 = 55, raus = 0){
     const l = [x0, ...xs.filter(x => x > x0 && x < x1), x1], pos = [], idx = [], K = 8;
     for (const z of [1, -1]){
       const start = pos.length / 3;
-      for (const x of l) for (let k = 0; k <= K; k++){ const a = von(x), b = Math.max(a, bis(x)), y = a + (b - a) * k / K, X = Math.min(Math.max(x, heck(y)), 55 - 2.6 * Math.min(1, Math.max(0, (2.4 - y) / 3.4))); pos.push(X, y, z * (halb(X, y) + raus)); }
+      for (const x of l) for (let k = 0; k <= K; k++){ const a = von(x), b = Math.max(a, bis(x)), y = a + (b - a) * k / K, X = Math.min(Math.max(x, heck(y)), 55 - 1.4 * Math.min(1, Math.max(0, (2.4 - y) / 3.4))); pos.push(X, y, z * (halb(X, y) + raus)); }
       for (let i = 0; i < l.length - 1; i++) for (let k = 0; k < K; k++){ const a = start + i * (K + 1) + k, b = a + K + 1; z > 0 ? idx.push(a, b, a + 1, b, b + 1, a + 1) : idx.push(a, a + 1, b, b, a + 1, b + 1); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, mat);
@@ -36,12 +37,14 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, mat);
   }
   const c = v => () => v, aL = HINTEN, bL = VORN + .5;
-  band(m.schwarz, c(KIEL), c(.72), aL, bL); band(m.hell, c(.72), c(1.68), aL, bL); band(m.schwarz, c(1.68), c(2.2), aL, bL, .07);
-  const blauH = x => x < 0 ? 1.55 + .3 * glatt(-46, -55, x) : oben(x) - 1.2, dick = x => x < 0 ? .5 * glatt(-42, -46, x) : .34;
+  band(m.schwarz, c(KIEL), c(.72), aL, bL); band(m.schwarz, c(.72), c(1.68), aL, aL + .7); band(m.hell, c(.72), c(1.68), aL + .7, 37.6); band(m.schwarz, c(.72), c(1.68), 37.6, bL); band(m.schwarz, c(1.68), c(2.2), aL, bL, .07);
+  const weissU = x => 2.2 + .49 * Math.pow(Math.max(0, (x - SPITZ) / (55 - SPITZ)), 1.8);   // Unterkante der weißen Schanz vorn, läuft ohne Knick bis in die Spitze
+  const blauH = x => x < 0 ? 1.55 + .3 * glatt(-46, -55, x) : weissU(x) - .34, dick = x => x < 0 ? .5 * glatt(-42, -46, x) : .34;
   for (const [a, b] of [[-55, aL], [bL, 55]]){
     band(m.schwarz, c(KIEL), blauH, a, b); band(m.blau, blauH, x => blauH(x) + dick(x), a, b); band(m.rot, x => blauH(x) + dick(x), x => blauH(x) + dick(x) + (x < 0 ? .06 : 0), a, b);
     band(m.weiss, x => blauH(x) + dick(x) + (x < 0 ? .06 : 0), oben, a, b); band(m.schwarz, x => oben(x) - .1, oben, a, b, .06);
   }
+  band(m.schwarz, c(2.2), weissU, SPITZ, bL); band(m.weiss, weissU, oben, SPITZ, bL); for (const z of [-1, 1]) kiste(m.schwarz, .06, .52, .2, bL, 1.68, z * 5.66);   // Schanz: weißer Keil oben auf der schwarzen Kante
   spiegel(m.schwarz, KIEL, blauH(-55)); spiegel(m.blau, blauH(-55), blauH(-55) + .5); spiegel(m.weiss, blauH(-55) + .5, oben(-55)); // Text sitzt darauf
   function deck(mat, x0, x1, y, rand = .05){
     const l = [x0, ...xs.filter(x => x > x0 && x < x1), x1], f = new THREE.Shape();
@@ -49,10 +52,11 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     const g = new THREE.ShapeGeometry(f); g.rotateX(-Math.PI / 2); add(g, mat, 0, y, 0);
   }
   deck(m.deck, aL, bL, 2.17); deck(m.dachblau, bL, 54.6, 2.45, .15); deck(m.dachblau, -54.9, aL, 2.3, .1);
+  for (const s of [-1, 1]){ kiste(M(0x66727f), bL - aL, .03, .64, (aL + bL) / 2, 2.16, s * 5.35); kiste(m.stahl, bL - aL - 1, .07, .05, (aL + bL) / 2, 2.17, s * 5.02); }   // schmaler Gang außerhalb der Reling: dunkleres Grau, davor eine Kante
   kiste(m.weiss, .15, .3, 10.8, bL, 2.17, 0);
   // Anker am Heck und Ruder
-  for (const z of [-.8, .8]) add(new THREE.ConeGeometry(.2, 2, 4), m.beton, -54.75, 1.05, z * 1.05, z * .1, 0, .6);
-  add(new THREE.BoxGeometry(.35, .35, 2.4), m.beton, -54.15, .22, 0);
+  for (const z of [-.8, .8]) add(new THREE.ConeGeometry(.2, 2, 4), m.beton, -54.95, 1.05, z * 1.05, z * .1, 0, .6);
+  add(new THREE.BoxGeometry(.35, .35, 2.4), m.beton, -54.5, .22, 0);
 
   // ----- Tankdeck -----
   // Rohrleitungen in der Mitte liegen in einem durchgehenden Kasten mit Deckeln
@@ -60,14 +64,14 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   for (let x = -31.6; x < 38; x += 3) kiste(m.dunkel, .03, .055, 1.61, x, 3.12, .87);
   const tanks = [33, 23.5, 13, 3, -6.2, -13.2, -20.6, -27.4];   // acht Tanks, Tank 1 ist der vorderste: vier vor, vier hinter dem mittleren Manifold
   tanks.forEach((x, i) => {
-    kiste(m.rettung, .5, .22, .5, x - 4.2, 2.17, 2.4);
     if (i === 1 || i === 3 || i === 5) kiste(m.stahl, i === 5 ? 1.2 : 1.8, .85, 1.5, x - (i === 5 ? 4.1 : 5.3), 2.17, -1.3);
   });
   for (const x of [-2.4, 36.8]) for (let k = 0; k < 6; k++) rohr(m.stahl, .15, [x + k * .42 - 1, 3.35, -3.9], [x + k * .42 - 1, 3.35, 3.9]);   // Querleitungen
   for (const x of [-2.4, 36.8]) for (const z of [-3.6, 3.6]) kiste(m.dunkel, 2.7, 1.05, .15, x, 2.17, z);
   add(new THREE.CylinderGeometry(.58, .58, 2.5, 28), m.weiss, 28.6, 2.95, -2.2, 0, 0, Math.PI / 2);   // Druckluftbehälter
-  kiste(m.weiss, 9, .75, .9, -22, 2.17, 3.2); kiste(m.stahl, 5.6, .9, 1.1, -13, 2.17, 2.6);
-  add(new THREE.ConeGeometry(.5, 2, 8), m.gelb, -31.2, 3.4, -2.2); kiste(m.stahl, 2, .8, 1.6, -31.6, 2.17, -2.2);
+  const schraegK = (mat, x0, l, z0, h0, z1, h1) => { const f = new THREE.Shape(); [[z0, 0], [z1, 0], [z1, h1], [z0, h0]].forEach((q, k) => k ? f.lineTo(...q) : f.moveTo(...q)); add(new THREE.ExtrudeGeometry(f, {depth: l, bevelEnabled: false}), mat, x0 + l, 2.17, 0, 0, -Math.PI / 2); };   // Kasten mit schrägem Deckel
+  schraegK(m.deckel, -23.4, 8, 1.7, 1.05, 3, .7);
+  schraegK(m.stahl, -25.05, 1.2, -1.3, 1.1, -2.7, .75);
   // ----- Tanks, nach Fotos von Tank 1; alle acht sind gleich aufgebaut. Von vorn nach hinten: Handrad, Domkasten, Leitungen mit Stellantrieben, Pumpe -----
   {
     const vorher = S.children.length, D = 2.17, band1 = M(0x6fb4cc), antrieb = M(0x23262c), lack = M(0x9fadb8), rund = (mat, ro, ru, h, x, y, z, seg = 18) => add(new THREE.CylinderGeometry(ro, ru, h, seg), mat, x, y + h / 2, z);
@@ -95,7 +99,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     // Niedriger Kasten zwischen Domkasten und Rohrkasten
     kiste(m.beton, 1.05, .93, .98, kx - .38, D, -.36); kiste(m.stahl, 1.08, .025, 1.01, kx - .38, D + .93, -.36);
     // Handrad auf Säule
-    const hy = D + .98; rund(m.beton, .16, .2, .04, 35.25, D, -.95); rund(m.stahl, .065, .075, .85, 35.25, D, -.95, 14); rund(m.deckel, .03, .03, .15, 35.25, D + .84, -.95, 10);
+    const hy = D + .98; rund(m.rettung, .4, .4, .07, 35.25, D, -.95, 24); rund(m.beton, .16, .2, .1, 35.25, D, -.95); rund(m.stahl, .065, .075, .85, 35.25, D, -.95, 14); rund(m.deckel, .03, .03, .15, 35.25, D + .84, -.95, 10);
     add(new THREE.TorusGeometry(.24, .02, 8, 28), m.deckel, 35.25, hy, -.95, Math.PI / 2); for (const a of [0, 2.09, 4.19]) rohr(m.stahl, .016, [35.25, hy - .01, -.95], [35.25 + .24 * Math.cos(a), hy, -.95 + .24 * Math.sin(a)], 6);
     // Peilrohr mit Klappdeckel und Spannverschluss
     rund(m.beton, .11, .11, .62, 32.6, D, -2.5); rund(m.deckel, .13, .13, .06, 32.6, D + .62, -2.5); for (const d of [-.14, .14]) rohr(m.dunkel, .014, [32.6 + d, D + .5, -2.5], [32.6 + d, D + .72, -2.5], 5);
@@ -156,7 +160,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   add(new THREE.ExtrudeGeometry(wohnung, {depth: 8.9, bevelEnabled: false}), m.weiss, 0, 0, -4.45);
   const dach = new THREE.BoxGeometry(11.1, .08, 8.1); add(dach, m.dachblau, -45.4, 4.99, 0, 0, 0, .036);
   for (const s of [-1, 1]){
-    for (const x of [-49.5, -46.2, -42.6, -39]) kiste(m.glas, 1.05, .75, .05, x, 3.35, s * 4.46);
+    for (const x of [-49.5, -46.2, -42.6]) kiste(m.glas, 1.05, .75, .05, x, 3.35, s * 4.46);
     kiste(s < 0 ? m.dunkel : m.blau, .85, 1.75, .05, -44.4, 2.6, s * 4.46);
     rohr(m.stahl, .03, [-51, 3.95, s * 5.0], [-38, 3.75, s * 5.35], 5);
   }
@@ -362,9 +366,9 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     for (const h of [.3, .5]) rohr(m.stahl, .02, [x, VD + h, z - .26], [x, VD + h, z + .26], 6);
   }
   // Schanzkleid innen weiß mit schrägen Stützen, schwarzer Handlauf
-  const PX = 52.3, kl = [44.2, 45, 46, 47, 48, 49, 49.8, 50.6, 51.3, 51.9, PX];
+  const PX = 52.3, kl = [SPITZ, 36, 37.5, 39, 40.5, 42, 43, 44.2, 45, 46, 47, 48, 49, 49.8, 50.6, 51.3, 51.9, PX];
   for (const s of [-1, 1]){
-    const pos = [], idx = []; kl.forEach((x, k) => { const z = s * (halb(x, oben(x)) - .09); pos.push(x, VD, s * (halb(x, VD) - .09), x, oben(x), z); if (k){ const n = k * 2; idx.push(n - 2, n, n - 1, n - 1, n, n + 1); } });
+    const pos = [], idx = []; kl.forEach((x, k) => { const z = s * (halb(x, oben(x)) - .09); pos.push(x, x < 40.6 ? 2.17 : VD, s * (halb(x, VD) - .09), x, oben(x), z); if (k){ const n = k * 2; idx.push(n - 2, n, n - 1, n - 1, n, n + 1); } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, rand);
     for (const x of [46.2, 47.6, 49, 50.3, 51.4]){ const z = s * (halb(x, 2.8) - .16), h = oben(x) - VD - .03; if (h > .1) add(new THREE.BoxGeometry(.1, h, .16), m.weiss, x, VD + h / 2, z, s * .18); }
     // Suchscheinwerfer auf dem Schanzkleid
@@ -404,12 +408,55 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     rohr(m.weiss, .012, [mx - .03, 8.42, z], [mx - .03, 7.52, z], 5); add(new THREE.SphereGeometry(.045, 10, 7), m.schwarz, mx - .03, 7.5, z);
   });
 
+  // ----- Nach Fotos vom 26.12.2026 ergänzt -----
+  {
+    const weiss2 = zwei(0xf4f6f8), dach2 = zwei(0x5f7f9e), OX = [-37.2, -51], oz = x => 5.5 - .9 * (OX[0] - x) / 13.8;   // oz = Außenkante des überstehenden Dachs
+    const vier = (mat, ...p) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([p[0], p[1], p[2], p[0], p[2], p[3]].flat(), 3)); g.computeVertexNormals(); add(g, mat); };
+    const oberK = x => x > -41 ? 6.1 : 6.1 - 1.05 * (-41 - x) / 10, dachY = x => 5.03 + (x + 45.4) * .036;
+    for (const s of [-1, 1]){
+      kiste(m.weiss, 3.4, 3.1, 1.08, -38.9, 2.2, s * 4.96); kiste(m.glas, .8, .65, .05, -39.2, 3.5, s * 5.5);   // vorderer Teil der Wohnung geht bis zur Bordwand
+      for (const [a, b] of [[OX[0], -41], [-41, OX[1]]]) vier(weiss2, [a, dachY(a) - .3, s * oz(a)], [b, dachY(b) - .3, s * oz(b)], [b, oberK(b), s * oz(b)], [a, oberK(a), s * oz(a)]);
+      vier(dach2, [OX[0], dachY(OX[0]), s * 4], [OX[1], dachY(OX[1]), s * 4], [OX[1], dachY(OX[1]), s * oz(OX[1])], [OX[0], dachY(OX[0]), s * oz(OX[0])]);
+      rohr(m.stahl, .035, [OX[0], 6.11, s * oz(OX[0])], [-41, 6.11, s * oz(-41)], 6); rohr(m.stahl, .035, [-41, 6.11, s * oz(-41)], [OX[1], 5.06, s * oz(OX[1])], 6);
+      // Doppelpoller mit weißen Deckeln, Schlauchhaspel mit blauem Rad, Rettungsringe
+      for (const x of [-32, -18, -4, 10, 24, 37]) for (const d of [-.32, .32]) add(new THREE.CylinderGeometry(.185, .185, .03, 12), m.weiss, x + d, 2.82, s * 5.35);
+      kiste(m.hell, .6, .75, .4, -27.2, 2.2, s * 5.3); add(new THREE.TorusGeometry(.42, .035, 6, 24), m.blau, -26.8, 2.95, s * 4.98); for (const a of [0, 1.047, 2.094]) add(new THREE.BoxGeometry(.8, .05, .03), m.blau, -26.8, 2.95, s * 4.98, 0, 0, a);
+    }
+    vier(weiss2, [OX[0], 5, -5.5], [OX[0], 5, 5.5], [OX[0], 6.1, 5.5], [OX[0], 6.1, -5.5]); rohr(m.stahl, .035, [OX[0], 6.11, -5.5], [OX[0], 6.11, 5.5], 6);
+    for (const [x, z] of [[-7.6, -4.98], [-9, 4.98], [6, 4.98], [-37.9, -5.6]]) add(new THREE.TorusGeometry(.3, .075, 8, 22), m.rettung, x, 3, z);
+    kiste(m.blau, 1.5, .05, 1, hx - 1.3, 8.19, 2.7); kiste(m.beton, .8, .06, .8, hx + .6, 8.17, 0);   // Solarplatte und Luke auf dem Steuerhaus
+    // Lüfter an Backbord: Rohrbogen und Haube mit blauer Plane
+    bogen(m.stahl, .2, [[-11.6, 2.2, -5.25], [-11.6, 3.3, -5.25], [-11.4, 3.6, -5.25], [-10.9, 3.65, -5.25]], 14); add(new THREE.CylinderGeometry(.3, .33, 1.2, 14), m.blau, -12.5, 2.85, -5.25);
+    // Überstiege über den Rohrkasten: Gitterrost, Treppe nach Steuerbord, trapezförmiges Geländer
+    for (const x of [-24.5, -4.3, 27]){
+      kiste(m.dunkel, .8, .06, 2.2, x, 3.3, .85);
+      for (const d of [-.4, .4]){
+        rohr(m.stahl, .05, [x + d, 3.3, 1.95], [x + d, 2.2, 3], 6); rohr(m.stahl, .05, [x + d, 3.3, -.25], [x + d, 2.2, -.45], 6);
+        const g = [[x + d, 3.35, -.9], [x + d, 4.35, -.2], [x + d, 4.35, 1.9], [x + d, 3.35, 2.9]]; for (let k = 0; k < 3; k++) rohr(m.stahl, .03, g[k], g[k + 1], 6);
+        rohr(m.stahl, .03, g[0], g[3], 6); rohr(m.stahl, .025, [x + d, 3.85, -.55], [x + d, 3.85, 2.4], 6); for (const z of [-.2, 1.9]) rohr(m.stahl, .03, [x + d, 3.3, z], [x + d, 4.35, z], 6);
+      }
+      for (let k = 1; k < 4; k++) kiste(m.dunkel, .8, .04, .22, x, 3.3 - k * .28, 1.95 + k * .26);
+    }
+    // Taukörbe, Fass und Lampen auf dem Rohrkasten
+    for (const [x, y, z, f] of [[-25.9, 2.2, -3.7, m.blau], [-25.9, 2.2, 3.2, m.blau], [-26.3, 3.25, .5, seil], [6.6, 2.2, -3.4, m.gruen]]){
+      add(new THREE.TorusGeometry(.62, .025, 6, 26), m.stahl, x, y + .6, z, Math.PI / 2); for (let k = 0; k < 6; k++) rohr(m.stahl, .018, [x + .5 * Math.cos(k * 1.047), y, z + .5 * Math.sin(k * 1.047)], [x + .62 * Math.cos(k * 1.047), y + .6, z + .62 * Math.sin(k * 1.047)], 5);
+      for (const [h, r] of [[.1, .42], [.2, .38], [.3, .43]]) add(new THREE.TorusGeometry(r, .09, 6, 20), f, x, y + h, z, Math.PI / 2);
+    }
+    add(new THREE.CylinderGeometry(.3, .3, .95, 16), m.dunkel, -25.7, 2.65, -2.5);
+    for (const x of [-28.8, -17.5, -9.5, 7.5, 18.5, 30]){ bogen(m.stahl, .035, [[x, 3.2, 1.3], [x, 4, 1.3], [x, 4.15, 1.15], [x, 4.15, .7]], 10); kiste(m.hell, 1.3, .1, .22, x, 4.03, .65); }
+  }
+
   // ----- Schriftzüge -----
   const schrift = (text, farbe, b, h) => { const k = document.createElement('canvas'); k.width = 1024; k.height = 1024 * h / b; const g = k.getContext('2d'); g.fillStyle = farbe; g.textAlign = 'center'; g.textBaseline = 'middle'; let p = k.height * .98; do { g.font = 'bold ' + p + 'px Arial, Helvetica, sans-serif'; p -= 2; } while (g.measureText(text).width > 1000 && p > 8); g.fillText(text, 512, k.height * .54);
     const t = new THREE.CanvasTexture(k); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshLambertMaterial({map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -4})); };
   if (name){
     const o = schrift(name.toUpperCase(), '#15171b', 4.6, .72); o.position.set(-55.06, 2.96, 0); o.rotation.y = -Math.PI / 2; S.add(o);
-    for (const s of [-1, 1]){ const x = 46.5, y = (blauH(46.5) + dick(46.5) + oben(46.5)) / 2, z = halb(x, y), z2 = halb(x + 1.6, y); const p = schrift(name.toUpperCase(), '#15171b', 3.2, .46); p.position.set(x + .1, y, s * (z + .1)); p.rotation.y = (s > 0 ? 0 : Math.PI) + s * Math.atan2(z - z2, 1.6); S.add(p); }
+    for (const s of [-1, 1]){   // Name am Bug: folgt der Rundung des Rumpfs und dem Anstieg der weißen Fläche
+      const p = schrift(name.toUpperCase(), '#15171b', 3.2, .46), g = new THREE.PlaneGeometry(3.2, .46, 32, 4), q = g.attributes.position, mitte = x => (blauH(x) + dick(x) + oben(x)) / 2;
+      const ort = l => { let x = 49.6; const n = 20, d = l / n; for (let k = 0; k < n; k++){ const dz = (halb(x + .05, mitte(x)) - halb(x - .05, mitte(x))) / .1; x += d / Math.hypot(1, dz); } return x; };   // l = Meter auf der Bordwand entlang
+      for (let k = 0; k < q.count; k++){ const x = ort(s * q.getX(k)), y = mitte(x) + q.getY(k); q.setXYZ(k, x, y, s * (halb(x, y) + .04)); }
+      g.computeVertexNormals(); p.geometry = g; S.add(p);
+    }
   }
   if (name) for (const s of [-1, 1]){   // Name vorn am Beiboot
     const v = 3.43, h = 4.15, q = schrift(name.toUpperCase(), '#15171b', .85, .17); q.position.set((v + h) / 2, (by.rand(3.8) + by.tau(3.8)) / 2 + .02, s * ((bb(v) + bb(h)) / 2 + .055)); q.rotation.y = (s > 0 ? 0 : Math.PI) + s * Math.atan2(bb(v) - bb(h), h - v); bo.add(q);
@@ -496,7 +543,7 @@ function baueSchaum(THREE){
 }
 // Lichter in Schiffsmaßen: [x, y, z, Farbe, von, bis] – von/bis = sichtbar bei dieser Seitenpeilung (Grad, 0 = voraus, + = Steuerbord)
 const SCHIFF_LICHTER = {
-  fahrt: [[49.75, 9.4, 0, '255,250,235', -112.5, 112.5], [-37.9, 4.4, 4.6, '60,255,120', 0, 112.5], [-37.9, 4.4, -4.6, '255,50,45', -112.5, 0], [-54.4, 4.2, 0, '255,250,235', 112.5, 247.5]],
+  fahrt: [[49.75, 9.4, 0, '255,250,235', -112.5, 112.5], [-37.9, 5.7, 5.65, '60,255,120', 0, 112.5], [-37.9, 5.7, -5.65, '255,50,45', -112.5, 0], [-54.4, 4.2, 0, '255,250,235', 112.5, 247.5]],
   still: [],   // beim Stillliegen sind Topp- und Hecklicht aus, nur die Deckbeleuchtung brennt
   deck: [[30, 3, 0], [18, 3, 0], [6, 3, 0], [-6, 3, 0], [-18, 3, 0], [-30, 3, 0]]   // keine Lampe hinter dem Steuerhaus und keine auf der Wohnung vorn
 };

@@ -3919,7 +3919,17 @@ function dreiTankerbruecken(){
       const e = 0.9 / l, d = balken(kante(q - e, 1), kante(q + e, 1), 1.8);
       dazu(d, 0, 8.2, '#22262b'); dazu(d, 8.2, 10.5, '#f2f4f5');
     });
-    [0.22, 0.5, 0.78].forEach(q => {   // Verladearm: Ständer, Ausleger zum Schiff, Rohr nach unten
+    if (t.steiger){   // Tankerbrücke 1 nach Foto: viele Arme dicht nebeneinander, meist hochgeklappt; dazwischen Kabine mit Bühne und Behälter
+      [0.1, 0.14, 0.18, 0.22, 0.26, 0.3, 0.34, 0.38, 0.62, 0.66, 0.8, 0.84].forEach(q => {
+        dazu(balken(kante(q - 0.35 / l, -2.4), kante(q + 0.35 / l, -2.4), 0.7), 7, 15, '#dcd8ca');
+        schraeg(kante(q, -2.4), kante(q, -4.2), 15, 21, 0.5, '#d5d8d2');
+        schraeg(kante(q, -4.2), kante(q, -0.9), 21, 9, 0.35, '#c3c8c6');
+        dazu(balken(kante(q - 0.4 / l, -1.2), kante(q + 0.4 / l, -1.2), 0.5), 7, 8.3, '#e4e0d2');
+      });
+      dazu(balken(kante(0.44, -4), kante(0.56, -4), 4), 7, 9.8, '#d9d3c0'); dazu(balken(kante(0.42, -4), kante(0.58, -4), 6.5), 9.8, 10.3, '#6f7a80');
+      const b = kante(0.47, -5); dazu([0, 1, 2, 3, 4, 5, 6, 7].map(i => [b[0] + Math.cos(i * Math.PI / 4) / mLa, b[1] + Math.sin(i * Math.PI / 4) / mLo]), 10.3, 14, '#c9d0d4');
+    }
+    (t.steiger ? [0.72] : [0.22, 0.5, 0.78]).forEach(q => {   // Verladearm: Ständer, Ausleger zum Schiff, Rohr nach unten
       const fuss = kante(q, -2), kopf = kante(q, 5.5);
       dazu(balken(kante(q - 0.5 / l, -2), kante(q + 0.5 / l, -2), 1), 7, 14, '#d5d8d2');
       schraeg(fuss, kopf, 13.5, 16.5, 0.6, '#d5d8d2');
