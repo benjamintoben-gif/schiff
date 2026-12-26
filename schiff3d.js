@@ -55,16 +55,20 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   add(new THREE.BoxGeometry(.35, .35, 2.4), m.beton, -54.15, .22, 0);
 
   // ----- Tankdeck -----
-  for (const [z, r] of [[-.75, .11], [-.4, .14], [.75, .11], [1.1, .14], [1.45, .09]]) rohr(m.stahl, r, [-34, 2.62, z], [38.5, 2.62, z]);
-  for (let x = -33; x < 39; x += 4) kiste(m.dunkel, .12, .4, 2.7, x, 2.17, .35);
-  const tanks = [33, 23.5, 13, 3, -8, -17.5, -28];   // Pumpengruppen
+  // Rohrleitungen in der Mitte liegen in einem durchgehenden Kasten mit Deckeln
+  kiste(m.beton, 72.8, .62, 1.5, 1.8, 2.17, .87); kiste(m.deckel, 72.9, .05, 1.6, 1.8, 2.79, .87);
+  for (let x = -31.6; x < 38; x += 3) kiste(m.dunkel, .03, .055, 1.61, x, 2.79, .87);
+  const tanks = [33, 23.5, 13, 3, -5.8, -13.2, -20.6, -28];   // acht Tanks: vier vor, vier hinter dem mittleren Manifold
   tanks.forEach((x, i) => {
     kiste(m.dunkel, 3.2, .3, 2, x, 2.17, -.9);
-    for (const d of [-1.15, -.45, .25]) bogen(m.stahl, .19, [[x + d, 2.3, -2.6], [x + d, 3, -2.35], [x + d, 3.25, -1.7], [x + d, 3, -1.05], [x + d, 2.6, -.75]]);
-    add(new THREE.CylinderGeometry(.36, .36, 1.05, 12), m.pumpe, x + 1.35, 2.98, -1.7); add(new THREE.CylinderGeometry(.2, .28, .3, 10), m.dunkel, x + 1.35, 3.6, -1.7);
+    for (const d of [-1.15, -.45, .25]) bogen(m.stahl, .19, [[x + d, 2.3, -2.6], [x + d, 3, -2.35], [x + d, 3.25, -1.7], [x + d, 2.98, -1.02], [x + d, 2.62, -.72], [x + d, 2.5, -.3], [x + d, 2.48, .16]]);
+    add(new THREE.CylinderGeometry(.36, .36, 1.05, 12), m.beton, x + 1.35, 2.98, -1.7); add(new THREE.CylinderGeometry(.2, .28, .3, 10), m.dunkel, x + 1.35, 3.6, -1.7);
     for (const d of [-.8, -.1]) add(new THREE.CylinderGeometry(.24, .24, .08, 12), m.dunkel, x + d, 3.55, -1.7);
-    add(new THREE.CylinderGeometry(.55, .55, .5, 16), m.stahl, x - 3.2, 2.42, -1.1); add(new THREE.SphereGeometry(.5, 14, 8, 0, 7, 0, 1.57), m.stahl, x - 3.2, 2.62, -1.1);
-    if (i % 2) kiste(m.stahl, 1.8, .85, 1.5, x - 5.3, 2.17, -1.3);
+    // Domdeckel: flach, hängt am Schwenkarm aus Flacheisen, hinten am Domkragen angeschweißt, längs bis über die Deckelmitte
+    const dx = x - 3.2, dz = -1.1, ax = dx - .66; add(new THREE.CylinderGeometry(.5, .5, .42, 22), m.stahl, dx, 2.38, dz); add(new THREE.CylinderGeometry(.58, .58, .05, 22), m.beton, dx, 2.6, dz); add(new THREE.CylinderGeometry(.56, .56, .05, 22), m.stahl, dx, 2.65, dz);
+    kiste(m.beton, .18, .14, .12, dx - .57, 2.3, dz); kiste(m.beton, .03, .76, .12, ax, 2.27, dz); kiste(m.beton, .78, .03, .12, ax + .375, 3.02, dz);
+    rohr(m.stahl, .022, [dx, 2.67, dz], [dx, 3.1, dz], 6); add(new THREE.CylinderGeometry(.09, .09, .04, 12), m.stahl, dx, 2.69, dz); add(new THREE.CylinderGeometry(.05, .05, .05, 8), m.stahl, dx, 3.1, dz);
+    if (i === 1 || i === 3 || i === 5) kiste(m.stahl, i === 5 ? 1.2 : 1.8, .85, 1.5, x - (i === 5 ? 4.75 : 5.3), 2.17, -1.3);
     kiste(m.rettung, .5, .22, .5, x - 4.2, 2.17, 2.4);
   });
   for (const x of [-2.4, 36.8]) for (let k = 0; k < 6; k++) rohr(m.stahl, .15, [x + k * .42 - 1, 3.15, -3.9], [x + k * .42 - 1, 3.15, 3.9]);   // Querleitungen

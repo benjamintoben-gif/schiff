@@ -4182,10 +4182,12 @@ function dreiLichter(art, o){
   const meter = Math.max(Math.hypot(m1[0] - m2[0], m1[1] - m2[1]), Math.hypot(m3[0] - m4[0], m3[1] - m4[1])) / 11.7;   // Bildpunkte je Meter am Schiff
   const schein = (p, r, farbe, staerke, kern) => { if (!p) return; const v = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); v.addColorStop(0, 'rgba(' + farbe + ',' + staerke + ')'); if (kern) v.addColorStop(0.22, 'rgba(' + farbe + ',' + staerke * 0.55 + ')'); v.addColorStop(1, 'rgba(' + farbe + ',0)'); g.fillStyle = v; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); };
   g.globalCompositeOperation = 'lighter';
-  if (art === 'still'){
-    const lampe = (x, y, z) => schein(ort(x, y, z), Math.max(2, 0.9 * meter), '255,240,205', 0.95, true);
-    SCHIFF_LICHTER.deck.forEach(l => { schein(ort(l[0], l[1], l[2]), Math.max(6, 8.5 * meter), '255,214,150', 0.3); lampe(l[0], l[1] + 1.2, 0); });   // Lampen in der Schiffsmitte
-    for (const z of [-4.3, 4.3]) lampe(-1.4, 4.2, z);   // am Manifold mittschiffs auch links und rechts
+  if (art === 'still'){   // Deckbeleuchtung: Neonröhren, 1,2 m lang, mattes Licht
+    const roehre = (x, y, z) => { const a = ort(x - 0.6, y, z), e = ort(x + 0.6, y, z); if (!a || !e) return;
+      schein(ort(x, y - 1, z), Math.max(4, 3.6 * meter), '225,235,245', 0.1);
+      g.lineCap = 'round'; for (const [b, s] of [[0.5, 0.16], [0.16, 0.7]]){ g.strokeStyle = 'rgba(232,240,248,' + s + ')'; g.lineWidth = Math.max(b > 0.3 ? 2 : 0.8, b * meter); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(e[0], e[1]); g.stroke(); } };
+    SCHIFF_LICHTER.deck.forEach(l => roehre(l[0], l[1] + 1.2, 0));   // in der Schiffsmitte
+    for (const z of [-4.3, 4.3]) roehre(-1.4, 4.2, z);   // am Manifold mittschiffs auch links und rechts
   }
   const seite = winkelDiff(o.kurs, drei.getBearing() + 180);   // aus welcher Richtung schaut man aufs Schiff
   SCHIFF_LICHTER[art].forEach(l => {
@@ -4221,7 +4223,7 @@ async function dreiSchiffEbene(){
       const c = maplibregl.MercatorCoordinate.fromLngLat([o.lo, o.la]), s = c.meterInMercatorCoordinateUnits();
       const hoch = (drei.getTerrain() && drei.queryTerrainElevation([o.lo, o.la])) || 0;   // Höhe des Wassers im Geländemodell
       const dunkel = dreiTageszeit() !== 'tag', deck = dunkel && dreiSchiffSteht();   // steht das Schiff nachts, ist das Deck beleuchtet
-      M.himmel.intensity = 0.8 * dreiSchiffLicht * (deck ? 1.7 : 1); M.sonne.intensity = 0.85 * dreiSchiffLicht * (deck ? 1.7 : 1);
+      M.himmel.intensity = 0.8 * dreiSchiffLicht * (deck ? 1.15 : 1); M.sonne.intensity = 0.85 * dreiSchiffLicht * (deck ? 1.15 : 1);
       dreiSchaum(M, o);
       const lage = dreiLage(); M.koerper.position.y = lage.hub; M.koerper.rotation.z = lage.kipp;
       M.dreh.rotation.y = (90 - o.kurs) * Math.PI / 180;
