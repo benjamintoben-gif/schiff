@@ -105,8 +105,14 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     // Isolierter Bogen vom Deck hinüber zum Rohrkasten, mit Blechringen
     const isoP = [[32.95, 2.15, -1.75], [32.95, 2.4, -1.95], [32.95, 2.68, -1.98], [32.95, 2.93, -1.8], [32.95, 3, -1.45], [32.95, 3, -.8], [32.95, 3, .2]], iso = new THREE.CatmullRomCurve3(isoP.map(q => new THREE.Vector3(...q)));
     bogen(m.stahl, .17, isoP, 40); for (const f of [.07, .15, .23, .31, .39, .47, .62, .78]) { const o = add(new THREE.TorusGeometry(.17, .012, 5, 18), m.beton, ...iso.getPointAt(f).toArray()); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), iso.getTangentAt(f)); }
-    // Liegende Leitungen an Deck: Bögen aus dem Deck, Klappe mit Antrieb, weiter nach vorn in den Kasten
-    for (const [z, x0] of [[-2.05, 31.05], [-1.6, 30.95]]){ rund(m.beton, .2, .2, .02, x0 - .28, D, z); bogen(m.stahl, .1, [[x0 - .28, D, z], [x0 - .26, D + .2, z], [x0 - .12, D + .37, z], [x0 + .1, D + .42, z], [x0 + .3, D + .42, z]], 14); flansch(x0 + .3, D + .42, z, .17, 'x', m.beton); rohr(m.stahl, .1, [x0 + .3, D + .42, z], [z < -2 ? 32.1 : 33.2, D + .42, z], 14); if (z < -2) bogen(m.stahl, .1, [[32.1, D + .42, z], [32.3, D + .37, z], [32.42, D + .2, z], [32.44, D, z]], 12); stell(x0 + .42, D + .52, z); }
+    // Leitungen: kommen an Backbord im Bogen aus dem Deck, laufen über die Klappe mit Antrieb quer in den Rohrkasten
+    const qx = [31.45, 32.13, 32.6], qy = D + .42;
+    for (const x of qx.slice(0, 2)){
+      rund(m.beton, .2, .2, .02, x, D, -2.45); bogen(m.stahl, .1, [[x, D, -2.45], [x, D + .2, -2.43], [x, D + .37, -2.29], [x, qy, -2.07], [x, qy, -1.87]], 14);
+      flansch(x, qy, -1.87, .17, 'z', m.beton); rohr(m.stahl, .1, [x, qy, -1.87], [x, qy, .14], 14); stell(x, D + .52, -1.75);
+    }
+    rohr(m.stahl, .1, [qx[2], qy, -1.33], [qx[2], qy, .14], 14);
+    for (const x of qx) flansch(x, qy, .06, .17, 'z', m.beton);
     // Steigleitung der Pumpe: Bogen, Schauglas, Bogen, Klappen mit schräg stehenden Antrieben
     const px = 30.2, pz = -1.05, sx = 30.98, sz = -.95, my = D + 1.22;
     bogen(m.stahl, .085, [[px + .3, D + .3, pz], [px + .5, D + .3, pz + .03], [sx - .05, D + .36, sz], [sx, D + .52, sz]], 16); flansch(px + .42, D + .3, pz + .02, .15, 'x'); flansch(sx, D + .56, sz, .15, 'y');
@@ -114,12 +120,11 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     flansch(sx, D + .9, sz, .15, 'y'); bogen(m.stahl, .085, [[sx, D + .92, sz], [sx + .02, D + 1.08, sz], [sx + .12, my - .02, sz], [sx + .3, my, sz]], 14);
     flansch(sx + .3, my, sz, .17, 'x'); rohr(m.stahl, .085, [sx + .3, my, sz], [32.75, my, sz], 14); flansch(31.95, my, sz, .15, 'x'); flansch(32.65, my, sz, .15, 'x');
     stell(sx + .48, my + .04, sz, .85); stell(31.78, my + .04, sz, .85); stell(32.45, my + .08, sz);
-    for (const x of [31.62, 32.2]) bogen(m.stahl, .08, [[x, my, sz], [x, my - .05, sz - .22], [x, my - .25, sz - .34], [x, D + .42, sz - .36]], 14);
+    for (const x of qx) bogen(m.stahl, .08, [[x, my, sz], [x, my - .05, sz - .22], [x, my - .25, sz - .34], [x, qy, sz - .36]], 14);
     // Dünne Spülleitung mit kleinen Kugelhähnen, blaue Bänder, helle Hebel
     rohr(m.stahl, .03, [px + .35, D + .62, -1.5], [31.6, D + .74, -1.5], 8); for (const [x, y] of [[30.75, .65], [31.25, .7]]){ flansch(x, D + y, -1.5, .08, 'x'); add(new THREE.BoxGeometry(.2, .012, .03), m.weiss, x + .08, D + y + .12, -1.5, 0, 0, .1); }
-    // Drei Standrohre mit Blindflansch auf dem Sammelrohr am Rohrkasten
-    rohr(m.stahl, .1, [30.9, D + .3, -.3], [33, D + .3, -.3], 14); flansch(30.86, D + .3, -.3, .17, 'x', m.beton);
-    for (const x of [31.35, 32, 32.6]){ rohr(m.beton, .1, [x, D + .3, -.3], [x, D + .98, -.3], 16); flansch(x, D + 1.02, -.3, .18, 'y', m.dunkel); }
+    // Drei Standrohre mit Blindflansch, je eins auf jeder Leitung kurz vor dem Rohrkasten
+    for (const x of qx){ rohr(m.beton, .1, [x, qy, -.3], [x, D + .98, -.3], 16); flansch(x, D + 1.02, -.3, .18, 'y', m.dunkel); }
     // Pumpe: Fußflansch, Laterne, Motor mit Kühlrippen, Haube, Regendach auf vier Stegen
     rund(m.beton, .4, .4, .05, px, D, pz, 24); rund(m.stahl, .3, .33, .26, px, D + .05, pz, 24); rund(m.dunkel, .36, .36, .05, px, D + .31, pz, 24); rund(lack, .25, .29, .1, px, D + .36, pz, 24); rund(lack, .25, .25, .4, px, D + .44, pz, 24);
     for (let k = 0; k < 30; k++){ const a = k * Math.PI / 15; kiste(lack, .06, .36, .014, px + .275 * Math.cos(a), D + .47, pz + .275 * Math.sin(a), -a); }
