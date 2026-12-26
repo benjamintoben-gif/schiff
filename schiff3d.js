@@ -58,28 +58,19 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   // Rohrleitungen in der Mitte liegen in einem durchgehenden Kasten mit Deckeln
   kiste(m.beton, 72.8, .95, 1.5, 1.8, 2.17, .87); kiste(m.deckel, 72.9, .05, 1.6, 1.8, 3.12, .87);
   for (let x = -31.6; x < 38; x += 3) kiste(m.dunkel, .03, .055, 1.61, x, 3.12, .87);
-  const tanks = [33, 23.5, 13, 3, -5.8, -13.2, -20.6, -28];   // acht Tanks, Tank 1 ist der vorderste: vier vor, vier hinter dem mittleren Manifold
+  const tanks = [33, 23.5, 13, 3, -6.2, -13.2, -20.6, -27.4];   // acht Tanks, Tank 1 ist der vorderste: vier vor, vier hinter dem mittleren Manifold
   tanks.forEach((x, i) => {
     kiste(m.rettung, .5, .22, .5, x - 4.2, 2.17, 2.4);
-    if (!i) return;   // Tank 1 ist unten einzeln nach Fotos gebaut
-    kiste(m.dunkel, 3.2, .3, 2, x, 2.17, -.9);
-    for (const d of [-1.15, -.45, .25]) bogen(m.stahl, .19, [[x + d, 2.3, -2.6], [x + d, 3, -2.35], [x + d, 3.25, -1.7], [x + d, 2.98, -1.02], [x + d, 2.62, -.72], [x + d, 2.5, -.3], [x + d, 2.48, .16]]);
-    add(new THREE.CylinderGeometry(.36, .36, 1.05, 12), m.beton, x + 1.35, 2.98, -1.7); add(new THREE.CylinderGeometry(.2, .28, .3, 10), m.dunkel, x + 1.35, 3.6, -1.7);
-    for (const d of [-.8, -.1]) add(new THREE.CylinderGeometry(.24, .24, .08, 12), m.dunkel, x + d, 3.55, -1.7);
-    // Domdeckel: flach, hängt am Schwenkarm aus Flacheisen, hinten am Domkragen angeschweißt, längs bis über die Deckelmitte
-    const dx = x - 3.2, dz = -1.1, ax = dx - .66; add(new THREE.CylinderGeometry(.5, .5, .42, 22), m.stahl, dx, 2.38, dz); add(new THREE.CylinderGeometry(.58, .58, .05, 22), m.beton, dx, 2.6, dz); add(new THREE.CylinderGeometry(.56, .56, .05, 22), m.stahl, dx, 2.65, dz);
-    kiste(m.beton, .18, .14, .12, dx - .57, 2.3, dz); kiste(m.beton, .03, .76, .12, ax, 2.27, dz); kiste(m.beton, .78, .03, .12, ax + .375, 3.02, dz);
-    rohr(m.stahl, .022, [dx, 2.67, dz], [dx, 3.1, dz], 6); add(new THREE.CylinderGeometry(.09, .09, .04, 12), m.stahl, dx, 2.69, dz); add(new THREE.CylinderGeometry(.05, .05, .05, 8), m.stahl, dx, 3.1, dz);
-    if (i === 1 || i === 3 || i === 5) kiste(m.stahl, i === 5 ? 1.2 : 1.8, .85, 1.5, x - (i === 5 ? 4.75 : 5.3), 2.17, -1.3);
+    if (i === 1 || i === 3 || i === 5) kiste(m.stahl, i === 5 ? 1.2 : 1.8, .85, 1.5, x - (i === 5 ? 4.1 : 5.3), 2.17, -1.3);
   });
   for (const x of [-2.4, 36.8]) for (let k = 0; k < 6; k++) rohr(m.stahl, .15, [x + k * .42 - 1, 3.35, -3.9], [x + k * .42 - 1, 3.35, 3.9]);   // Querleitungen
   for (const x of [-2.4, 36.8]) for (const z of [-3.6, 3.6]) kiste(m.dunkel, 2.7, 1.05, .15, x, 2.17, z);
-  add(new THREE.CylinderGeometry(.58, .58, 2.5, 16), m.weiss, 28.6, 2.95, -2.2, 0, 0, Math.PI / 2);
+  add(new THREE.CylinderGeometry(.58, .58, 2.5, 28), m.weiss, 28.6, 2.95, -2.2, 0, 0, Math.PI / 2);   // Druckluftbehälter
   kiste(m.weiss, 9, .75, .9, -22, 2.17, 3.2); kiste(m.stahl, 5.6, .9, 1.1, -13, 2.17, 2.6);
   add(new THREE.ConeGeometry(.5, 2, 8), m.gelb, -31.2, 3.4, -2.2); kiste(m.stahl, 2, .8, 1.6, -31.6, 2.17, -2.2);
-  // ----- Tank 1, nach Fotos. Von vorn nach hinten: Handrad, Domkasten, Leitungen mit Stellantrieben, Pumpe -----
+  // ----- Tanks, nach Fotos von Tank 1; alle acht sind gleich aufgebaut. Von vorn nach hinten: Handrad, Domkasten, Leitungen mit Stellantrieben, Pumpe -----
   {
-    const D = 2.17, band1 = M(0x6fb4cc), antrieb = M(0x23262c), lack = M(0x9fadb8), rund = (mat, ro, ru, h, x, y, z, seg = 18) => add(new THREE.CylinderGeometry(ro, ru, h, seg), mat, x, y + h / 2, z);
+    const vorher = S.children.length, D = 2.17, band1 = M(0x6fb4cc), antrieb = M(0x23262c), lack = M(0x9fadb8), rund = (mat, ro, ru, h, x, y, z, seg = 18) => add(new THREE.CylinderGeometry(ro, ru, h, seg), mat, x, y + h / 2, z);
     // Flanschpaar mit blauem Band und Schrauben; achse: 'x', 'y' oder 'z'
     const flansch = (x, y, z, r, achse, farbe = band1) => {
       const g = new THREE.Group(); g.position.set(x, y, z); if (achse === 'x') g.rotation.z = Math.PI / 2; if (achse === 'z') g.rotation.x = Math.PI / 2; S.add(g);
@@ -111,8 +102,6 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     // Schwarzer Kasten auf dem Rohrkasten mit Bolzen, dahinter das Manometer
     const oy = 3.17; kiste(m.dunkel, 1.5, .3, .75, 34.2, oy, .87); kiste(m.beton, 1.54, .025, .79, 34.2, oy + .3, .87); for (const d of [-.55, -.2, .15, .5]) rund(m.deckel, .018, .018, .1, 34.2 + d, oy + .32, .87, 6);
     rohr(m.stahl, .025, [33.3, oy, .75], [33.3, oy + .3, .75], 6); kiste(m.beton, .09, .34, .34, 33.3, oy + .26, .75); kiste(m.weiss, .01, .28, .28, 33.25, oy + .29, .75); add(new THREE.BoxGeometry(.012, .012, .13), m.schwarz, 33.24, oy + .41, .71, .6);
-    // Hinterste Querleitung vorn: dicke Isolierung mit Blechmantel
-    rohr(m.stahl, .23, [35.8, 3.42, -3.7], [35.8, 3.42, 3.7], 20); for (let z = -3.3; z < 3.7; z += .95) add(new THREE.CylinderGeometry(.236, .236, .025, 20), m.beton, 35.8, 3.42, z, Math.PI / 2); for (const z of [-3.78, 3.78]) flansch(35.8, 3.42, z, .24, 'z');
     // Isolierter Bogen vom Deck hinüber zum Rohrkasten, mit Blechringen
     const isoP = [[32.95, 2.15, -1.75], [32.95, 2.4, -1.95], [32.95, 2.68, -1.98], [32.95, 2.93, -1.8], [32.95, 3, -1.45], [32.95, 3, -.8], [32.95, 3, .2]], iso = new THREE.CatmullRomCurve3(isoP.map(q => new THREE.Vector3(...q)));
     bogen(m.stahl, .17, isoP, 40); for (const f of [.07, .15, .23, .31, .39, .47, .62, .78]) { const o = add(new THREE.TorusGeometry(.17, .012, 5, 18), m.beton, ...iso.getPointAt(f).toArray()); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), iso.getTangentAt(f)); }
@@ -145,6 +134,11 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     const cx = px - .3, cz = pz + .8; rund(m.beton, .13, .13, .5, cx, D, cz); for (const y of [.5, 1.12]) kiste(m.beton, .25, .11, .25, cx, D + y, cz, .3); rund(m.dunkel, .085, .085, .52, cx, D + .61, cz);
     for (const a of [.785, 2.356, 3.927, 5.498]){ const x = cx + .13 * Math.cos(a - .3), z = cz + .13 * Math.sin(a - .3); rohr(m.deckel, .011, [x, D + .61, z], [x, D + 1.27, z], 6); }
     bogen(m.stahl, .022, [[cx, D + 1.23, cz], [cx, D + 1.36, cz], [cx + .05, D + 1.4, cz], [cx + .17, D + 1.4, cz]], 10); add(new THREE.BoxGeometry(.17, .012, .025), m.gruen, cx + .16, D + 1.47, cz, 0, 0, .3);
+    // Tank 1 als Gruppe, die anderen sieben sind Kopien davon
+    const eins = new THREE.Group(); S.children.slice(vorher).forEach(o => eins.add(o)); S.add(eins);
+    for (const x of tanks.slice(1)){ const k = eins.clone(); k.position.x = x - tanks[0]; S.add(k); }
+    // Hinterste Querleitung vorn: dicke Isolierung mit Blechmantel
+    rohr(m.stahl, .23, [35.8, 3.42, -3.7], [35.8, 3.42, 3.7], 20); for (let z = -3.3; z < 3.7; z += .95) add(new THREE.CylinderGeometry(.236, .236, .025, 20), m.beton, 35.8, 3.42, z, Math.PI / 2); for (const z of [-3.78, 3.78]) flansch(35.8, 3.42, z, .24, 'z');
   }
   // Reling und Poller
   const stab = new THREE.CylinderGeometry(.035, .035, 1, 5), anz = 38, inst = new THREE.InstancedMesh(stab, m.stahl, anz * 2), Q = new THREE.Matrix4();
