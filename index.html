@@ -359,6 +359,7 @@
     <p style="margin:6px 0 0"><b>Keine Werbung, kein Tracking, keine Analyse-Dienste, keine Cookies zu Werbezwecken.</b></p>
     <p style="margin:6px 0 0"><b>Abruf von Daten bei Dritten:</b> Damit Pegel, Karte und Strecke angezeigt werden, ruft dein Gerät direkt Daten bei den unten genannten Anbietern ab. Dabei wird technisch bedingt deine IP-Adresse an diese Anbieter übermittelt (Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an der Bereitstellung der App). Für die Suche nach Orten wird der eingegebene Ortsname an Nominatim (OpenStreetMap) gesendet; für die Streckenberechnung wird ein Kartenausschnitt bei Overpass-Servern angefragt. Falls PEGELONLINE den Pegel Basel-Rheinhalle nicht liefert, wird er bei Open Data Basel-Stadt (data.bs.ch) abgefragt. Für die Wetterwarnungen werden die Koordinaten fester Orte auf deiner Strecke (nicht dein GPS-Standort) und die Uhrzeit an Bright Sky (api.brightsky.dev) gesendet. Für die anderen Schiffe auf der Karte werden die Ecken des sichtbaren Kartenausschnitts über eine Zwischenstation bei Cloudflare (Cloudflare Inc., USA) an EuRIS (eurisportal.eu) gesendet; das lässt sich unter „Funktionen ein/aus“ abschalten. Es gelten die Datenschutzhinweise der jeweiligen Anbieter.</p>
     <p style="margin:6px 0 0"><b>Luftbild:</b> Wenn du auf der Karte das Luftbild einschaltest, werden die sichtbaren Kartenausschnitte bei den Vermessungsverwaltungen der Länder (Baden-Württemberg, Rheinland-Pfalz, Hessen, Nordrhein-Westfalen), bei PDOK (Niederlande), bei Digitaal Vlaanderen (Belgien) und bei EOX IT Services (Österreich) abgerufen. Digitaal Vlaanderen speichert dabei nach eigenen Angaben die IP-Adresse bis zu 90 Tage.</p>
+    <p style="margin:6px 0 0"><b>Uferlinien:</b> Damit dein Schiff auf der Karte nicht an Land steht, lädt dein Gerät die Uferlinien rund um deinen Standort von OpenFreeMap (openfreemap.org). OpenFreeMap sieht dabei deine IP-Adresse und den Kartenausschnitt (etwa 9 × 9 km), nicht deinen genauen Standort.</p>
     <p style="margin:6px 0 0"><b>3D-Ansicht:</b> Wenn du die 3D-Ansicht einschaltest, lädt dein Gerät das Kartenprogramm MapLibre und das 3D-Programm three.js von unpkg.com, Kartendaten von OpenFreeMap (openfreemap.org) und Höhendaten von Amazon Web Services (s3.amazonaws.com) für den sichtbaren Ausschnitt. Das Wetter für Himmel und Dunst kommt dann vom Deutschen Wetterdienst über Bright Sky (brightsky.dev). Die Seezeichen am Ufer stammen von OpenStreetMap und sind fest in der App gespeichert.</p>
     <p style="margin:6px 0 0"><b>Hosting:</b> Die App wird über GitHub Pages (GitHub Inc., USA) bereitgestellt. GitHub kann beim Aufruf Zugriffsdaten wie die IP-Adresse verarbeiten. Siehe die Datenschutzerklärung von GitHub.</p>
     <p style="margin:6px 0 0"><b>Deine Rechte:</b> Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z.&nbsp;B. Die Landesbeauftragte für den Datenschutz Niedersachsen). Anfragen an die E-Mail im Impressum.</p>
@@ -805,7 +806,7 @@ function schiffMass(k){ const v = schiff && parseFloat(String(schiff[k] || '').r
 const ORTE = [
   // strecke:true = kein echter Rhein-km, sondern Strecken-km (Dordrecht km 977 + ca. 85 km über Volkerak/Schelde-Rijn + ca. 8 km im Hafen) – Schätzwert, mit echter Fahrt abgleichen
   {name:'Antwerpen – Noord Natie, Liegeplatz 253', km:1070, strecke:true, zweig:'antwerpen', adresse:'Blauwe Weg 44, 2030 Antwerpen', lat0:51.2700, lon0:4.3800},   // lat0/lon0 = ungefähr Hafen Antwerpen, genaue Lage Liegeplatz 253 prüfen
-  {name:'Dormagen Chempark (ca. km 710)',  km:710.0, lat0:51.0880, lon0:6.8520},   // ungefähr, genaue Anlegestelle prüfen
+  {name:'Dormagen Chempark, Tankerbrücke 1 (km 710,4)', km:710.4, lat:51.07719, lon:6.85308, liegeplatz:true},   // Ladestelle, Lage laut AIS vom 26.12.2026
   {name:'Krefeld-Uerdingen (ca. km 765)',  km:765.0, lat0:51.3550, lon0:6.6680},   // ungefähr, genaue Anlegestelle prüfen
   {name:'Rheinfelden (Hochrhein)',         km:149.1, lat0:47.5590, lon0:7.7940},   // ungefähr
   {name:'Basel Rheinhafen Kleinhüningen',  km:168.0, lat0:47.5880, lon0:7.5920},   // ungefähr
@@ -1238,6 +1239,8 @@ Object.assign(UEBERSETZUNG_PL, {
   "Flusssohle ausgeblendet": "Dno rzeki wyłączone",
   "Amtliche Karte (Inland ENC) eingeblendet – zu sehen in der 2D-Karte": "Mapa urzędowa (Inland ENC) włączona – widoczna w mapie 2D",
   "Flusssohle:": "Dno rzeki:",
+  "Uferlinien:": "Linie brzegowe:",
+  "Damit dein Schiff auf der Karte nicht an Land steht, lädt dein Gerät die Uferlinien rund um deinen Standort von OpenFreeMap (openfreemap.org). OpenFreeMap sieht dabei deine IP-Adresse und den Kartenausschnitt (etwa 9 × 9 km), nicht deinen genauen Standort.": "Aby statek nie był pokazywany na lądzie, urządzenie pobiera linie brzegowe wokół Twojej pozycji z OpenFreeMap (openfreemap.org). OpenFreeMap widzi przy tym Twój adres IP i fragment mapy (około 9 × 9 km), a nie dokładną pozycję.",
   "Fahrlinien:": "Linie jazdy:",
   "Die App zeichnet gefahrene Wege auf und speichert sie auf deinem Gerät. Ist der Hinweis dazu bestätigt, werden fertige Fahrten an einen Speicher bei Cloudflare (Cloudflare Inc., USA) gesendet: Weg, Fahrtrichtung, Wasserstand und der eingetippte Tiefgang, kein Name und keine weitere Angabe zum Schiff. Die Eingangszeit wird nach 2 Tagen gelöscht. Die gesendeten Wege werden auf die Geräte aller Nutzer geladen, ohne Zeiten und ohne Hinweis, von wem sie stammen. Zweck sind gemeinsame Fahrlinien für alle Nutzer (Art. 6 Abs. 1 lit. f DSGVO). Widerspruch und Löschung: E-Mail an die Adresse im Impressum; nenne dabei Strecke und Tag der Fahrt, weil Fahrten sonst keiner Person zuzuordnen sind.": "Aplikacja zapisuje przebyte trasy na twoim urządzeniu. Po potwierdzeniu informacji zakończone rejsy są wysyłane do pamięci w Cloudflare (Cloudflare Inc., USA): trasa, kierunek, stan wody i wpisane zanurzenie, bez nazwy i bez innych danych statku. Czas odbioru jest usuwany po 2 dniach. Wysłane trasy są pobierane na urządzenia wszystkich użytkowników, bez godzin i bez informacji, od kogo pochodzą. Celem są wspólne linie jazdy dla wszystkich użytkowników (art. 6 ust. 1 lit. f RODO). Sprzeciw i usunięcie: e-mail na adres w nocie prawnej; podaj odcinek i dzień rejsu, bo inaczej rejsów nie można przypisać do osoby.",
   "GPS nicht erlaubt. In den Handy-Einstellungen bei der App den genauen Standort erlauben, dann hier tippen.": "GPS nie jest dozwolony. W ustawieniach telefonu zezwól aplikacji na dokładną lokalizację, potem dotknij tutaj.",
@@ -2037,7 +2040,7 @@ async function ortLage(id){
       if (p) return {lat: p.lat, lon: p.lon, km: hafenKm(o, p.lat, p.lon)};
       return o.km != null ? lageZuKm(o.km) : null;
     }
-    if (o.lat != null) return {lat: o.lat, lon: o.lon, km: o.km};
+    if (o.lat != null) return {lat: o.lat, lon: o.lon, km: o.km, liegeplatz: !!o.liegeplatz};
     if (o.km != null){ const l = lageZuKm(o.km); if (l.lat == null && o.lat0 != null){ l.lat = o.lat0; l.lon = o.lon0; } return l; }
     if (o.adresse){ const p = await sucheAdresse(o.adresse); return p ? {lat: p.lat, lon: p.lon, km: null} : null; }
     return null;
@@ -2239,7 +2242,7 @@ async function berechneFahrt(){
   bereiteKanalAnsagen();
   nfbZusammenfassung = true; zeigeNfB(); if (!nfbDaten) holeNfB(true); else sageNfBZusammenfassung();
 
-  fahrtZiel = {lage: b, name: ortName('r_nach'), tal: ri === 'Tal', km: kB, zweig};
+  fahrtZiel = {lage: b, name: ortName('r_nach'), tal: ri === 'Tal', km: kB, zweig, liegeplatz: !!b.liegeplatz};
   fahrtWieder = null; merkeFahrt(a, b);
   // Restweg unterwegs: einmal alle Wege zum Ziel ausrechnen (stimmt auch aus Hafenbecken heraus)
   if (netz && netz.routenM && b.lat != null){ const kz = naechsterKnoten(b.lat, b.lon); if (kz.d <= NETZ_MAX_ABSTAND){ fahrtZiel.netzDist = dijkstra(kz.i); fahrtZiel.zd = kz.d; fahrtZiel.v = netzVersion; } }
@@ -2516,7 +2519,11 @@ $('erfstandard').onclick = ()=>{ erfahrung = Object.assign({}, ERFAHRUNG_STANDAR
 
 
 // ----- Knopf „Aktuelle Position als Start“: holt einmal GPS, auch ohne „Start“ -----
-function uebernimmPosition(c){
+async function uebernimmPosition(c){
+  if (netz){   // auch hier nie an Land
+    await Promise.race([waLaden(c.latitude, c.longitude), new Promise(r => setTimeout(r, 4000))]);
+    const w = lgAnker || aufsWasser(c.latitude, c.longitude); if (w) c = {latitude: w.la, longitude: w.lo, accuracy: c.accuracy};
+  }
   letztePos = c;
   aktKm = rheinKm(c.latitude, c.longitude);
   if (netz) aktRoutenKm = routenKm(c.latitude, c.longitude);
@@ -4432,8 +4439,8 @@ function zeichneOrte(){
       .addTo(ortSchicht);
   });
 }
-function karteStandort(la, lo, genau, tempo, gpsKurs){
-  dreiStandort(la, lo, tempo, gpsKurs, genau);
+function karteStandort(la, lo, genau, tempo, gpsKurs, fern){   // fern = weit weg vom Fahrwasser: kein Schiff an Land zeichnen
+  if (!fern) dreiStandort(la, lo, tempo, gpsKurs, genau);
   if (!karte) return;
   if (!posMarker){
     posKreis = L.circle([la, lo], {radius: genau || 20, color: '#4aa3ff', weight: 1, fillOpacity: 0.15}).addTo(karte);
@@ -4625,7 +4632,7 @@ function merkeFahrt(von, nach){
   if (!funkStrecke || !fahrtZiel){ vergissFahrt(); return; }
   fahrtGemerkt = Date.now();
   const l = o => ({lat: o.lat ?? null, lon: o.lon ?? null, km: o.km ?? null});
-  ls.set('fahrt', {zeit: fahrtGemerkt, strecke: funkStrecke, von: l(von), nach: l(nach), ziel: {name: fahrtZiel.name, tal: fahrtZiel.tal, km: fahrtZiel.km, zweig: fahrtZiel.zweig}});
+  ls.set('fahrt', {zeit: fahrtGemerkt, strecke: funkStrecke, von: l(von), nach: l(nach), ziel: {name: fahrtZiel.name, tal: fahrtZiel.tal, km: fahrtZiel.km, zweig: fahrtZiel.zweig, liegeplatz: fahrtZiel.liegeplatz}});
 }
 function vergissFahrt(){ try { localStorage.removeItem('fahrt'); } catch(e) {} }
 function holeFahrt(){
@@ -4633,6 +4640,8 @@ function holeFahrt(){
   if (!f || !f.strecke || !f.ziel || !f.nach || funkStrecke) return;
   if (!(Date.now() - f.zeit < FAHRT_GILT_MS)){ vergissFahrt(); return; }
   funkStrecke = f.strecke; nfbStrecke = {...f.strecke};
+  const neuerPlatz = /^Dormagen Chempark$/.test(f.ziel.name) && ORTE.find(o => o.liegeplatz && o.name.startsWith('Dormagen'));   // vor dem 26.12.2026 gerechnet: alte, ungefähre Lage
+  if (neuerPlatz){ f.nach = {lat: neuerPlatz.lat, lon: neuerPlatz.lon, km: neuerPlatz.km}; f.ziel = {...f.ziel, name: neuerPlatz.name.split(' (')[0], km: neuerPlatz.km, liegeplatz: true}; ls.set('fahrt', f); }
   fahrtZiel = {...f.ziel, lage: f.nach};
   fahrtWieder = {pos: null}; fahrtGemerkt = f.zeit;
   zeigeFunk(); bereiteKanalAnsagen(); zeigeNfB();
@@ -4688,6 +4697,7 @@ function restStrecke(){
 }
 function etaText(){
   if (!fahrtZiel) return '';
+  if (fahrtZiel.erreicht) return '🏁 ' + esc(fahrtZiel.name) + ' erreicht';
   const rest = restStrecke();
   if (rest == null) return '🏁 Ankunft ' + esc(fahrtZiel.name) + ': Position wird gesucht…';
   if (rest < 0.3) return '🏁 ' + esc(fahrtZiel.name) + ' erreicht';
@@ -4824,6 +4834,199 @@ function gpsGlaetten(la, lo, gen, t){
   return gpsFilter;
 }
 
+// ----- Schiff bleibt auf dem Wasser und liegt still, bis es eindeutig fährt -----
+// Ufer aus den Kartenkacheln von OpenFreeMap: je Kachel ein Raster mit 256 x 256 Feldern (etwa 12 m). Es zählt nur Wasser, das mit der
+// Fahrwasser-Linie zusammenhängt (keine Baggerseen). Einmal geladene Kacheln bleiben auf dem Gerät, ohne Daten gilt die Fahrwasser-Linie.
+const WA_Z = 13, WA_N = 256, WA_TAGE = 60, WA_OHNE_M = 60, WA_ZIEL_M = 600;
+let waBank = null, waVorlage = null, waFenster = null, waLaedt = null, waSperre = 0;
+const waKacheln = new Map();   // "x,y" -> Uint8Array (1 = Wasser)
+function waFeld(la, lo){
+  const n = 2 ** WA_Z * WA_N;
+  return [(lo + 180) / 360 * n, (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n];
+}
+function waLage(x, y){
+  const n = 2 ** WA_Z * WA_N;
+  return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180];
+}
+function waLesen(buf){   // Vektorkachel: nur die Ebene „water“ lesen und als Raster zeichnen
+  const d = new Uint8Array(buf), bild = new Uint8Array(WA_N * WA_N), text = new TextDecoder();
+  const zahl = z => { let w = 0, f = 1, b; do { b = d[z.i++]; w += (b & 127) * f; f *= 128; } while (b > 127); return w; };
+  const felder = (von, bis, fn) => { const z = {i: von}; while (z.i < bis){ const k = zahl(z), art = k & 7; let a = z.i, w = 0;
+    if (art === 0) w = zahl(z); else if (art === 2){ w = zahl(z); a = z.i; z.i += w; } else if (art === 5) z.i += 4; else if (art === 1) z.i += 8; else throw new Error('Kachel');
+    fn(k >> 3, a, w); } };
+  felder(0, d.length, (nr, a, l) => {
+    if (nr !== 3) return;
+    let name = '', weite = 4096; const teile = [];
+    felder(a, a + l, (n, b, w) => { if (n === 1) name = text.decode(d.subarray(b, b + w)); else if (n === 5) weite = w; else if (n === 2) teile.push([b, b + w]); });
+    if (name !== 'water') return;
+    const e = weite / WA_N;
+    for (const [von, bis] of teile){
+      let art = 0, geo = null;
+      felder(von, bis, (n, b, w) => { if (n === 3) art = w; else if (n === 4) geo = [b, b + w]; });
+      if (art !== 3 || !geo) continue;
+      const z = {i: geo[0]}, kanten = []; let x = 0, y = 0, x0 = 0, y0 = 0;
+      const versatz = () => { const v = zahl(z); return v % 2 ? -(v + 1) / 2 : v / 2; };
+      while (z.i < geo[1]){
+        const c = zahl(z), was = c & 7;
+        if (was === 7){ if (y !== y0) kanten.push([x, y, x0, y0]); continue; }
+        for (let k = c >> 3; k > 0; k--){
+          const nx = x + versatz(), ny = y + versatz();
+          if (was === 1){ x0 = nx; y0 = ny; } else if (ny !== y) kanten.push([x, y, nx, ny]);
+          x = nx; y = ny;
+        }
+      }
+      const zeilen = Array.from({length: WA_N}, () => []);
+      for (const [ax, ay, bx, by] of kanten){
+        const oben = Math.max(0, Math.ceil(Math.min(ay, by) / e - 0.5)), unten = Math.min(WA_N - 1, Math.ceil(Math.max(ay, by) / e - 0.5) - 1);
+        for (let q = oben; q <= unten; q++) zeilen[q].push(ax + ((q + 0.5) * e - ay) / (by - ay) * (bx - ax));
+      }
+      zeilen.forEach((xs, q) => { xs.sort((m, n) => m - n);
+        for (let j = 0; j + 1 < xs.length; j += 2) for (let c = Math.max(0, Math.ceil(xs[j] / e - 0.5)); c < WA_N && (c + 0.5) * e < xs[j + 1]; c++) bild[q * WA_N + c] = 1; });
+    }
+  });
+  return bild;
+}
+function waTun(art, fn){
+  if (!waBank) waBank = new Promise((ok, nein) => { const a = indexedDB.open('wasser', 1); a.onupgradeneeded = () => a.result.createObjectStore('kacheln', {keyPath: 'k'}); a.onsuccess = () => ok(a.result); a.onerror = () => { waBank = null; nein(a.error); }; });
+  return waBank.then(b => new Promise((ok, nein) => { const t = b.transaction('kacheln', art), q = fn(t.objectStore('kacheln')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => nein(t.error); }));
+}
+async function waKachel(x, y){
+  const k = x + ',' + y; if (waKacheln.has(k)) return;
+  let alt = null; try { alt = await waTun('readonly', l => l.get(k)); } catch(e) {}
+  if (alt && Date.now() - alt.zeit < WA_TAGE * 864e5){ waKacheln.set(k, alt.b); return; }
+  try {
+    if (!waVorlage){ const r = await fetch('https://tiles.openfreemap.org/planet'); if (!r.ok) throw new Error(r.status); waVorlage = (await r.json()).tiles[0]; }
+    const r = await fetch(waVorlage.replace('{z}', WA_Z).replace('{x}', x).replace('{y}', y));
+    if (!r.ok){ waVorlage = null; throw new Error(r.status); }
+    const b = waLesen(await r.arrayBuffer());
+    waKacheln.set(k, b); waTun('readwrite', l => l.put({k, b, zeit: Date.now()})).catch(() => {});
+  } catch(e) { if (alt) waKacheln.set(k, alt.b); else throw e; }
+}
+function waLaden(la, lo){   // 3 x 3 Kacheln um die Stelle, danach alles streichen, was nicht am Fahrwasser hängt
+  const [fx, fy] = waFeld(la, lo), x = Math.floor(fx / WA_N), y = Math.floor(fy / WA_N), k = x + ',' + y + ',' + netzVersion;
+  if (!netz || (waFenster && waFenster.k === k)) return Promise.resolve();
+  if (waLaedt) return waLaedt;
+  if (Date.now() < waSperre) return Promise.resolve();
+  waLaedt = (async () => {
+    try {
+      const liste = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) liste.push([x + i, y + j]);
+      await Promise.all(liste.map(q => waKachel(q[0], q[1])));
+      const B = 3 * WA_N, x0 = (x - 1) * WA_N, y0 = (y - 1) * WA_N, roh = new Uint8Array(B * B), gut = new Uint8Array(B * B), stapel = [];
+      for (const [i, j] of liste){ const b = waKacheln.get(i + ',' + j); for (let q = 0; q < WA_N; q++) roh.set(b.subarray(q * WA_N, (q + 1) * WA_N), ((j - y + 1) * WA_N + q) * B + (i - x + 1) * WA_N); }
+      const saat = (a, b) => { a = Math.floor(a); b = Math.floor(b); if (a >= 0 && b >= 0 && a < B && b < B && roh[b * B + a] && !gut[b * B + a]){ gut[b * B + a] = 1; stapel.push(b * B + a); } };
+      for (let i = 0; i < netz.lat.length; i++){
+        const p = waFeld(netz.lat[i], netz.lon[i]), px = p[0] - x0, py = p[1] - y0; if (px < -B || py < -B || px > 2 * B || py > 2 * B) continue;
+        for (let n = 0; n < netz.adj[i].length; n += 2){
+          const v = netz.adj[i][n]; if (v < i) continue;
+          const q = waFeld(netz.lat[v], netz.lon[v]), qx = q[0] - x0, qy = q[1] - y0, m = Math.max(1, Math.ceil(Math.hypot(qx - px, qy - py)));
+          for (let t = 0; t <= m; t++) saat(px + (qx - px) * t / m, py + (qy - py) * t / m);
+        }
+      }
+      while (stapel.length){ const c = stapel.pop(), a = c % B;
+        for (const n of [a ? c - 1 : -1, a < B - 1 ? c + 1 : -1, c - B, c + B]) if (n >= 0 && n < B * B && roh[n] && !gut[n]){ gut[n] = 1; stapel.push(n); } }
+      if (gut.some(v => v)) waFenster = {k, x0, y0, B, gut}; else waSperre = Date.now() + 60000;
+      if (waKacheln.size > 60) waKacheln.clear();
+    } catch(e) { waSperre = Date.now() + 60000; }   // kein Netz: in einer Minute wieder
+    waLaedt = null;
+  })();
+  return waLaedt;
+}
+function waLinie(la, lo){   // nächste Stelle auf der Fahrwasser-Linie
+  const k = naechsterKnoten(la, lo), mLo = 111320 * Math.cos(la * Math.PI / 180);
+  let best = {la: netz.lat[k.i], lo: netz.lon[k.i], d: k.d};
+  const nah = new Set([k.i]); for (let r = 0; r < 2; r++) for (const i of [...nah]) for (let n = 0; n < netz.adj[i].length; n += 2) nah.add(netz.adj[i][n]);
+  for (const i of nah) for (let n = 0; n < netz.adj[i].length; n += 2){
+    const v = netz.adj[i][n], ax = (netz.lon[i] - lo) * mLo, ay = (netz.lat[i] - la) * 111195, dx = (netz.lon[v] - netz.lon[i]) * mLo, dy = (netz.lat[v] - netz.lat[i]) * 111195;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))), x = ax + t * dx, y = ay + t * dy, d = Math.hypot(x, y);
+    if (d < best.d) best = {la: la + y / 111195, lo: lo + x / mLo, d};
+  }
+  return best;
+}
+// Nächste Stelle auf dem Wasser: {la, lo, d = Abstand in m, 0 = liegt schon im Wasser}. null = weit weg vom Fahrwasser oder Linie noch nicht geladen
+function aufsWasser(la, lo){
+  if (!netz) return null;
+  const l = waLinie(la, lo); if (l.d > NETZ_MAX_ABSTAND) return null;
+  waLaden(la, lo);
+  const w = waFenster, f = waFeld(la, lo);
+  if (w){
+    const px = f[0] - w.x0, py = f[1] - w.y0, cx = Math.floor(px), cy = Math.floor(py);
+    if (cx >= 0 && cy >= 0 && cx < w.B && cy < w.B){
+      if (w.gut[cy * w.B + cx]) return {la, lo, d: 0};
+      let b = Infinity, bx = 0, by = 0;
+      for (let y = 0; y < w.B; y++){ const dy = y + 0.5 - py; if (dy * dy >= b) continue; for (let x = 0; x < w.B; x++) if (w.gut[y * w.B + x]){ const dx = x + 0.5 - px, d = dx * dx + dy * dy; if (d < b){ b = d; bx = x; by = y; } } }
+      const q = waLage(w.x0 + bx + 0.5, w.y0 + by + 0.5);
+      return {la: q[0], lo: q[1], d: distanz(la, lo, q[0], q[1])};
+    }
+  }
+  if (ORTE.some(o => o.liegeplatz && distanz(la, lo, o.lat, o.lon) < 40)) return {la, lo, d: 0};
+  if (l.d <= WA_OHNE_M) return {la, lo, d: 0};   // Ufer nicht bekannt: höchstens 60 m neben der Linie
+  const t = WA_OHNE_M / l.d;
+  return {la: l.la + (la - l.la) * t, lo: l.lo + (lo - l.lo) * t, d: l.d - WA_OHNE_M};
+}
+// Liegen und Fahren unterscheiden: Fahren heißt, die Punkte der letzten 90 s gehen klar in eine Richtung und liegen auf dem Wasser.
+const LG_FENSTER_MS = 90000, LG_WEG_M = 60, LG_KRIECH_M = 150;
+let lgPunkte = [], lgAnker = null, lgStehtSeit = null, lgWegSeit = null, lgStopp = null;   // lgStopp = letzte Stelle in Fahrt
+let lgTempoDa = !!ls.get('gps_tempo');   // dieses Handy liefert in Fahrt ein Tempo; fehlt es, ist der Punkt nur grob geortet
+function lgNeu(){ lgPunkte = []; lgAnker = null; lgStehtSeit = null; lgWegSeit = null; lgStopp = null; }
+function lgMitte(liste){ const m = f => { const a = liste.map(f).sort((x, y) => x - y); return a[a.length >> 1]; }; return [m(p => p.la), m(p => p.lo)]; }
+function lgFaehrt(){
+  const P = lgPunkte, ende = P[P.length - 1].t, kaesten = [];
+  for (const p of P){ const k = Math.floor((ende - p.t) / 15000); (kaesten[k] = kaesten[k] || []).push(p); }
+  const o = kaesten.filter(Boolean).map(lgMitte); if (o.length < 3) return null;   // noch zu kurz gemessen
+  let weg = 0; for (let i = 1; i < o.length; i++) weg += distanz(o[i - 1][0], o[i - 1][1], o[i][0], o[i][1]);
+  const netto = distanz(o[0][0], o[0][1], o[o.length - 1][0], o[o.length - 1][1]), gerade = weg ? netto / weg : 0;
+  const nass = P.filter(p => p.d <= 25).length / P.length, v = P.map(p => p.v).filter(x => x != null).sort((a, b) => a - b);
+  const satellit = v.length < P.length / 3 ? !lgTempoDa : v[v.length >> 1] >= 0.4;   // Tempo direkt vom GPS, im Stand nahe 0, auch wenn die Position wandert
+  const genau = P.filter(p => p.gen <= 30).length >= P.length / 2, dauer = (ende - P[0].t) / 1000;
+  return netto >= 35 && gerade >= 0.7 && nass >= 0.7 && satellit && genau && netto / dauer < 9;   // über 32 km/h fährt kein Frachtschiff
+}
+function lgLiegeplatz(a){   // am Ziel mit genau bekannter Lage: dort festmachen
+  const z = fahrtZiel && fahrtZiel.lage; if (!z || !fahrtZiel.liegeplatz || distanz(a.la, a.lo, z.lat, z.lon) > WA_ZIEL_M) return;
+  a.la = z.lat; a.lo = z.lon; a.gen = 0;
+}
+function lgAnkern(la, lo, gen){
+  const w = aufsWasser(la, lo) || {la, lo}; lgAnker = {la: w.la, lo: w.lo, gen, v: waFenster && waFenster.k}; lgWegSeit = null; lgLiegeplatz(lgAnker);
+}
+// Aufruf bei jedem angenommenen GPS-Punkt -> {la, lo, steht, nass}
+function lgOrt(roh, glatt, gen, t){
+  const w = aufsWasser(roh.latitude, roh.longitude);
+  if (!w) { lgNeu(); return {la: glatt.la, lo: glatt.lo, steht: false, nass: false, fern: !!netz}; }
+  if (lgPunkte.length && t - lgPunkte[lgPunkte.length - 1].t > 120000) lgNeu();   // lange kein GPS: neu messen
+  lgPunkte.push({la: roh.latitude, lo: roh.longitude, t, d: w.d, v: roh.speed, gen});
+  while (t - lgPunkte[0].t > LG_FENSTER_MS) lgPunkte.shift();
+  if (!lgTempoDa && lgPunkte.filter(p => p.v >= 1.5).length >= 10){ lgTempoDa = true; ls.set('gps_tempo', true); }
+  const f = lgFaehrt();
+  if (lgAnker){
+    const [ma, mo] = lgMitte(lgPunkte.slice(-Math.max(3, lgPunkte.length >> 2))), weit = distanz(lgAnker.la, lgAnker.lo, ma, mo), nass = lgPunkte.filter(p => p.d <= 25).length >= 0.7 * lgPunkte.length;
+    if (weit > LG_KRIECH_M + 2 * gen && nass) lgWegSeit = lgWegSeit || t; else lgWegSeit = null;   // 10 Minuten woanders auf dem Wasser: sehr langsam verholt oder GPS ohne Tempo
+    if ((f && weit >= Math.max(LG_WEG_M, 3 * gen)) || (lgWegSeit && t - lgWegSeit > 600000)){ lgAnker = null; lgStehtSeit = null; lgWegSeit = null; }
+    else {
+      if (w.d === 0 && gen < lgAnker.gen / 2) lgAnkern(roh.latitude, roh.longitude, gen);   // erster Punkt war grob
+      else if (waFenster && lgAnker.v !== waFenster.k){ const q = aufsWasser(lgAnker.la, lgAnker.lo); if (q && lgAnker.gen){ lgAnker.la = q.la; lgAnker.lo = q.lo; } lgAnker.v = waFenster.k; }   // Ufer jetzt genauer bekannt
+      lgLiegeplatz(lgAnker);
+    }
+  } else if (f === false){
+    lgStehtSeit = lgStehtSeit || t;
+    if (t - lgStehtSeit >= 45000){
+      let [ma, mo] = lgMitte(lgPunkte);
+      if (lgStopp && distanz(lgStopp.la, lgStopp.lo, ma, mo) > 150){ ma = lgStopp.la; mo = lgStopp.lo; }   // GPS ist beim Anhalten weggewandert
+      lgAnkern(ma, mo, gen);
+    }
+  } else if (f) lgStehtSeit = null;
+  if (lgAnker) return {la: lgAnker.la, lo: lgAnker.lo, steht: true, nass: true};
+  if (f === false && lgStopp && distanz(lgStopp.la, lgStopp.lo, glatt.la, glatt.lo) > 150) return {la: lgStopp.la, lo: lgStopp.lo, steht: true, nass: true};
+  const g = aufsWasser(glatt.la, glatt.lo) || w;
+  if (f) lgStopp = {la: g.la, lo: g.lo};
+  return {la: g.la, lo: g.lo, steht: false, nass: w.d <= 25};
+}
+// Festgemacht am Ziel: Reise ist zu Ende, die Fahrt für die Fahrlinie wird abgeschlossen
+function lgAnkunft(steht){
+  if (!fahrtZiel) return;
+  const rest = restStrecke();
+  if (!fahrtZiel.erreicht && steht && rest != null && rest < 0.3){ fahrtZiel.erreicht = true; vergissFahrt(); flAbschliessen(); }
+  else if (fahrtZiel.erreicht && !steht && rest > 1){ fahrtZiel = null; }   // wieder unterwegs, die alte Ankunft gilt nicht mehr
+}
+
 // ----- Hinweise per GPS -----
 const erledigt = new Set();
 let letztePos = null;
@@ -4868,9 +5071,10 @@ function pruefe(pos){
   gpsVerworfen = 0; gpsGutZeit = Date.now();
   gpsGut = {la: roh.latitude, lo: roh.longitude, gen: accuracy, t: pos.timestamp};
   const glatt = gpsGlaetten(roh.latitude, roh.longitude, accuracy, pos.timestamp);
-  const la = glatt.la, lo = glatt.lo;
-  letztePos = {latitude: la, longitude: lo, accuracy, speed: roh.speed, heading: roh.heading};
-  karteStandort(la, lo, accuracy, roh.speed, roh.heading);
+  const ort = lgOrt(roh, glatt, accuracy, pos.timestamp), la = ort.la, lo = ort.lo;   // nie an Land, liegt still bis zur Abfahrt
+  const tempoGps = ort.steht ? 0 : roh.speed, kursGps = ort.steht ? null : roh.heading;
+  letztePos = {latitude: la, longitude: lo, accuracy, speed: tempoGps, heading: kursGps};
+  karteStandort(la, lo, accuracy, tempoGps, kursGps, ort.fern);
 
   // Alarm bei Annäherung an einen Hinweis-Punkt
   PUNKTE.forEach((p,i)=>{
@@ -4898,6 +5102,7 @@ function pruefe(pos){
     else tempoGlatt += (1 - Math.exp(-(t - tempoGlattT) / 30000)) * (median - tempoGlatt);
     tempoGlattT = t;
     aktuelleKmh = tempoGlatt < 1 ? 0 : tempoGlatt;
+    if (ort.steht) aktuelleKmh = tempoGlatt = 0;
     tempoVerlauf.push({t, v: aktuelleKmh}); while (tempoVerlauf.length && t - tempoVerlauf[0].t > 600000) tempoVerlauf.shift();
   }
 
@@ -4913,7 +5118,8 @@ function pruefe(pos){
     if (fahrtZiel && fahrtZiel.tal != null) richtung = fahrtZiel.tal ? 'Tal' : 'Berg';   // Fahrt berechnet: Richtung steht fest
     else if (aktuelleKmh >= 2){ if (aenderung > 0.15) richtung = 'Tal'; else if (aenderung < -0.15) richtung = 'Berg'; }
   }
-  try { flPunkt(la, lo, accuracy, pos.timestamp); } catch(e) {}
+  try { lgAnkunft(ort.steht); } catch(e) {}
+  try { flPunkt(la, lo, ort.nass && !ort.steht ? accuracy : 999, pos.timestamp); } catch(e) {}   // nur auf dem Wasser und in Fahrt
   pruefeHindernis(); pruefeKanalwechsel(); pruefeRisiko(); pruefeBegegnung(); pruefeNfBVoraus();
   aktualisiereFahrpanel();
   $('kmanzeige').textContent = aktKm != null
