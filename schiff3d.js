@@ -566,15 +566,30 @@ function baueWasser(THREE){
     uniforms: {spiegel: {value: null}, aufl: {value: new THREE.Vector2(1, 1)}, auge: {value: new THREE.Vector3(0, 50, 0)}, sonne: {value: new THREE.Vector3(0, 1, 0)}, weg: {value: 0}, uhr: {value: 0}, hell: {value: 1}, staerke: {value: 1}, weite: {value: 24}, klar: {value: 1}, wind: {value: 1}},
     vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `precision highp float; varying vec3 p; uniform sampler2D spiegel; uniform vec2 aufl; uniform vec3 auge, sonne; uniform float weg, uhr, hell, staerke, weite, klar, wind;   // klar: 1 = Sonne, 0 = ganz bedeckt; wind: Wellenhöhe
+      float wurf(vec2 a){ vec3 b = fract(vec3(a.xyx) * 0.1031); b += dot(b, b.yzx + 33.33); return fract((b.x + b.y) * b.z); }
+      vec3 huegel(vec2 a){   // Zufallshügel: Höhe und Neigung
+        vec2 i = floor(a), f = fract(a), u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0), du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+        float A = wurf(i), B = wurf(i + vec2(1.0, 0.0)), C = wurf(i + vec2(0.0, 1.0)), D = wurf(i + vec2(1.0, 1.0)), m = A - B - C + D;
+        return vec3(A + (B - A) * u.x + (C - A) * u.y + m * u.x * u.y, du * vec2(B - A + m * u.y, C - A + m * u.x)); }
       void main(){
         float ab = length(max(abs(p.xz) - vec2(50.0, 5.0), 0.0)), rand = 1.0 - smoothstep(weite * 0.3, weite, ab);
         if (rand * staerke < 0.004) discard;
         vec2 q = vec2(p.x + weg, p.z), n = vec2(0.0);
         float punkt = max(length(dFdx(p.xz)), length(dFdy(p.xz))), k = 0.45;
-        for (int i = 0; i < 14; i++){                   // 14 Wellenlängen (14 m bis 40 cm) übereinander; was kleiner als ein Bildpunkt ist, fällt weg
+        // Lange Wellen (14 bis 4 m) mit verbogenen Kämmen, darüber Kräuseln aus Zufallshügeln: so entsteht kein Gitter- oder Streifenmuster.
+        // Was kleiner als ein Bildpunkt ist, fällt weg.
+        vec3 z = huegel(mat2(0.80, 0.60, -0.60, 0.80) * q * 0.09 + uhr * vec2(0.03, 0.02)) * 2.0 - 1.0;
+        for (int i = 0; i < 5; i++){
           float f = float(i), w = 0.6 + 1.25 * sin(f * 2.4 + 0.7); vec2 d = vec2(cos(w), sin(w));
-          n += d * cos(dot(d, q) * k + uhr * sqrt(9.81 * k) + f * 4.1) * 0.034 * wind * (1.0 - smoothstep(0.8, 2.4, k * punkt));
+          n += d * cos(dot(d, q) * k + uhr * sqrt(9.81 * k) + f * 4.1 + z.x * (2.5 + f)) * 0.026 * wind * (1.0 + 0.6 * z.x * cos(f * 2.0)) * (1.0 - smoothstep(0.8, 2.4, k * punkt));
           k *= 1.32;
+        }
+        mat2 dreh = mat2(0.80, 0.60, -0.60, 0.80); vec2 g = q * 0.27; float mass = 0.27;
+        for (int i = 0; i < 5; i++){
+          g = dreh * g; float f = float(i); vec2 h = huegel(g + uhr * vec2(cos(f * 2.1), sin(f * 2.1)) * (0.18 + 0.12 * f) + f * 17.3).yz;
+          for (int j = 0; j < 5; j++) if (j <= i) h = h * dreh;   // Neigung zurück in Schiffsrichtung
+          n += h * 0.040 * wind * (1.0 - smoothstep(0.22, 0.6, mass * punkt));
+          g *= 1.87; mass *= 1.87;
         }
         vec3 N = normalize(vec3(-n.x, 1.0, -n.y)), V = normalize(auge - p), S = reflect(-V, N); S.y = abs(S.y);
         float F = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);

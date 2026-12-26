@@ -4000,6 +4000,11 @@ function farbeMischen(a, b, t){
   const A = h(a), B = h(b);
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
+// MapLibre merkt sich den fertig gezeichneten Boden. Ändert sich nur die Helligkeit, blieben sonst helle oder dunkle Flecken stehen.
+let dreiFarbStand = '';
+function dreiBodenNeu(){
+  try { const t = drei && drei.terrain && drei.terrain.tileManager; if (t && t.freeRtt){ t.freeRtt(); drei.triggerRepaint(); } } catch(e) {}
+}
 function dreiHimmel(){
   if (!drei || !drei.setSky || !drei.style || !drei.style._loaded) return;
   const phase = dreiTageszeit(), w = dreiWetter || {};
@@ -4044,6 +4049,7 @@ function dreiHimmel(){
     const [satt, kontrast] = sohleAn() ? [0, 0] : DREI_FARBE[phase];
     luft.forEach(l => { drei.setPaintProperty(l.id, 'raster-brightness-max', hell); drei.setPaintProperty(l.id, 'raster-saturation', satt * (1 - trueb)); drei.setPaintProperty(l.id, 'raster-contrast', kontrast); });
     drei.setPaintProperty('luft_grund', 'background-color', farbeMischen('#000000', '#5b6650', hell));
+    const farbStand = [hell, satt * (1 - trueb), kontrast].join(); if (farbStand !== dreiFarbStand){ dreiFarbStand = farbStand; [0, 400, 1000].forEach(ms => setTimeout(dreiBodenNeu, ms)); }   // die Farbe blendet kurz über, danach noch mal
     drei.getCanvas().style.filter = ''; dreiSchiffLicht = hell;
   } else {
     dreiSchiffLicht = 1;   // hier dunkelt der Filter das Schiff mit ab
