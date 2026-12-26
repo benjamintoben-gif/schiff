@@ -3830,12 +3830,14 @@ function dreiEbenen(){
 }
 // ----- Tankerbrücken am Chempark Dormagen (Lage aus OpenStreetMap, ODbL, Stand 26.12.2026) -----
 // flaeche = Plattform am Wasser, rohr = Rohrbrücke an Land, dalben = Stege mit Anlegekopf; haus: steht in der gezeichneten 3D-Karte schon als Gebäude
+// steiger = die Anlegeköpfe sind Schwimmsteiger zwischen zwei Führungspfählen, Treppe von der Plattform herunter (nach Fotos)
+// arme = schwarz-weiße Dalben und Verladearme an der Wasserkante (Ecke 2 bis 3 der Plattform), nach Foto vom 26.12.2026, Höhen geschätzt
 const TANKERBRUECKEN = [
-  {name: 'Tankerbrücke',
+  {name: 'Tankerbrücke', arme: true,
    flaeche: [[51.078381,6.851888],[51.078426,6.852089],[51.078154,6.852263],[51.078105,6.852062]],
    rohr: [[51.077541,6.850448],[51.078169,6.852084]],
    dalben: [[[51.078655,6.851673],[51.078714,6.851911]],[[51.078763,6.851881],[51.078662,6.851945]],[[51.077958,6.852089],[51.078019,6.852344]],[[51.078067,6.852314],[51.07797,6.852374]]]},
-  {name: 'Tankerbrücke 1',
+  {name: 'Tankerbrücke 1', arme: true, steiger: true,
    flaeche: [[51.076999,6.852896],[51.077045,6.853034],[51.076622,6.853386],[51.076556,6.853194],[51.076607,6.853154]],
    rohr: [[51.076533,6.851347],[51.076736,6.852306],[51.076904,6.853103]],
    dalben: [[[51.07718,6.852745],[51.077222,6.852876]],[[51.077269,6.852832],[51.077176,6.852916]],[[51.076449,6.853295],[51.076512,6.85349]],[[51.076558,6.853453],[51.076463,6.85353]]]},
@@ -3890,9 +3892,38 @@ function dreiTankerbruecken(){
       [-1.2, 0, 1.2].forEach(s => dazu(balken(a, b, 0.7, s), 7.2, 8, '#d9dee2'));
       for (let k = 0; k <= n; k++) pfahl(zwischen(a, b, k / n), 0.5, 6.6);
     }
-    t.dalben.forEach(([a, b]) => {
+    if (!t.steiger) t.dalben.forEach(([a, b]) => {
       dazu(balken(a, b, 1.4), 6, 6.6, '#aab4bc');
       pfahl(b, 0.8, 7.5); pfahl(a, 0.8, 6.5);
+    });
+  });
+  // Schräges Rohr aus kurzen Stücken: a, b = Lage, ha, hb = Höhe
+  const schraeg = (a, b, ha, hb, dick, farbe) => {
+    const n = Math.max(4, Math.ceil(Math.abs(hb - ha) / 0.4));
+    for (let i = 0; i < n; i++){ const u = ha + (hb - ha) * i / n, o = ha + (hb - ha) * (i + 1) / n;
+      dazu(balken(zwischen(a, b, i / n), zwischen(a, b, (i + 1) / n), dick), Math.min(u, o) - dick / 2, Math.max(u, o) + dick / 2, farbe); }
+  };
+  TANKERBRUECKEN.filter(t => t.steiger).forEach(t => [t.dalben[1], t.dalben[3]].forEach(([a, b]) => {
+    const l = laenge(a, b), mitte = zwischen(a, b, 0.5), ecke = t.flaeche.reduce((x, y) => laenge(x, mitte) < laenge(y, mitte) ? x : y);
+    dazu(balken(a, b, 3.5), 0, 0.9, '#3a4046');
+    pfahl(zwischen(a, b, -0.8 / l), 0.6, 9.5); pfahl(zwischen(a, b, 1 + 0.8 / l), 0.6, 9.5);
+    schraeg(ecke, mitte, 6.6, 1.1, 1, '#c3ccd4');
+  }));
+  TANKERBRUECKEN.filter(t => t.arme).forEach(t => {
+    const k1 = t.flaeche[1], k2 = t.flaeche[2], l = laenge(k1, k2);
+    // Punkt an der Wasserkante: q = Anteil der Kante, w = Meter zum Wasser hin (minus = auf die Plattform)
+    const ny = -(k2[1] - k1[1]) * mLo / l, nx = (k2[0] - k1[0]) * mLa / l, m = t.flaeche.reduce((s, p) => [s[0] + p[0] / t.flaeche.length, s[1] + p[1] / t.flaeche.length], [0, 0]);
+    const vz = ((m[0] - k1[0]) * mLa * ny + (m[1] - k1[1]) * mLo * nx) > 0 ? -1 : 1;
+    const kante = (q, w) => { const p = zwischen(k1, k2, q); return [p[0] + vz * w * ny / mLa, p[1] + vz * w * nx / mLo]; };
+    [0.02, 0.34, 0.66, 0.98].forEach(q => {
+      const e = 0.9 / l, d = balken(kante(q - e, 1), kante(q + e, 1), 1.8);
+      dazu(d, 0, 8.2, '#22262b'); dazu(d, 8.2, 10.5, '#f2f4f5');
+    });
+    [0.22, 0.5, 0.78].forEach(q => {   // Verladearm: Ständer, Ausleger zum Schiff, Rohr nach unten
+      const fuss = kante(q, -2), kopf = kante(q, 5.5);
+      dazu(balken(kante(q - 0.5 / l, -2), kante(q + 0.5 / l, -2), 1), 7, 14, '#d5d8d2');
+      schraeg(fuss, kopf, 13.5, 16.5, 0.6, '#d5d8d2');
+      schraeg(kopf, kante(q, 6.5), 16.5, 6, 0.4, '#d5d8d2');
     });
   });
   drei.addSource('tankerbruecken', {type: 'geojson', data: {type: 'FeatureCollection', features},
