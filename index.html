@@ -178,7 +178,7 @@
   </header>
   <button id="installieren" hidden class="gelb">📲 Als App installieren</button>
   <div class="kasten" id="fl_hinweis" hidden><h2>Fahrlinien gemeinsam verbessern</h2>
-    <p style="margin:0 0 8px">Die App zeichnet deine gefahrenen Wege auf und schickt sie an einen gemeinsamen Speicher, auch schon aufgezeichnete Fahrten. Daraus entstehen Fahrlinien für alle, die die App nutzen, und nach je 5 weiteren Fahrten werden sie besser, Berg und Tal getrennt. Gesendet werden Weg, Fahrtrichtung und Wasserstand, kein Name, kein Schiff und keine Uhrzeit. Mehr dazu unter Datenschutz.</p>
+    <p style="margin:0 0 8px">Die App zeichnet deine gefahrenen Wege auf und schickt sie an einen gemeinsamen Speicher, auch schon aufgezeichnete Fahrten. Daraus entstehen Fahrlinien für alle, die die App nutzen, und nach je 5 weiteren Fahrten werden sie besser, Berg und Tal getrennt. Dabei zählen Wasserstand und Tiefgang mit. Gesendet werden Weg, Fahrtrichtung, Wasserstand und der eingetippte Tiefgang, kein Name, kein Schiff und keine Uhrzeit. Mehr dazu unter Datenschutz.</p>
     <button id="fl_ok" class="haupt-knopf">Verstanden</button></div>
 
   <section class="bereich" data-bereich="karte">
@@ -354,7 +354,7 @@
     <h3 style="margin:14px 0 4px">Datenschutz</h3>
     <p style="margin:0"><b>Verantwortlicher:</b> siehe Impressum.</p>
     <p style="margin:6px 0 0"><b>Standort (GPS):</b> Der Standort wird nur auf deinem Gerät verwendet, um Kilometer, Hinweise und die Karte anzuzeigen. Er wird sonst nicht an mich gesendet. Ausnahme: gefahrene Wege für die Fahrlinien, siehe nächster Absatz. Du kannst die Standortfreigabe jederzeit in den Einstellungen deines Handys entziehen.</p>
-    <p style="margin:6px 0 0"><b>Fahrlinien:</b> Die App zeichnet gefahrene Wege auf und speichert sie auf deinem Gerät. Ist der Hinweis dazu bestätigt, werden fertige Fahrten an einen Speicher bei Cloudflare (Cloudflare Inc., USA) gesendet: Weg, Fahrtrichtung und Wasserstand, kein Name und keine Angabe zum Schiff. Die Eingangszeit wird nach 2 Tagen gelöscht. Die gesendeten Wege werden auf die Geräte aller Nutzer geladen, ohne Zeiten und ohne Hinweis, von wem sie stammen. Zweck sind gemeinsame Fahrlinien für alle Nutzer (Art. 6 Abs. 1 lit. f DSGVO). Widerspruch und Löschung: E-Mail an die Adresse im Impressum; nenne dabei Strecke und Tag der Fahrt, weil Fahrten sonst keiner Person zuzuordnen sind.</p>
+    <p style="margin:6px 0 0"><b>Fahrlinien:</b> Die App zeichnet gefahrene Wege auf und speichert sie auf deinem Gerät. Ist der Hinweis dazu bestätigt, werden fertige Fahrten an einen Speicher bei Cloudflare (Cloudflare Inc., USA) gesendet: Weg, Fahrtrichtung, Wasserstand und der eingetippte Tiefgang, kein Name und keine weitere Angabe zum Schiff. Die Eingangszeit wird nach 2 Tagen gelöscht. Die gesendeten Wege werden auf die Geräte aller Nutzer geladen, ohne Zeiten und ohne Hinweis, von wem sie stammen. Zweck sind gemeinsame Fahrlinien für alle Nutzer (Art. 6 Abs. 1 lit. f DSGVO). Widerspruch und Löschung: E-Mail an die Adresse im Impressum; nenne dabei Strecke und Tag der Fahrt, weil Fahrten sonst keiner Person zuzuordnen sind.</p>
     <p style="margin:6px 0 0"><b>Schiffsdaten und Einstellungen</b> (z.&nbsp;B. Schiffsname, Maße, ENI, MMSI, Erfahrungswerte, eigene Listen) werden nur im Speicher deines Browsers bzw. Handys abgelegt. Sie werden nicht an mich übertragen. Löschen: Browserdaten der Seite löschen oder die App deinstallieren.</p>
     <p style="margin:6px 0 0"><b>Keine Werbung, kein Tracking, keine Analyse-Dienste, keine Cookies zu Werbezwecken.</b></p>
     <p style="margin:6px 0 0"><b>Abruf von Daten bei Dritten:</b> Damit Pegel, Karte und Strecke angezeigt werden, ruft dein Gerät direkt Daten bei den unten genannten Anbietern ab. Dabei wird technisch bedingt deine IP-Adresse an diese Anbieter übermittelt (Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an der Bereitstellung der App). Für die Suche nach Orten wird der eingegebene Ortsname an Nominatim (OpenStreetMap) gesendet; für die Streckenberechnung wird ein Kartenausschnitt bei Overpass-Servern angefragt. Falls PEGELONLINE den Pegel Basel-Rheinhalle nicht liefert, wird er bei Open Data Basel-Stadt (data.bs.ch) abgefragt. Für die Wetterwarnungen werden die Koordinaten fester Orte auf deiner Strecke (nicht dein GPS-Standort) und die Uhrzeit an Bright Sky (api.brightsky.dev) gesendet. Für die anderen Schiffe auf der Karte werden die Ecken des sichtbaren Kartenausschnitts über eine Zwischenstation bei Cloudflare (Cloudflare Inc., USA) an EuRIS (eurisportal.eu) gesendet; das lässt sich unter „Funktionen ein/aus“ abschalten. Es gelten die Datenschutzhinweise der jeweiligen Anbieter.</p>
@@ -1239,7 +1239,7 @@ Object.assign(UEBERSETZUNG_PL, {
   "Amtliche Karte (Inland ENC) eingeblendet – zu sehen in der 2D-Karte": "Mapa urzędowa (Inland ENC) włączona – widoczna w mapie 2D",
   "Flusssohle:": "Dno rzeki:",
   "Fahrlinien:": "Linie jazdy:",
-  "Die App zeichnet gefahrene Wege auf und speichert sie auf deinem Gerät. Ist der Hinweis dazu bestätigt, werden fertige Fahrten an einen Speicher bei Cloudflare (Cloudflare Inc., USA) gesendet: Weg, Fahrtrichtung und Wasserstand, kein Name und keine Angabe zum Schiff. Die Eingangszeit wird nach 2 Tagen gelöscht. Die gesendeten Wege werden auf die Geräte aller Nutzer geladen, ohne Zeiten und ohne Hinweis, von wem sie stammen. Zweck sind gemeinsame Fahrlinien für alle Nutzer (Art. 6 Abs. 1 lit. f DSGVO). Widerspruch und Löschung: E-Mail an die Adresse im Impressum; nenne dabei Strecke und Tag der Fahrt, weil Fahrten sonst keiner Person zuzuordnen sind.": "Aplikacja zapisuje przebyte trasy na twoim urządzeniu. Po potwierdzeniu informacji zakończone rejsy są wysyłane do pamięci w Cloudflare (Cloudflare Inc., USA): trasa, kierunek i stan wody, bez nazwy i bez danych statku. Czas odbioru jest usuwany po 2 dniach. Wysłane trasy są pobierane na urządzenia wszystkich użytkowników, bez godzin i bez informacji, od kogo pochodzą. Celem są wspólne linie jazdy dla wszystkich użytkowników (art. 6 ust. 1 lit. f RODO). Sprzeciw i usunięcie: e-mail na adres w nocie prawnej; podaj odcinek i dzień rejsu, bo inaczej rejsów nie można przypisać do osoby.",
+  "Die App zeichnet gefahrene Wege auf und speichert sie auf deinem Gerät. Ist der Hinweis dazu bestätigt, werden fertige Fahrten an einen Speicher bei Cloudflare (Cloudflare Inc., USA) gesendet: Weg, Fahrtrichtung, Wasserstand und der eingetippte Tiefgang, kein Name und keine weitere Angabe zum Schiff. Die Eingangszeit wird nach 2 Tagen gelöscht. Die gesendeten Wege werden auf die Geräte aller Nutzer geladen, ohne Zeiten und ohne Hinweis, von wem sie stammen. Zweck sind gemeinsame Fahrlinien für alle Nutzer (Art. 6 Abs. 1 lit. f DSGVO). Widerspruch und Löschung: E-Mail an die Adresse im Impressum; nenne dabei Strecke und Tag der Fahrt, weil Fahrten sonst keiner Person zuzuordnen sind.": "Aplikacja zapisuje przebyte trasy na twoim urządzeniu. Po potwierdzeniu informacji zakończone rejsy są wysyłane do pamięci w Cloudflare (Cloudflare Inc., USA): trasa, kierunek, stan wody i wpisane zanurzenie, bez nazwy i bez innych danych statku. Czas odbioru jest usuwany po 2 dniach. Wysłane trasy są pobierane na urządzenia wszystkich użytkowników, bez godzin i bez informacji, od kogo pochodzą. Celem są wspólne linie jazdy dla wszystkich użytkowników (art. 6 ust. 1 lit. f RODO). Sprzeciw i usunięcie: e-mail na adres w nocie prawnej; podaj odcinek i dzień rejsu, bo inaczej rejsów nie można przypisać do osoby.",
   "GPS nicht erlaubt. In den Handy-Einstellungen bei der App den genauen Standort erlauben, dann hier tippen.": "GPS nie jest dozwolony. W ustawieniach telefonu zezwól aplikacji na dokładną lokalizację, potem dotknij tutaj.",
   "GPS ist aus. Zum Starten hier tippen.": "GPS jest wyłączony. Dotknij tutaj, aby włączyć.",
   "GPS noch zu ungenau": "GPS jeszcze zbyt niedokładny",
@@ -1247,7 +1247,7 @@ Object.assign(UEBERSETZUNG_PL, {
   "GPS wird gesucht…": "Szukanie GPS…", "Suche läuft…": "Trwa szukanie…",
   "Handy ans Fenster legen.": "Połóż telefon przy oknie.",
   "Fahrlinien gemeinsam verbessern": "Wspólne ulepszanie linii jazdy",
-  "Die App zeichnet deine gefahrenen Wege auf und schickt sie an einen gemeinsamen Speicher, auch schon aufgezeichnete Fahrten. Daraus entstehen Fahrlinien für alle, die die App nutzen, und nach je 5 weiteren Fahrten werden sie besser, Berg und Tal getrennt. Gesendet werden Weg, Fahrtrichtung und Wasserstand, kein Name, kein Schiff und keine Uhrzeit. Mehr dazu unter Datenschutz.": "Aplikacja zapisuje przebyte trasy i wysyła je do wspólnej pamięci, także rejsy już zapisane. Powstają z nich linie jazdy dla wszystkich użytkowników aplikacji, a po każdych 5 kolejnych rejsach są coraz lepsze, osobno w górę i w dół rzeki. Wysyłane są trasa, kierunek i stan wody, bez nazwy, bez danych statku i bez godziny. Więcej w ochronie danych.",
+  "Die App zeichnet deine gefahrenen Wege auf und schickt sie an einen gemeinsamen Speicher, auch schon aufgezeichnete Fahrten. Daraus entstehen Fahrlinien für alle, die die App nutzen, und nach je 5 weiteren Fahrten werden sie besser, Berg und Tal getrennt. Dabei zählen Wasserstand und Tiefgang mit. Gesendet werden Weg, Fahrtrichtung, Wasserstand und der eingetippte Tiefgang, kein Name, kein Schiff und keine Uhrzeit. Mehr dazu unter Datenschutz.": "Aplikacja zapisuje przebyte trasy i wysyła je do wspólnej pamięci, także rejsy już zapisane. Powstają z nich linie jazdy dla wszystkich użytkowników aplikacji, a po każdych 5 kolejnych rejsach są coraz lepsze, osobno w górę i w dół rzeki. Uwzględniane są stan wody i zanurzenie. Wysyłane są trasa, kierunek, stan wody i wpisane zanurzenie, bez nazwy, bez danych statku i bez godziny. Więcej w ochronie danych.",
   "Verstanden": "Rozumiem",
   "Teilen mit allen: aus, bitte den Hinweis oben bestätigen": "Udostępnianie wszystkim: wyłączone, potwierdź informację u góry",
   "Teilen mit allen: an ·": "Udostępnianie wszystkim: włączone ·",
@@ -3387,7 +3387,7 @@ function setzeSohleTiefgang(text){
 $('r_kiel').addEventListener('change', () => sohleNeuerPegel());
 $('r_tiefgang').value = sohleTiefgangText();
 $('r_tiefgang').addEventListener('change', e => { setzeSohleTiefgang(e.target.value); e.target.value = sohleTiefgangText(); });
-$('r_tiefgang').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('r_tiefgang').addEventListener('keydown', e => { if (e.key === 'Enter'){ if (e.target.value.trim()) setzeSohleTiefgang(e.target.value); e.target.blur(); } });   // Enter bestätigt auch einen unveränderten Wert neu
 // Pegel, an denen der Unterschied zum GlW gemessen wird: Rhein-km; GlW in cm steht in FAHRRINNE
 const SOHLE_PEGEL = [['SPEYER', 400.61], ['MANNHEIM', 424.73], ['WORMS', 443.37], ['MAINZ', 498.27], ['OESTRICH', 518.08], ['KAUB', 546.23], ['KOBLENZ', 591.49],
   ['ANDERNACH', 613.78], ['BONN', 654.8], ['KÖLN', 688], ['DÜSSELDORF', 744.2], ['DUISBURG-RUHRORT', 780.8], ['WESEL', 814], ['EMMERICH', 851.9]];
@@ -5136,13 +5136,16 @@ holeNfB(false);
 // Jede Fahrt wird mitgezeichnet (IndexedDB) und über den Worker „schiff-fahrten“ mit allen Nutzern geteilt.
 // Alle senden unter derselben Kennung FL_ALLE, es geht also nichts über das Schiff mit. Gezählt wird je Streckenstück: bis FL_STUFE Fahrten ist die
 // Linie vorläufig (gestrichelt), danach fest. Neu gerechnet wird ein festes Stück erst nach weiteren FL_STUFE Fahrten.
-// Wasserstand: es zählen die Fahrten mit ähnlichem Wasserstand wie heute; gibt es davon noch keine FL_STUFE, die nächstähnlichen.
+// Wasserstand und Tiefgang: es zählen die Fahrten, die ähnlich viel Wasser unter dem Kiel hatten wie das Schiff heute (Wasserstand über GlW minus Tiefgang);
+// gibt es davon noch keine FL_STUFE, die nächstähnlichen. Ohne eingetippten Tiefgang zählt nur der Wasserstand.
 // Je Stelle zählt der Median quer zur Fahrtrichtung, dadurch fallen Ausweichen und Anlegen raus.
 const FL_STUFE = 5, FL_HOECHSTENS = 30, FL_BEHALTEN = 45;   // Fahrten je Stufe / je Stelle ausgewertet / je Stelle und Richtung aufgehoben
 const FL_URL = 'https://schiff-fahrten.benjamin-toben.workers.dev/', FL_ALLE = 'a11e0000000000000000000000000001';
 const FL_PUNKT_M = 50, FL_LUECKE_M = 300, FL_QUER_M = 350, FL_PAUSE_MS = 3 * 36e5, FL_MIN_KMH = 3;
 const FL_WENDE_KM = 2.5;      // erst so viel Weg legt die Richtung fest; der Strecken-Kilometer springt an Nebenarmen um bis zu 1,3 km
-const FL_WASSER_M = 0.5;      // so ähnlich muss der Wasserstand einer Fahrt dem heutigen sein, damit sie bevorzugt zählt
+const FL_WASSER_M = 0.5;      // so ähnlich muss das Wasser unter dem Kiel (ohne Tiefgang: der Wasserstand) dem heutigen sein, damit eine Fahrt bevorzugt zählt
+const FL_TG = 9999;           // Kennzahl statt Rhein-km: so reist der Tiefgang in der Pegelliste zum gemeinsamen Speicher mit
+const FL_TG_MS = 864e5;       // so lange gilt ein eingetippter Tiefgang
 const FL_FARBE = {Berg: '#d32f2f', Tal: '#2e7d32'};   // wie die Tonnen
 let flBank = null, flFahrt = null, flSicherZeit = 0, flLinien = [], flAnzahl = {Berg: 0, Tal: 0}, flSchicht = null, flRechnet = false, flNochmal = false, flGezeigt = '';
 function flOeffnen(){
@@ -5165,11 +5168,30 @@ async function flAbschliessen(){
   await flRechnen();
   flTeilen();
 }
-async function flWeglegen(f){   // fertige Fahrt speichern; ohne klare Richtung (Verholen, Warten) nicht
-  const n = {id: f.id, s: f.s, r: f.r, ende: f.ende, pegel: f.pegel, p: f.p};
+// Tiefgang der laufenden bzw. nächsten Fahrt. Eine Eingabe von vor dem Laden oder Löschen (vorige Fahrt in Gegenrichtung) gilt nicht mehr.
+function flTiefgang(){
+  const t = sohleTiefgang(), l = ls.get('fl_letzte'), r = (flFahrt && flFahrt.r) || richtung;
+  if (!t || Date.now() - t.zeit > FL_TG_MS || (l && r && r !== l.r && t.zeit <= l.ende)) return null;
+  return t.m;
+}
+function flTgVon(f){   // Tiefgang einer gespeicherten Fahrt, eigene oder vom gemeinsamen Speicher
+  if (f.tg) return f.tg;
+  for (const x of f.pegel || []) for (const w of x[2]) if (w[0] === FL_TG && w[1] >= 0.5 && w[1] <= 5) return w[1];
+  return null;
+}
+function flPegelSenden(x){   // Pegelliste ohne Uhrzeit, Tiefgang nur nach Bestätigung des neuen Hinweises
+  const l = x.pegel.map(q => [q[0], 0, q[2]]);
+  if (!x.tg || !ls.get('fl_tg_ok')) return l;
+  if (!l.length) return [[0, 0, [[FL_TG, x.tg]]]];
+  l[0] = [l[0][0], 0, l[0][2].concat([[FL_TG, x.tg]])];
+  return l;
+}
+async function flWeglegen(f, ende){   // fertige Fahrt speichern; ohne klare Richtung (Verholen, Warten) nicht
+  const n = {id: f.id, s: f.s, r: f.r, ende: f.ende, pegel: f.pegel, p: f.p, tg: f.tg || null};
+  if (f.r) ls.set('fl_letzte', {r: f.r, ende: ende || f.ende});
   try { await flTun('readwrite', s => f.r ? s.put(n) : s.delete(f.id)); } catch(e) {}
 }
-function flNeu(t){ return {id: t, s: flEni(), r: null, ende: t, pegel: [], p: [], w: [], lo: 0, hi: 0}; }   // lo/hi = Stelle mit kleinstem/größtem Strecken-km
+function flNeu(t){ return {id: t, s: flEni(), r: null, ende: t, pegel: [], p: [], w: [], z: [], tg: null, lo: 0, hi: 0}; }   // lo/hi = Stelle mit kleinstem/größtem Strecken-km
 function flWasser(f, t){   // Wasserstand über GlW mitschreiben: [ab Punkt, Zeit, Werte je Pegel]
   const l = f.pegel[f.pegel.length - 1];
   if (l && t - l[1] < 3 * 36e5) return;
@@ -5182,7 +5204,7 @@ function flPunkt(la, lo, genau, t){
   if (genau > 30 || !(aktuelleKmh >= FL_MIN_KMH) || aktRoutenKm == null) return;
   const f = flFahrt || (flFahrt = flNeu(t)), n = f.w.length;
   if (n && distanz(f.p[2 * n - 2] / 1e5, f.p[2 * n - 1] / 1e5, la, lo) < FL_PUNKT_M) return;
-  f.p.push(Math.round(la * 1e5), Math.round(lo * 1e5)); f.w.push(aktRoutenKm); f.ende = t;
+  f.p.push(Math.round(la * 1e5), Math.round(lo * 1e5)); f.w.push(aktRoutenKm); (f.z = f.z || [])[n] = t; f.ende = t;
   flWasser(f, t);
   if (f.w[n] <= f.w[f.lo]) f.lo = n;
   if (f.w[n] >= f.w[f.hi]) f.hi = n;
@@ -5190,15 +5212,16 @@ function flPunkt(la, lo, genau, t){
   if (neu){
     // Richtung steht fest oder das Schiff hat gewendet: alles ab der Wendestelle gehört zur neuen Fahrt
     const ab = neu === 'Tal' ? f.lo : f.hi, g = flNeu(t);
-    g.s = f.s; g.r = neu; g.p = f.p.slice(2 * ab); g.w = f.w.slice(ab); g.lo = neu === 'Tal' ? 0 : n - ab; g.hi = neu === 'Tal' ? n - ab : 0;
+    g.s = f.s; g.r = neu; g.p = f.p.slice(2 * ab); g.w = f.w.slice(ab); g.z = f.z.slice(ab); g.lo = neu === 'Tal' ? 0 : n - ab; g.hi = neu === 'Tal' ? n - ab : 0;
     g.id = f.r ? t : f.id;
     const l = f.pegel[f.pegel.length - 1]; if (l) g.pegel = [[0, l[1], l[2]]];
     flFahrt = g;
-    if (f.r){ f.p.length = 2 * (ab + 1); flWeglegen(f).then(flSichern).then(flRechnen).then(flTeilen); }
+    if (f.r){ f.p.length = 2 * (ab + 1); flWeglegen(f, f.z[ab] || t).then(flSichern).then(flRechnen).then(flTeilen); }
   }
   // nur das Ende in Gegenrichtung weiterverfolgen
   if (flFahrt.r === 'Tal') { if (flFahrt.lo < flFahrt.hi) flFahrt.lo = flFahrt.hi; }
   else if (flFahrt.r === 'Berg') { if (flFahrt.hi < flFahrt.lo) flFahrt.hi = flFahrt.lo; }
+  flFahrt.tg = flTiefgang() || flFahrt.tg;
   if (Date.now() - flSicherZeit > 60000) flSichern();
 }
 // ----- Auswertung -----
@@ -5229,8 +5252,17 @@ async function flBerechne(fahrten){   // Fahrten einer Richtung, älteste zuerst
     await new Promise(r => setTimeout(r, 0));
   }
   // Wasserstand über GlW einer Fahrt an Punkt j bzw. heute, am Rhein-km k; hinter Emmerich gilt Emmerich
-  const heute = sohlePegel(), stand = (liste, k) => { const gut = liste.filter(x => x[1] !== null); return gut.length ? sohleUeberGlw(gut, k) : null; };
+  const heute = sohlePegel(), stand = (liste, k) => { const gut = liste.filter(x => x[1] !== null && x[0] !== FL_TG); return gut.length ? sohleUeberGlw(gut, k) : null; };
   const damals = (n, j, k) => { let l = null; for (const x of fahrten[n].pegel || []) if (!l || x[0] <= j) l = x; return l ? stand(l[2], k) : null; };
+  // Unterschied einer Fahrt zu heute in m: Wasser unter dem Kiel, sonst nur Wasserstand; Fahrten ohne bekannten Tiefgang kommen dann nach hinten
+  const tief = fahrten.map(flTgVon), tgHeute = flTiefgang();
+  const anders = (n, h, j0) => {
+    const w = h === null || j0 === null ? null : h - j0;
+    if (tgHeute === null) return w === null ? 1 : Math.abs(w);
+    if (tief[n] === null) return 1 + (w === null ? 1 : Math.abs(w));
+    const t = tief[n] - tgHeute;
+    return w === null ? FL_WASSER_M + 0.01 + Math.abs(t) : Math.abs(w - t);
+  };
   const linien = []; let zaehler = 0;
   for (const g of grund){
     const roh = []; let km = 0, jetzt = null;
@@ -5248,8 +5280,8 @@ async function flBerechne(fahrten){   // Fahrten einer Richtung, älteste zuerst
       }
       const alle = [...quer.entries()].sort((a, b) => a[0] - b[0]), voll = Math.floor(alle.length / FL_STUFE) * FL_STUFE;
       let wahl = voll ? alle.slice(0, voll) : alle;
-      if (voll > FL_STUFE && jetzt !== null){
-        const mit = wahl.map(e => { const h = damals(e[0], e[1][1], km); return [h === null ? 1 : Math.abs(h - jetzt), e]; });
+      if (voll > FL_STUFE && (jetzt !== null || tgHeute !== null)){
+        const mit = wahl.map(e => [anders(e[0], damals(e[0], e[1][1], km), jetzt), e]);
         const gleich = mit.filter(x => x[0] <= FL_WASSER_M);
         wahl = (gleich.length >= FL_STUFE ? gleich : mit.sort((a, b) => a[0] - b[0]).slice(0, FL_STUFE)).map(x => x[1]);
       }
@@ -5275,7 +5307,7 @@ let flTeilt = false;
 // Hinweis über allen Bereichen und Stand unter der Karte
 function flHinweisZeigen(){
   const ok = !!ls.get('fl_alle_ok');
-  $('fl_hinweis').hidden = !schiff || ok;
+  $('fl_hinweis').hidden = !schiff || (ok && !!ls.get('fl_tg_ok'));   // fl_tg_ok: neuer Hinweis, seit der Tiefgang mitgeht
   $('fl_teilen_stand').textContent = !schiff ? '' : ok ? 'Teilen mit allen: an · Eigene Fahrten geschickt: ' + (ls.get('fl_geschickt') || 0) : 'Teilen mit allen: aus, bitte den Hinweis oben bestätigen';
 }
 async function flTeilen(){
@@ -5286,7 +5318,7 @@ async function flTeilen(){
   try {
     for (const x of (await flTun('readonly', l => l.getAll())) || []){
       if (!x.r || x.w || x.alle || x.ungueltig || (flFahrt && x.id === flFahrt.id)) continue;
-      const a = await fetch(FL_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s: FL_ALLE, r: x.r, p: x.p, pegel: x.pegel.map(q => [q[0], 0, q[2]])})});
+      const a = await fetch(FL_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s: FL_ALLE, r: x.r, p: x.p, pegel: flPegelSenden(x)})});
       if (a.ok){ x.sid = (await a.json()).sid; x.alle = true; neu++; ls.set('fl_geschickt', (ls.get('fl_geschickt') || 0) + 1); flHinweisZeigen(); } else if (a.status === 422 || a.status === 413) x.ungueltig = true; else throw new Error(a.status);
       await flTun('readwrite', l => l.put(x));
     }
@@ -5303,11 +5335,11 @@ async function flTeilen(){
   if (neu) await flRechnen();
   flTeilt = false;
 }
-$('fl_ok').onclick = () => { ls.set('fl_alle_ok', true); flTeilen(); };
+$('fl_ok').onclick = () => { ls.set('fl_alle_ok', true); ls.set('fl_tg_ok', true); flHinweisZeigen(); flTeilen(); };
 window.addEventListener('online', () => setTimeout(flTeilen, 3000));
 setInterval(flTeilen, 30 * 60000);
 let flStand = '';
-function flWasserHeute(){ return sohlePegel().map(p => p[1] === null ? '-' : Math.round(p[1] * 5)).join(); }   // 20-cm-Schritte
+function flWasserHeute(){ return sohlePegel().map(p => p[1] === null ? '-' : Math.round(p[1] * 5)).join() + '|' + flTiefgang(); }   // Wasser in 20-cm-Schritten, dazu der Tiefgang
 async function flRechnen(){
   if (flRechnet){ flNochmal = true; return; }
   flRechnet = true; flStand = flWasserHeute();
@@ -5371,7 +5403,7 @@ function flAnzeigen(){
 document.addEventListener('visibilitychange', () => { if (document.hidden) flSichern(); });
 setInterval(() => {
   if (flFahrt && Date.now() - flFahrt.ende > FL_PAUSE_MS) flAbschliessen();
-  else if (!flRechnet && flLinien.length && flStand !== flWasserHeute()) flRechnen();   // Wasser gestiegen oder gefallen
+  else if (!flRechnet && flLinien.length && flStand !== flWasserHeute()) flRechnen();   // Wasser gestiegen oder gefallen, anderer Tiefgang
 }, 60000);
 // Start: unterbrochene Fahrt fortsetzen, wenn sie noch keine 3 Stunden her ist
 (async () => {
