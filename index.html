@@ -3358,6 +3358,7 @@ function setzeSohleTiefgang(text){
   if (text && !(w >= 0.5 && w <= 5)){ meldung('Bitte einen Tiefgang zwischen 0,50 und 5,00 m eingeben.'); return; }
   ls.set('sohle_tiefgang', text ? {m: Math.round(w * 100) / 100, zeit: Date.now()} : null);
   sohleNeuerPegel();
+  if (drei) drei.triggerRepaint();   // Schiff in der 3D-Karte liegt gleich tiefer oder höher
 }
 $('r_kiel').addEventListener('change', () => sohleNeuerPegel());
 $('r_tiefgang').value = sohleTiefgangText();
@@ -4101,6 +4102,12 @@ const THREE_VERSION = '0.128.0', DREI_SCHIFF_ZOOM = 15, DREI_SCHIFF_NAH = 16.2; 
 const DREI_GPS_X = -39;   // das Handy liegt im Steuerhaus: diese Stelle des Modells (m ab Schiffsmitte) kommt auf den GPS-Punkt
 let dreiModell = null, dreiModellLaedt = null, dreiModellName = '', dreiSchiffLicht = 1, dreiSchaumKraft = 0, dreiSchaumZeit = 0, dreiSchaumUhr = 0, dreiLichtBild = null, dreiSchiffTakt = null;
 function dreiHatModell(){ return !!(schiff && EICHWERTE.name.test(schiff.name || '') && Math.abs(schiff.laenge - 110) < 2); }
+// Wie tief liegt das Schiff? Aus dem eingetippten Tiefgang (tiefste Stelle, also hinten). Leer liegt es vorn höher: 1,60 m hinten = 1,03 m im Mittel (Eichschein), bei 3,20 m gerade.
+function dreiLage(){
+  const t = sohleTiefgang(); if (!t) return {hub: 0, kipp: 0};
+  const mittel = Math.max(1.03, t.m >= 3.2 ? t.m : 3.2 - (3.2 - t.m) * 1.357), kopf = Math.max(0, Math.min(0.57, t.m - mittel));
+  return {hub: 2.8 - Math.min(mittel, 3.4), kipp: 2 * kopf / 104};   // Modell ist für 2,80 m gezeichnet
+}
 function dreiSkript(src){ return new Promise((ok, nein) => { const j = document.createElement('script'); j.src = src; j.onload = ok; j.onerror = () => { j.remove(); nein(); }; document.head.appendChild(j); }); }
 function dreiModellLaden(){
   if (!dreiModellLaedt) dreiModellLaedt = (async () => {
@@ -4170,7 +4177,7 @@ function dreiLichter(art, o){
   if (!art) return;
   const M = dreiModell; M.dreh.updateMatrixWorld(true);
   const Q = new THREE.Matrix4().multiplyMatrices(M.kamera.projectionMatrix, M.dreh.matrixWorld);
-  const ort = (x, y, z) => { const v = new THREE.Vector4(x - DREI_GPS_X, y, z, 1).applyMatrix4(Q); return v.w > 0 ? [(v.x / v.w + 1) / 2 * b, (1 - v.y / v.w) / 2 * h] : null; };
+  const lage = dreiLage(), ort = (x, y, z) => { const v = new THREE.Vector4(x - DREI_GPS_X, y + lage.hub + x * lage.kipp, z, 1).applyMatrix4(Q); return v.w > 0 ? [(v.x / v.w + 1) / 2 * b, (1 - v.y / v.w) / 2 * h] : null; };
   const m1 = ort(0, 3, -5.7), m2 = ort(0, 3, 5.7), m3 = ort(-6, 3, 0), m4 = ort(6, 3, 0); if (!m1 || !m2 || !m3 || !m4) return;
   const meter = Math.max(Math.hypot(m1[0] - m2[0], m1[1] - m2[1]), Math.hypot(m3[0] - m4[0], m3[1] - m4[1])) / 11.7;   // Bildpunkte je Meter am Schiff
   const schein = (p, r, farbe, staerke, kern) => { if (!p) return; const v = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); v.addColorStop(0, 'rgba(' + farbe + ',' + staerke + ')'); if (kern) v.addColorStop(0.22, 'rgba(' + farbe + ',' + staerke * 0.55 + ')'); v.addColorStop(1, 'rgba(' + farbe + ',0)'); g.fillStyle = v; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); };
@@ -4198,15 +4205,16 @@ async function dreiSchiffEbene(){
     const himmel = new THREE.HemisphereLight(0xe6f2ff, 0x6d8798, 0.8), sonne = new THREE.DirectionalLight(0xfff3df, 0.85); sonne.position.set(-40, 90, 60);
     const koerper = schiffZusammenfassen(THREE, baueSchiff(THREE, {name: schiff.name, heimat: 'Collenberg'}));
     koerper.position.x = -DREI_GPS_X;
+    const wasser = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)]; koerper.children.forEach(k => { k.material.clippingPlanes = wasser; });   // was unter Wasser ist, wird nicht gezeichnet
     const schaum = baueSchaum(THREE); schaum.position.x = -DREI_GPS_X;
     const dreh = new THREE.Group(); dreh.add(koerper, schaum); szene.add(himmel, sonne, dreh);
-    dreiModell = {szene, dreh, schaum, himmel, sonne, kamera: new THREE.Camera(), maler: dreiModell ? dreiModell.maler : null}; dreiModellName = schiff.name;
+    dreiModell = {szene, dreh, koerper, schaum, himmel, sonne, kamera: new THREE.Camera(), maler: dreiModell ? dreiModell.maler : null}; dreiModellName = schiff.name;
   }
   drei.addLayer({id: 'schiff3d', type: 'custom', renderingMode: '3d',
     onAdd(k, gl){
       if (dreiModell.maler && dreiModell.gl === gl) return;
       const m = new THREE.WebGLRenderer({canvas: k.getCanvas(), context: gl, antialias: true});
-      m.autoClear = false; m.outputEncoding = THREE.sRGBEncoding; dreiModell.maler = m; dreiModell.gl = gl;
+      m.autoClear = false; m.localClippingEnabled = true; m.outputEncoding = THREE.sRGBEncoding; dreiModell.maler = m; dreiModell.gl = gl;
     },
     render(gl, a){
       const o = dreiSchiffOrt(), M = dreiModell; if (!o || !dreiSchiffSichtbar()) return dreiLichter(null);
@@ -4215,6 +4223,7 @@ async function dreiSchiffEbene(){
       const dunkel = dreiTageszeit() !== 'tag', deck = dunkel && dreiSchiffSteht();   // steht das Schiff nachts, ist das Deck beleuchtet
       M.himmel.intensity = 0.8 * dreiSchiffLicht * (deck ? 1.7 : 1); M.sonne.intensity = 0.85 * dreiSchiffLicht * (deck ? 1.7 : 1);
       dreiSchaum(M, o);
+      const lage = dreiLage(); M.koerper.position.y = lage.hub; M.koerper.rotation.z = lage.kipp;
       M.dreh.rotation.y = (90 - o.kurs) * Math.PI / 180;
       M.kamera.projectionMatrix = new THREE.Matrix4().fromArray(a.defaultProjectionData.mainMatrix)
         .multiply(new THREE.Matrix4().makeTranslation(c.x, c.y, hoch * s).scale(new THREE.Vector3(s, -s, s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));

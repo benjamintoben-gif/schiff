@@ -11,7 +11,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const glatt = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
   // ----- Rumpf -----
-  const B = 5.7, VORN = 40, HINTEN = -37;
+  const B = 5.7, VORN = 40, HINTEN = -37, KIEL = -2.8;   // y 0 = Wasserlinie bei 2,80 m Tiefgang; die App hebt und senkt das Schiff
   const oben = x => 2.2 + 1.35 * glatt(VORN, 55, x) + .9 * glatt(HINTEN + 1, HINTEN - 3, x) + .25 * glatt(-46, -55, x);   // Deckskante
   const halb = (x, y) => {   // halbe Breite; unter Wasser schlanker, vorn und achtern verjüngt
     const tief = Math.min(1, Math.max(0, (2.4 - y) / 3.4));
@@ -22,7 +22,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const heck = y => -55 + 2.1 * Math.min(1, Math.max(0, (1.95 - y) / 2.95));   // Heck läuft unten nach vorn
   const N = 130, xs = [...Array(N + 1)].map((_, i) => -55 + 110 * (.5 - .5 * Math.cos(Math.PI * i / N)));
   function band(mat, von, bis, x0 = -55, x1 = 55, raus = 0){
-    const l = [x0, ...xs.filter(x => x > x0 && x < x1), x1], pos = [], idx = [], K = 3;
+    const l = [x0, ...xs.filter(x => x > x0 && x < x1), x1], pos = [], idx = [], K = 8;
     for (const z of [1, -1]){
       const start = pos.length / 3;
       for (const x of l) for (let k = 0; k <= K; k++){ const a = von(x), b = Math.max(a, bis(x)), y = a + (b - a) * k / K, X = Math.min(Math.max(x, heck(y)), 55 - 2.6 * Math.min(1, Math.max(0, (2.4 - y) / 3.4))); pos.push(X, y, z * (halb(X, y) + raus)); }
@@ -31,18 +31,18 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, mat);
   }
   function spiegel(mat, y0, y1){   // Heckspiegel
-    const pos = [], idx = [], K = 4; for (let k = 0; k <= K; k++){ const y = y0 + (y1 - y0) * k / K, x = heck(y); pos.push(x, y, -halb(x, y), x, y, halb(x, y)); }
+    const pos = [], idx = [], K = 8; for (let k = 0; k <= K; k++){ const y = y0 + (y1 - y0) * k / K, x = heck(y); pos.push(x, y, -halb(x, y), x, y, halb(x, y)); }
     for (let k = 0; k < K; k++){ const a = 2 * k; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, mat);
   }
   const c = v => () => v, aL = HINTEN, bL = VORN + .5;
-  band(m.schwarz, c(-1), c(.72), aL, bL); band(m.hell, c(.72), c(1.68), aL, bL); band(m.schwarz, c(1.68), c(2.2), aL, bL, .07);
+  band(m.schwarz, c(KIEL), c(.72), aL, bL); band(m.hell, c(.72), c(1.68), aL, bL); band(m.schwarz, c(1.68), c(2.2), aL, bL, .07);
   const blauH = x => x < 0 ? 1.55 + .3 * glatt(-46, -55, x) : oben(x) - 1.2, dick = x => x < 0 ? .5 * glatt(-42, -46, x) : .34;
   for (const [a, b] of [[-55, aL], [bL, 55]]){
-    band(m.schwarz, c(-1), blauH, a, b); band(m.blau, blauH, x => blauH(x) + dick(x), a, b); band(m.rot, x => blauH(x) + dick(x), x => blauH(x) + dick(x) + (x < 0 ? .06 : 0), a, b);
+    band(m.schwarz, c(KIEL), blauH, a, b); band(m.blau, blauH, x => blauH(x) + dick(x), a, b); band(m.rot, x => blauH(x) + dick(x), x => blauH(x) + dick(x) + (x < 0 ? .06 : 0), a, b);
     band(m.weiss, x => blauH(x) + dick(x) + (x < 0 ? .06 : 0), oben, a, b); band(m.schwarz, x => oben(x) - .1, oben, a, b, .06);
   }
-  spiegel(m.schwarz, -1, blauH(-55)); spiegel(m.blau, blauH(-55), blauH(-55) + .5); spiegel(m.weiss, blauH(-55) + .5, oben(-55)); // Text sitzt darauf
+  spiegel(m.schwarz, KIEL, blauH(-55)); spiegel(m.blau, blauH(-55), blauH(-55) + .5); spiegel(m.weiss, blauH(-55) + .5, oben(-55)); // Text sitzt darauf
   function deck(mat, x0, x1, y, rand = .05){
     const l = [x0, ...xs.filter(x => x > x0 && x < x1), x1], f = new THREE.Shape();
     l.forEach((x, i) => f[i ? 'lineTo' : 'moveTo'](x, Math.max(0, halb(x, y) - rand))); [...l].reverse().forEach(x => f.lineTo(x, -Math.max(0, halb(x, y) - rand)));
@@ -53,17 +53,6 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   // Anker am Heck und Ruder
   for (const z of [-.8, .8]) add(new THREE.ConeGeometry(.2, 2, 4), m.beton, -54.75, 1.05, z * 1.05, z * .1, 0, .6);
   add(new THREE.BoxGeometry(.35, .35, 2.4), m.beton, -54.15, .22, 0);
-
-  // ----- Vorschiff -----
-  kiste(m.weiss, 8, 1.15, 8, 45, 2.45, 0); kiste(m.dachblau, 7.8, .06, 7.8, 45, 3.6, 0);
-  for (const z of [-1.4, 1.4]) kiste(m.dunkel, .7, .08, .7, 45.5, 3.66, z);
-  for (const z of [-2.5, 2.5]) kiste(m.glas, .05, .35, .7, 40.98, 2.95, z);
-  add(new THREE.CylinderGeometry(.45, .45, 2.2, 10), m.pumpe, 50.6, 2.95, 0, Math.PI / 2); kiste(m.dunkel, 1, .5, 2.8, 50.6, 2.45, 0);
-  const mx = 50;
-  rohr(m.stahl, .13, [mx, 2.5, 0], [mx, 9.4, 0]); rohr(m.stahl, .07, [mx, 8.6, -4.2], [mx, 8.6, 4.2]);
-  kiste(m.weiss, .22, .14, 2.6, mx, 9.4, 0); for (const z of [-3.4, 3.4]) kiste(m.weiss, .45, .35, 1, mx, 8.85, z);
-  [[-3.9, m.blau], [-2.1, m.hell], [2.1, m.orange], [3.9, m.weiss]].forEach(([z, f]) => add(new THREE.BoxGeometry(.95, .75, .04), f, mx - .55, 8.05, z, 0, .25, -.12));
-  add(new THREE.CylinderGeometry(.65, .65, .45, 14), m.rettung, 39.4, 2.4, -3.4);
 
   // ----- Tankdeck -----
   for (const [z, r] of [[-.75, .11], [-.4, .14], [.75, .11], [1.1, .14], [1.45, .09]]) rohr(m.stahl, r, [-34, 2.62, z], [38.5, 2.62, z]);
@@ -150,6 +139,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   // Beiboot steuerbord, Schornstein, Antennenkuppel, Poller, Flagge
   // Beiboot nach Fotos: u = m ab Heck nach vorn, y = Höhe über Dach, z = m ab Bootsmitte
   const bo = new THREE.Group(); bo.position.set(-.75, 0, 3.6); dg.add(bo);
+  const tuchM = {}, tuchFarbe = f => tuchM[f] || (tuchM[f] = zwei(f));   // gleiche Flaggenfarbe nur einmal
   const zwei = f => { const x = M(f); x.side = THREE.DoubleSide; return x; }, mo = zwei(0xb4bbc1), mu = zwei(0x74797d), mi = zwei(0x8f969b), tau = M(0x2f3d39), motor = M(0x161b2b), gruen = M(0x1f7a68), seil = M(0x8a6a42);
   const bb = u => u < 2 ? .78 : .78 * Math.pow(Math.max(0, 1 - Math.pow((u - 2) / 2.6, 2.6)), .55);   // halbe Breite, vorn stumpf gerundet
   const by = { rand: u => .74 + .1 * glatt(2.6, 4.6, u), tau: u => .44 + .13 * glatt(2.6, 4.6, u), boden: u => .13 + .36 * Math.pow(Math.max(0, (u - 2.6) / 2), 2) };
@@ -259,6 +249,88 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const ganz = new THREE.BufferGeometry(); ganz.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); ganz.setIndex(fi.flat()); ganz.computeVertexNormals();
   [0x22242a, 0xd0202c, 0xf5c400].forEach((f, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', ganz.attributes.position); g.setAttribute('normal', ganz.attributes.normal); g.setIndex(fi[k]); add(g, zwei(f)); });
 
+  // ----- Vorschiff, nach Fotos -----
+  const VD = 2.45, HD = 3.62, hausForm = r => { const f = new THREE.Shape(), a = 41 + r, b = 49 - r, q = 4 - r; f.moveTo(a, -q); f.lineTo(b - .7, -q); f.quadraticCurveTo(b, -q, b, -q + .7); f.lineTo(b, q - .7); f.quadraticCurveTo(b, q, b - .7, q); f.lineTo(a, q); return f; };
+  const hg = new THREE.ExtrudeGeometry(hausForm(0), {depth: HD - VD, bevelEnabled: false, curveSegments: 8}); hg.rotateX(-Math.PI / 2); add(hg, m.weiss, 0, VD, 0);
+  const hd = new THREE.ShapeGeometry(hausForm(.07), 8); hd.rotateX(-Math.PI / 2); add(hd, m.dachblau, 0, HD + .012, 0);
+  const grau = M(0x7d8b94), rand = zwei(0xf0f2f4);
+  // Dach: zwei Luken, Füllstutzen, Notausstieg an Steuerbord, Schiebeluken über den Türen
+  for (const z of [-1.15, .75]){ kiste(m.stahl, 1, .1, 1.05, 45.1, HD, z); kiste(m.weiss, .88, .03, .93, 45.1, HD + .1, z); kiste(m.schwarz, .8, .03, .85, 45.1, HD + .115, z); }
+  for (const z of [-.28, .28]) add(new THREE.CylinderGeometry(.1, .1, .08, 14), m.stahl, 47.4, HD + .05, z);
+  kiste(m.stahl, 1.15, .1, 1.3, 43.9, HD + .02, 3.4); kiste(m.gruen, .16, .01, .5, 44.2, HD + .12, 3.4);
+  kiste(m.beton, 1.2, .09, 1.5, 45.25, HD + .02, 3.35); kiste(m.beton, 1.25, .09, 1.6, 45.5, HD + .02, -3.3);
+  // Seiten: Fenster, Türen, Lüftungsgitter
+  const gitter = (x, y, z, b, h, quer) => { kiste(m.dunkel, quer ? .05 : b, h, quer ? b : .05, x, y, z); for (let k = 0; k < 6; k++) kiste(m.stahl, quer ? .08 : b - .12, .03, quer ? b - .12 : .08, x, y + .08 + k * (h - .12) / 6, z); };
+  const fenster = (x, z) => { kiste(m.stahl, 1.12, .62, .04, x, 2.72, z); kiste(m.glas, 1, .5, .06, x, 2.78, z); };
+  const tuer = (x, s, b = .72) => { kiste(m.stahl, b, 1.06, .03, x, 2.5, s * 4); kiste(m.weiss, b - .06, 1, .05, x, 2.53, s * 4); kiste(m.dunkel, .14, .03, .05, x + .22, 3, s * 4.04); };
+  fenster(42.1, 4); fenster(47, 4); gitter(43.9, 2.56, 4.01, .7, .95); tuer(45.2, 1);
+  fenster(47, -4); fenster(42.2, -4); tuer(45.7, -1); tuer(44.6, -1);
+  // Vorderwand: zwei Lüftungsgitter, Kasten der Löschanlage, Vierkantpfosten mit schwarzer Kappe
+  gitter(49.02, 2.65, 1.35, .7, .9, true); gitter(49.02, 2.65, -1.75, .7, .9, true); kiste(m.dunkel, .1, .24, .24, 49.05, 2.5, -1.5); kiste(m.rot, .11, .08, .14, 49.05, 2.54, -1.5);
+  kiste(m.beton, .2, 2.4, .26, 49.14, VD, 2.35); kiste(m.schwarz, .26, .07, .32, 49.14, 4.85, 2.35);
+  // Rückwand: Waschbecken mit Notdusche und Schlauch, Horn, Mannloch, Taukörbe, Handrad, Rohre an den Ecken
+  add(new THREE.CylinderGeometry(.24, .14, .16, 18), m.weiss, 40.76, 3.42, -1.75); rohr(m.stahl, .025, [40.9, 3.5, -1.75], [40.9, 3.72, -1.75], 6);
+  bogen(m.stahl, .028, [[40.86, 2.2, -2.1], [40.86, 4.3, -2.1], [40.84, 4.75, -2.1], [40.7, 4.82, -2.05], [40.25, 4.82, -1.9], [40.18, 4.7, -1.88]], 24); add(new THREE.CylinderGeometry(.03, .15, .1, 16), m.dunkel, 40.17, 4.64, -1.88);
+  add(new THREE.TorusGeometry(.2, .02, 6, 18), m.rot, 40.9, 2.98, -1.4, 0, Math.PI / 2, 0); add(new THREE.TorusGeometry(.15, .02, 6, 18), m.rot, 40.88, 2.96, -1.42, 0, Math.PI / 2, 0);
+  rohr(m.stahl, .025, [40.88, 2.2, -.75], [40.88, 3.78, -.75], 6); add(new THREE.CylinderGeometry(.05, .13, .26, 14), m.beton, 40.75, 3.82, -.75, 0, 0, -Math.PI / 2);
+  add(new THREE.CylinderGeometry(.34, .34, .62, 22), m.stahl, 40.4, 2.48, .15); add(new THREE.CylinderGeometry(.37, .37, .05, 22), m.stahl, 40.4, 2.8, .15); add(new THREE.CylinderGeometry(.25, .25, .1, 18), m.beton, 40.4, 2.87, .15);
+  for (let k = 0; k < 6; k++) kiste(m.dunkel, .04, .12, .04, 40.4 + .29 * Math.cos(k * 1.047), 2.84, .15 + .29 * Math.sin(k * 1.047));
+  for (const [x, z, r, f] of [[39.75, 1.35, .62, 0], [39.65, -3.15, .68, 1]]){
+    add(new THREE.TorusGeometry(r, .03, 7, 28), m.stahl, x, 2.78, z, Math.PI / 2); for (let k = 0; k < 6; k++){ const c1 = Math.cos(k * 1.047), s1 = Math.sin(k * 1.047); rohr(m.stahl, .02, [x + r * .8 * c1, 2.18, z + r * .8 * s1], [x + r * c1, 2.78, z + r * s1], 5); }
+    for (const [h, q] of [[2.3, .8], [2.42, .84], [2.54, .88]]) add(new THREE.TorusGeometry(r * q - .1, .1, 7, 24), tau, x, h, z, Math.PI / 2);
+    if (f) kiste(m.rettung, .75, .22, .8, x + .1, 2.6, z + .1);
+  }
+  add(new THREE.TorusGeometry(.15, .02, 7, 20), m.blau, 40.62, 2.62, -3.6, Math.PI / 2); rohr(m.dunkel, .03, [40.62, 2.18, -3.6], [40.62, 2.62, -3.6], 6);
+  for (const a of [0, 1.571]) kiste(m.blau, .29, .02, .025, 40.62, 2.61, -3.6, a);
+  for (const z of [-3.97, 3.97]) rohr(m.stahl, .05, [40.96, 2.2, z], [40.96, 3.55, z], 8);
+  // Je vier Poller an beiden Seiten, weiße Deckel, mit Querstiften
+  for (const s of [-1, 1]) for (const x of [41.3, 42, 43.1, 43.8]){
+    const z = s * (halb(x, 2.5) - .32); add(new THREE.CylinderGeometry(.19, .19, .72, 18), m.stahl, x, VD + .36, z); add(new THREE.CylinderGeometry(.205, .205, .04, 18), m.weiss, x, VD + .74, z);
+    for (const h of [.3, .5]) rohr(m.stahl, .02, [x, VD + h, z - .26], [x, VD + h, z + .26], 6);
+  }
+  // Schanzkleid innen weiß mit schrägen Stützen, schwarzer Handlauf
+  const PX = 52.3, kl = [44.2, 45, 46, 47, 48, 49, 49.8, 50.6, 51.3, 51.9, PX];
+  for (const s of [-1, 1]){
+    const pos = [], idx = []; kl.forEach((x, k) => { const z = s * (halb(x, oben(x)) - .09); pos.push(x, VD, s * (halb(x, VD) - .09), x, oben(x), z); if (k){ const n = k * 2; idx.push(n - 2, n, n - 1, n - 1, n, n + 1); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, rand);
+    for (const x of [46.2, 47.6, 49, 50.3, 51.4]){ const z = s * (halb(x, 2.8) - .16), h = oben(x) - VD - .03; if (h > .1) add(new THREE.BoxGeometry(.1, h, .16), m.weiss, x, VD + h / 2, z, s * .18); }
+    // Suchscheinwerfer auf dem Schanzkleid
+    const sx = 49.6, sz = s * (halb(sx, 3.1) - .22), sy = oben(sx); rohr(m.stahl, .03, [sx, VD, sz], [sx, sy + .2, sz], 6); kiste(m.weiss, .24, .22, .24, sx, sy + .18, sz);
+    add(new THREE.CylinderGeometry(.23, .23, .4, 8), m.weiss, sx + .02, sy + .6, sz, 0, 0, Math.PI / 2); add(new THREE.CylinderGeometry(.18, .18, .02, 16), m.glas, sx + .23, sy + .6, sz, 0, 0, Math.PI / 2);
+  }
+  const hl = [...kl, 53, 53.6, 54.1, 54.5, 54.75, 54.9, 54.97].map(x => [x, oben(x) + .01, Math.max(.05, halb(x, oben(x)) - .03)]);   // Handlauf in einem Stück um die Spitze
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...hl, [55, oben(55) + .01, 0], ...hl.slice().reverse().map(q => [q[0], q[1], -q[2]])].map(q => new THREE.Vector3(...q)), false, 'centripetal'), 120, .055, 7), m.schwarz);
+  // Back: graue Plattform bis zur Spitze, weiße Querwand, Edelstahlkasten in der Mitte und Lampe
+  { const px = [PX, 52.8, 53.3, 53.8, 54.2, 54.5, 54.75, 54.9, 54.97, 55], pos = [], idx = []; px.forEach((x, k) => { const z = Math.max(0, halb(x, oben(x)) - .06), y = oben(x) - .03; pos.push(x, y, -z, x, y, z); if (k){ const n = k * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, zwei(0x8d9094)); }
+  const PZ = halb(PX, 3), PY = oben(PX); kiste(m.weiss, .06, PY - VD - .03, 2 * PZ - .16, PX, VD, 0); rohr(m.schwarz, .05, [PX - .02, PY, -PZ + .08], [PX - .02, PY, PZ - .08], 7);
+  kiste(m.stahl, 1.3, PY - VD - .25, .75, 52.75, VD + .32, 0);
+  kiste(m.weiss, .3, .16, .16, 53.7, oben(53.7), 0); add(new THREE.CylinderGeometry(.05, .05, .16, 12), m.weiss, 53.8, oben(53.7) + .24, 0);
+  // Ankerwinde quer: Getriebe, orangefarbener Motor, Trommeln, Spillköpfe weiß mit roter Mitte, rote Hebel
+  const wx = 51, wy = VD + .5, rad = (mat, r, b, z, seg = 22, r2 = r) => add(new THREE.CylinderGeometry(r, r2, b, seg), mat, wx, wy, z, Math.PI / 2);
+  const ge = new THREE.Shape(); [[-.75, 0], [.5, 0], [.5, .86], [-.35, .94], [-.75, .5]].forEach((q, k) => k ? ge.lineTo(...q) : ge.moveTo(...q)); add(new THREE.ExtrudeGeometry(ge, {depth: .32, bevelEnabled: false}), grau, wx, VD, -.92); kiste(m.gelb, .1, .1, .01, wx - .1, VD + .7, -.59);
+  add(new THREE.CylinderGeometry(.19, .19, .62, 18), m.orange, wx - .62, VD + .32, -.2, Math.PI / 2); kiste(m.orange, .2, .2, .2, wx - .85, VD + .3, -.38);
+  rohr(m.stahl, .06, [wx, wy, -1.95], [wx, wy, 1.95], 10);
+  for (const z of [-1.3, .3, 1]){ rad(m.dunkel, .3, .36, z); for (const d of [-.2, .2]) rad(grau, .42, .035, z + d, 26); add(new THREE.TorusGeometry(.43, .022, 6, 22, 3.2), m.rot, wx, wy, z + .26); }
+  for (const z of [-1.62, -.98, .66, 1.36]) kiste(grau, .5, .75, .06, wx, VD, z);
+  for (const s of [-1, 1]){ rad(m.schwarz, s < 0 ? .27 : .19, .3, s * 1.62, 20, s < 0 ? .19 : .27); add(new THREE.CylinderGeometry(s > 0 ? .28 : .18, s > 0 ? .18 : .28, .1, 24), m.weiss, wx, wy, s * 1.82, Math.PI / 2); rad(m.rot, .08, .03, s * 1.885, 16); }
+  for (const z of [-1.55, -.35, .62, 1.3]){ rohr(grau, .022, [wx - .25, VD, z], [wx - .25, VD + 1.15, z], 6); for (const d of [-1, 1]) bogen(m.rot, .022, [[wx - .25, VD + 1.15, z], [wx - .25 + d * .16, VD + 1.18, z], [wx - .25 + d * .22, VD + 1.2, z], [wx - .25 + d * .24, VD + 1.36, z]], 8); }
+  // Mast: achtkantig auf Fuß, Querbalken mit Kameras, Radar, Strahler
+  const mx = 49.75; add(new THREE.CylinderGeometry(.2, .22, .55, 8), m.beton, mx, VD + .27, 0); add(new THREE.CylinderGeometry(.3, .3, .06, 8), m.stahl, mx, VD + .56, 0);
+  add(new THREE.CylinderGeometry(.13, .15, 5.6, 8), m.stahl, mx, 5.75, 0); add(new THREE.CylinderGeometry(.165, .165, .1, 8), m.dunkel, mx, 7, 0);
+  kiste(m.beton, .16, .16, 8.4, mx, 8.42, 0); kiste(m.weiss, .32, .42, .4, mx, 8.35, 0); add(new THREE.CylinderGeometry(.15, .17, .28, 14), m.weiss, mx, 8.92, 0); kiste(m.weiss, .16, .12, 2.1, mx, 9.08, 0);
+  for (const s of [-1, 1]){ rohr(m.dunkel, .03, [mx, 8.55, s * 3.5], [mx, 8.82, s * 3.5], 6); add(new THREE.BoxGeometry(.5, .18, .2), m.weiss, mx + .03, 8.92, s * 3.5, 0, 0, -.12); }
+  add(new THREE.BoxGeometry(.08, .24, .34), m.dunkel, mx - .2, 8.26, .5, 0, 0, .4); for (const y of [8.2, 8.62]) add(new THREE.CylinderGeometry(.07, .07, .14, 12), m.dunkel, mx + .24, y, 0);
+  // Vier Flaggen am Querbalken: hängen am Stock mit Kugel und wehen nach achtern
+  [[-3.95, [0xf1f1ee, 0xd0202c, 0x1c4fa8], [.5, .6]], [-2.35, [0xd0202c, 0xf1f1ee, 0x24304a], [.55, .88]], [2.1, [0xf26a10], [], 1], [3.95, [0xf1f1ee, 0xd0202c, 0xf1f1ee, 0xd0202c, 0xf1f1ee], [.3, .4, .6, .7], 0, [.25, .75]]].forEach(([z, farben, grenzen, wimpel, stueck], n) => {   // wimpel: läuft dreieckig spitz zu; stueck: Streifen nur in diesem Teil der Länge
+    const nu = 20, nv = 10, pp = [], ii = farben.map(() => []);
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++){ const u = i / nu, v0 = j / nv, v = wimpel ? .5 + (v0 - .5) * (1 - u) : v0, w = Math.pow(u, .7), a = u * 8.5 - v * 1.6 + n * 1.3; pp.push(mx - .03 - (wimpel ? 1.35 : 1.05) * u + .06 * w * Math.cos(a), 8.36 - .78 * v - .3 * Math.pow(u, 1.4) + .1 * u * v, z + .12 * w * Math.sin(a));
+      if (i < nu && j < nv){ const k = j * (nu + 1) + i, q = k + nu + 1, f = stueck && (u < stueck[0] || u >= stueck[1]) ? 0 : grenzen.filter(g => (j + .5) / nv > g).length; ii[f].push(k, q, k + 1, k + 1, q, q + 1); } }
+    const alle = new THREE.BufferGeometry(); alle.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); alle.setIndex(ii.flat()); alle.computeVertexNormals();
+    farben.forEach((f, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', alle.attributes.position); g.setAttribute('normal', alle.attributes.normal); g.setIndex(ii[k]); add(g, tuchFarbe(f)); });
+    rohr(m.weiss, .012, [mx - .03, 8.42, z], [mx - .03, 7.52, z], 5); add(new THREE.SphereGeometry(.045, 10, 7), m.schwarz, mx - .03, 7.5, z);
+  });
+
   // ----- Schriftzüge -----
   const schrift = (text, farbe, b, h) => { const k = document.createElement('canvas'); k.width = 1024; k.height = 1024 * h / b; const g = k.getContext('2d'); g.fillStyle = farbe; g.textAlign = 'center'; g.textBaseline = 'middle'; let p = k.height * .98; do { g.font = 'bold ' + p + 'px Arial, Helvetica, sans-serif'; p -= 2; } while (g.measureText(text).width > 1000 && p > 8); g.fillText(text, 512, k.height * .54);
     const t = new THREE.CanvasTexture(k); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshLambertMaterial({map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -4})); };
@@ -351,7 +423,7 @@ function baueSchaum(THREE){
 }
 // Lichter in Schiffsmaßen: [x, y, z, Farbe, von, bis] – von/bis = sichtbar bei dieser Seitenpeilung (Grad, 0 = voraus, + = Steuerbord)
 const SCHIFF_LICHTER = {
-  fahrt: [[50, 9.8, 0, '255,250,235', -112.5, 112.5], [-37.9, 4.4, 4.6, '60,255,120', 0, 112.5], [-37.9, 4.4, -4.6, '255,50,45', -112.5, 0], [-54.4, 4.2, 0, '255,250,235', 112.5, 247.5]],
+  fahrt: [[49.75, 9.4, 0, '255,250,235', -112.5, 112.5], [-37.9, 4.4, 4.6, '60,255,120', 0, 112.5], [-37.9, 4.4, -4.6, '255,50,45', -112.5, 0], [-54.4, 4.2, 0, '255,250,235', 112.5, 247.5]],
   still: [],   // beim Stillliegen sind Topp- und Hecklicht aus, nur die Deckbeleuchtung brennt
   deck: [[41, 4.4, 0], [30, 3, 0], [18, 3, 0], [6, 3, 0], [-6, 3, 0], [-18, 3, 0], [-30, 3, 0], [-45, 5.6, 0]]
 };
