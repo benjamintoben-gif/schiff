@@ -4175,7 +4175,11 @@ function dreiLichter(art, o){
   const meter = Math.max(Math.hypot(m1[0] - m2[0], m1[1] - m2[1]), Math.hypot(m3[0] - m4[0], m3[1] - m4[1])) / 11.7;   // Bildpunkte je Meter am Schiff
   const schein = (p, r, farbe, staerke, kern) => { if (!p) return; const v = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); v.addColorStop(0, 'rgba(' + farbe + ',' + staerke + ')'); if (kern) v.addColorStop(0.22, 'rgba(' + farbe + ',' + staerke * 0.55 + ')'); v.addColorStop(1, 'rgba(' + farbe + ',0)'); g.fillStyle = v; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); };
   g.globalCompositeOperation = 'lighter';
-  if (art === 'still') SCHIFF_LICHTER.deck.forEach(l => { const p = ort(l[0], l[1], l[2]); schein(p, Math.max(6, 8.5 * meter), '255,214,150', 0.3); [-4.6, 4.6].forEach(z => schein(ort(l[0], l[1] + 1.2, z), Math.max(2, 0.9 * meter), '255,240,205', 0.95, true)); });
+  if (art === 'still'){
+    const lampe = (x, y, z) => schein(ort(x, y, z), Math.max(2, 0.9 * meter), '255,240,205', 0.95, true);
+    SCHIFF_LICHTER.deck.forEach(l => { schein(ort(l[0], l[1], l[2]), Math.max(6, 8.5 * meter), '255,214,150', 0.3); lampe(l[0], l[1] + 1.2, 0); });   // Lampen in der Schiffsmitte
+    for (const z of [-4.3, 4.3]) lampe(-1.4, 4.2, z);   // am Manifold mittschiffs auch links und rechts
+  }
   const seite = winkelDiff(o.kurs, drei.getBearing() + 180);   // aus welcher Richtung schaut man aufs Schiff
   SCHIFF_LICHTER[art].forEach(l => {
     if (Math.abs(l[2]) > 4 && l[2] * Math.sin(seite * Math.PI / 180) < -0.5) return;   // Seitenlicht auf der abgewandten Seite: vom Aufbau verdeckt

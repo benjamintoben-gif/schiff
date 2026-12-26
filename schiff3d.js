@@ -3,7 +3,7 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const S = new THREE.Group();
   const M = f => new THREE.MeshLambertMaterial({color: new THREE.Color(f).convertSRGBToLinear()});
   const m = {schwarz: M(0x1b1d22), weiss: M(0xf4f6f8), blau: M(0x1747b0), hell: M(0x7f9fb8), rot: M(0xc93a3a), deck: M(0xb4bac0), dachblau: M(0x5f7f9e), stahl: M(0xaab2b9),
-    dunkel: M(0x3a4148), glas: M(0x141c26), orange: M(0xf08a1c), pumpe: M(0x2f6fae), gelb: M(0xf2c81e), rost: M(0x7a4b34), rettung: M(0xe2502c), gold: M(0xf3c300), beton: M(0x8d9094), deckel: M(0xd3d7da)};
+    dunkel: M(0x3a4148), glas: M(0x141c26), orange: M(0xf08a1c), pumpe: M(0x2f6fae), gelb: M(0xf2c81e), rost: M(0x7a4b34), rettung: M(0xe2502c), gold: M(0xf3c300), beton: M(0x8d9094), deckel: M(0xd3d7da), gruen: M(0x1f8a4c)};
   const add = (g, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, ziel = S) => { const o = new THREE.Mesh(g, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); ziel.add(o); return o; };
   const kiste = (mat, l, h, b, x, y, z, ry = 0) => add(new THREE.BoxGeometry(l, h, b), mat, x, y + h / 2, z, 0, ry);
   const rohr = (mat, r, a, b, seg = 8) => { const v = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), g = new THREE.CylinderGeometry(r, r, v.length(), seg); const o = add(g, mat, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()); return o; };
@@ -108,13 +108,99 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   rohr(m.stahl, .05, [hx - 1.9, 9, -2.9], [hx - 1.9, 9, 2.9]); for (const z of [-2.9, -1.9, 1.7, 2.9]) rohr(m.dunkel, .035, [hx - 1.9, 8.1, z], [hx - 1.9, 10.4, z], 5);
   rohr(m.weiss, .16, [hx - 1.9, 8.1, 0], [hx - 1.9, 9.6, 0]); kiste(m.weiss, .22, .2, 3, hx - 1.9, 9.65, 0);
   // Kran backbord, umgelegt
-  add(new THREE.CylinderGeometry(.62, .7, 2.6, 16), m.weiss, -51.3, 3.7, -3.6); kiste(m.weiss, 1.3, 1.1, 1.1, -51.2, 4.9, -3.6);
+  add(new THREE.CylinderGeometry(.78, .78, 1.9, 24), m.weiss, -51.85, 3.25, -3.7); add(new THREE.CylinderGeometry(.78, .78, .03, 24), m.beton, -51.85, 4.215, -3.7);
+  add(new THREE.CylinderGeometry(.42, .42, .06, 18), m.weiss, -51.85, 4.26, -3.7); add(new THREE.CylinderGeometry(.33, .33, 1.1, 18), m.weiss, -51.85, 4.8, -3.7);
+  kiste(m.weiss, 1.15, .5, .82, -51.75, 5.2, -3.75); add(new THREE.CylinderGeometry(.58, .58, .82, 24), m.weiss, -51.75, 5.72, -3.75, Math.PI / 2); add(new THREE.CylinderGeometry(.12, .12, .92, 12), m.deckel, -51.75, 5.78, -3.75, Math.PI / 2);
+  rohr(m.weiss, .13, [-51.5, 4.95, -3.75], [-48.2, 5.46, -3.75], 12); rohr(m.stahl, .07, [-48.2, 5.46, -3.75], [-47.2, 5.58, -3.75], 10);
+  for (const z of [-3.62, -3.52, -3.42]) bogen(m.schwarz, .025, [[-51.12, 4, z], [-51.02, 3.4, z + .05], [-51.1, 2.8, z + .1], [-51.2, 2.35, z + .15]], 8);   // Hydraulikschläuche
   const arm = add(new THREE.BoxGeometry(12.6, .62, .62), m.weiss, -44.8, 5.78, -3.75, 0, 0, .03); kiste(m.dunkel, 5, .1, .7, -45.5, 5.3, -3.75);
   // Maschinenraumdeckel mittig direkt hinter dem Steuerhaus: 4,5 m lang, 3 m breit, 20 cm hoch, liegt auf dem leicht geneigten Dach
   add(new THREE.BoxGeometry(4.5, .2, 3), m.deckel, -43.85, 5.19, 0, 0, 0, .036);
+  // Einzelheiten nach Fotos. Gruppe liegt auf dem geneigten Dach: y 0 = Dachfläche
+  const dg = new THREE.Group(); dg.position.set(-45.4, 5.03, 0); dg.rotation.z = .036; S.add(dg);
+  const auf = (g, mat, x, y, z, rx = 0, ry = 0, rz = 0) => add(g, mat, x + 45.4, y, z, rx, ry, rz, dg), platte = (mat, l, h, b, x, y, z) => auf(new THREE.BoxGeometry(l, h, b), mat, x, y + h / 2, z);
+  // Haube vorn auf dem Deckel, nach oben schmaler
+  platte(m.dunkel, .95, .12, .95, -42.6, .24, -.72);
+  auf(new THREE.CylinderGeometry(.66, .92, .3, 4, 1), m.weiss, -42.6, .5, -.72, 0, Math.PI / 4);
+  // Notausstieg an der Steuerbordkante des Deckels
+  platte(m.dunkel, 1, .1, 1, -44.7, .24, .98); platte(m.stahl, 1.1, .06, 1.1, -44.7, .34, .98); platte(m.gruen, .5, .012, .16, -44.75, .4, 1.12);
+  for (const x of [-44.98, -44.42]) platte(m.dunkel, .08, .07, .1, x, .33, .4);   // Scharniere zur Schiffsmitte
+  // Zwei Dachluken hinter dem Deckel, gelber Rand
+  for (const [x, z, f] of [[-47.7, .4, m.schwarz], [-49.1, 1.35, m.schwarz]]){ platte(m.dunkel, .95, .12, .95, x, 0, z); platte(m.gelb, .92, .03, .92, x, .12, z); platte(f, .82, .03, .82, x, .135, z); platte(m.weiss, .06, .02, .3, x - .3, .165, z); }
+  // Lüfterpilze an der Backbordecke des Deckels
+  for (const z of [-1.85, -1.2]){ auf(new THREE.CylinderGeometry(.1, .13, .2, 12), m.dunkel, -46.6, .1, z); const h = auf(new THREE.SphereGeometry(.21, 16, 6, 0, 7, 0, 1.57), m.weiss, -46.6, .2, z); h.scale.y = .5; }
+  // Kleiner Edelstahlschacht vor dem Beiboot
+  platte(m.stahl, .46, 1.55, .44, -41.15, 0, 3.66); platte(m.beton, .7, .05, .66, -41.15, 1.68, 3.66); platte(m.stahl, .5, .03, .48, -41.15, 1.73, 3.66);
+  for (const a of [-.18, .18]) for (const b of [-.17, .17]) platte(m.dunkel, .05, .14, .05, -41.15 + a, 1.55, 3.66 + b);
+  rohr(m.stahl, .02, [-41.2, 6.93, 3.66], [-41.1, 7.05, 3.66], 5);
+  // Schwarze Matten vor der Treppe und am Kran entlang
+  platte(m.schwarz, .8, .02, 1.6, -45.8, 0, -2.53); platte(m.schwarz, 3.6, .02, .6, -43.6, 0, -3.03);
+  // Treppe zur Steuerhaustür, backbord, mit Geländer auf beiden Seiten
+  const tu = [-45.1, 5.1], to = [-41.85, 5.95], tz = -2.2, stufe = f => [tu[0] + (to[0] - tu[0]) * f, tu[1] + (to[1] - tu[1]) * f];
+  for (let i = 0; i < 12; i++){ const [x, y] = stufe(i / 11); kiste(i % 2 ? m.dunkel : m.beton, .27, .05, .7, x, y, tz); }
+  for (const s of [-1, 1]){
+    const z = tz + s * .38, l = f => { const [x, y] = stufe(f); return (h => [x, y + h, z]); };
+    rohr(m.stahl, .05, l(-.02)(-.02), l(1.02)(-.02), 6);
+    for (const h of [.5, .95]) rohr(m.stahl, .03, l(0)(h), l(1)(h), 6);
+    for (const f of [0, .5, 1]) rohr(m.stahl, .035, l(f)(0), l(f)(.95), 6);
+  }
+  // Tür am Steuerhaus: unten weiß, oben Fenster
+  for (const z of [tz - .42, tz + .42]) kiste(m.stahl, .06, 1.95, .07, hx - 2.53, 5.95, z);
+  kiste(m.weiss, .08, .78, .78, hx - 2.5, 5.95, tz); kiste(m.weiss, .06, .1, .84, hx - 2.53, 7.8, tz); kiste(m.dunkel, .03, .04, .16, hx - 2.56, 6.55, tz + .26);
   // Beiboot steuerbord, Schornstein, Antennenkuppel, Poller, Flagge
-  const boot = new THREE.Shape(); boot.moveTo(-2, -.75); boot.lineTo(1, -.75); boot.quadraticCurveTo(2, -.6, 2.4, 0); boot.quadraticCurveTo(2, .6, 1, .75); boot.lineTo(-2, .75);
-  const bg = new THREE.ExtrudeGeometry(boot, {depth: .6, bevelEnabled: false}); bg.rotateX(-Math.PI / 2); add(bg, m.stahl, -43.8, 5.15, 3); kiste(m.dunkel, .5, .9, .4, -46, 5.15, 3); kiste(m.dunkel, 2.6, .06, .9, -43.9, 5.74, 3);
+  // Beiboot nach Fotos: u = m ab Heck nach vorn, y = Höhe über Dach, z = m ab Bootsmitte
+  const bo = new THREE.Group(); bo.position.set(-.75, 0, 3.6); dg.add(bo);
+  const zwei = f => { const x = M(f); x.side = THREE.DoubleSide; return x; }, mo = zwei(0xb4bbc1), mu = zwei(0x74797d), mi = zwei(0x8f969b), tau = M(0x2f3d39), motor = M(0x161b2b), gruen = M(0x1f7a68), seil = M(0x8a6a42);
+  const bb = u => u < 2 ? .78 : .78 * Math.pow(Math.max(0, 1 - Math.pow((u - 2) / 2.6, 2.6)), .55);   // halbe Breite, vorn stumpf gerundet
+  const by = { rand: u => .74 + .1 * glatt(2.6, 4.6, u), tau: u => .44 + .13 * glatt(2.6, 4.6, u), boden: u => .13 + .36 * Math.pow(Math.max(0, (u - 2.6) / 2), 2) };
+  const us = [...Array(41)].map((_, i) => i < 9 ? i / 4 : 2 + 2.6 * Math.sin((i - 8) / 32 * Math.PI / 2));
+  const bahn = (mat, a, b, von = 0, bis = 4.6) => {   // Fläche zwischen zwei Linien, auf beiden Seiten
+    const l = [von, ...us.filter(u => u > von && u < bis), bis], pos = [], idx = [];
+    for (const s of [1, -1]){ const n = pos.length / 3; for (const u of l) for (const f of [a, b]){ const q = f(u); pos.push(q[0], q[1], s * q[2]); }
+      for (let i = 0; i < l.length - 1; i++){ const k = n + i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, mat, 0, 0, 0, 0, 0, 0, bo);
+  };
+  const flaeche = (mat, pkt) => { const g = new THREE.BufferGeometry(), v = []; for (let i = 1; i < pkt.length - 1; i++) v.push(...pkt[0], ...pkt[i], ...pkt[i + 1]); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); add(g, mat, 0, 0, 0, 0, 0, 0, bo); };
+  const innen = u => Math.max(0, bb(u) - .07), h0 = u => Math.max(u, .24), hb = u => Math.max(u, .16);
+  bahn(mo, u => [h0(u), by.rand(u), bb(u)], u => [u, by.tau(u), bb(u) + .02]);
+  bahn(mu, u => [u, by.tau(u), bb(u) + .02], u => [hb(u), by.boden(u), bb(u) * .86]);
+  bahn(mu, u => [hb(u), by.boden(u), bb(u) * .86], u => [hb(u), by.boden(u), 0]);
+  bahn(mo, u => [h0(u), by.rand(u) + .005, bb(u) + .01], u => [Math.min(h0(u), 4.53), by.rand(u) + .005, innen(u)]);
+  bahn(mi, u => [Math.min(h0(u), 4.53), by.rand(u), innen(u)], u => [Math.min(h0(u), 4.4), .28 + .2 * glatt(3.4, 4.4, u), innen(u) * .95]);
+  bahn(mi, u => [Math.max(u, .1), .28, innen(u) * .95], u => [Math.max(u, .1), .28, 0], 0, 3.7);
+  bahn(mi, u => [Math.min(u, 4.5), .56, innen(u)], u => [Math.min(u, 4.5), .56, 0], 3.55);
+  // Heck: niedriger Spiegel für den Motor, schräge Bleche an den Ecken
+  flaeche(mu, [[0, .44, -.8], [0, .44, .8], [.16, .13, .67], [.16, .13, -.67]]);
+  for (const s of [-1, 1]){ flaeche(mo, [[.24, .74, s * .78], [0, .44, s * .8], [0, .44, s * .38], [.24, .74, s * .7]]); flaeche(mi, [[.24, .74, s * .7], [0, .44, s * .38], [.5, .44, s * .6]]); }
+  const bk = (mat, l, h, b, u, y, z = 0, rz = 0) => add(new THREE.BoxGeometry(l, h, b), mat, u, y + h / 2, z, 0, 0, rz, bo);
+  const br = (mat, r, pkt, seg = 16, k = 7) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pkt.map(q => new THREE.Vector3(...q))), seg, r, k), mat, 0, 0, 0, 0, 0, 0, bo);
+  // Tau als Scheuerleiste rundum
+  const tl = us.filter((_, i) => i % 2 === 0).map(u => [u, by.tau(u), bb(u) + .04]); br(tau, .045, [[-.02, .44, .4], ...tl, ...tl.slice(0, -1).reverse().map(q => [q[0], q[1], -q[2]]), [-.02, .44, -.4]], 90, 6);
+  // Griffe, Augbolzen, Klampen mit Tau
+  for (const s of [-1, 1]){
+    for (const [a, b] of [[.35, 1.1], [2.6, 3.25], [3.6, 4.1]]){ const q = (u, h) => [u, by.rand(u) + h, s * (bb(u) - .03)]; br(mo, .022, [q(a, 0), q(a + .06, .1), q((a + b) / 2, .11), q(b - .06, .1), q(b, 0)], 14, 6); }
+    add(new THREE.TorusGeometry(.05, .012, 6, 14), mo, 2.4, .81, s * .74, 0, 0, 0, bo);
+    for (const u of [.27, 3.42]) { bk(mo, .16, .03, .03, u, by.rand(u) + .04, s * (bb(u) - .05)); bk(gruen, .07, .07, .08, u, by.rand(u) + .01, s * (bb(u) - .05)); }
+    bk(m.weiss, 1.25, .11, .012, 1.78, .54, s * .796);   // Leuchtstreifen
+  }
+  // Kiste vorn mit Deckel, Tauwerk im Bug, Fahrstand mit Lenkrad, Sitzkiste
+  bk(mi, .5, .26, 1.3, 2.95, .28); bk(mo, .56, .03, 1.34, 2.95, .54); bk(m.blau, .012, .14, .14, 2.695, .34, .1);
+  for (const r of [.1, .16, .22]) add(new THREE.TorusGeometry(r, .032, 6, 18), seil, 3.98, .59, 0, Math.PI / 2, 0, 0, bo);
+  const pult = new THREE.Shape(); [[-.2, .28], [.22, .28], [.2, .98], [.08, 1.02], [-.2, .72]].forEach((q, k) => k ? pult.lineTo(...q) : pult.moveTo(...q));
+  add(new THREE.ExtrudeGeometry(pult, {depth: .5, bevelEnabled: false}), mo, 1.6, 0, -.25, 0, 0, 0, bo);
+  add(new THREE.TorusGeometry(.17, .02, 7, 22), m.schwarz, 1.36, .92, .06, 0, Math.PI / 2, .5, bo);
+  add(new THREE.CylinderGeometry(.018, .018, .2, 6), m.schwarz, 1.43, .88, .06, 0, 0, 1.1, bo); bk(m.schwarz, .03, .03, .32, 1.35, .905, .06); bk(m.schwarz, .06, .2, .07, 1.42, .8, -.19, .5);
+  bk(mi, .55, .2, 1.1, .82, .28); bk(mo, .5, .05, .5, .85, .48, .1);
+  for (const u of [.9, 3.3]) bk(m.dunkel, .08, .16, .9, u, 0);
+  // Außenborder, hochgeklappt
+  const mg = new THREE.Group(); mg.position.set(-.02, .68, 0); mg.rotation.z = -.9; bo.add(mg);
+  const mk = (g, mat, x, y, z, rx = 0, ry = 0, rz = 0) => add(g, mat, x, y, z, rx, ry, rz, mg);
+  const haube = new THREE.Shape(); haube.moveTo(-.34, .16); haube.lineTo(.2, .16); haube.lineTo(.23, .42); haube.quadraticCurveTo(.2, .6, .02, .62); haube.lineTo(-.2, .56); haube.quadraticCurveTo(-.36, .5, -.38, .34);
+  mk(new THREE.ExtrudeGeometry(haube, {depth: .3, bevelEnabled: true, bevelSize: .05, bevelThickness: .06, bevelSegments: 3}), motor, 0, 0, -.15);
+  for (const s of [-1, 1]){ mk(new THREE.BoxGeometry(.4, .012, .01), mo, -.08, .19, s * .213); mk(new THREE.BoxGeometry(.24, .06, .01), m.blau, .06, .4, s * .213, 0, 0, -.12); mk(new THREE.BoxGeometry(.22, .03, .012), m.weiss, .06, .4, s * .214, 0, 0, -.12); }
+  mk(new THREE.BoxGeometry(.44, .16, .3), m.schwarz, -.06, .05, 0); mk(new THREE.BoxGeometry(.2, .62, .13), m.schwarz, -.08, -.3, 0); mk(new THREE.BoxGeometry(.42, .025, .22), m.schwarz, -.16, -.42, 0);
+  mk(new THREE.CylinderGeometry(.065, .04, .42, 10), m.schwarz, -.1, -.58, 0, 0, 0, Math.PI / 2); mk(new THREE.CylinderGeometry(.14, .14, .05, 14), m.schwarz, -.33, -.58, 0, 0, 0, Math.PI / 2);
+  bk(m.schwarz, .16, .36, .26, -.07, .3);
   // Floß hinter dem Beiboot: 3 m lang, 1,9 m breit, 50 cm hoch; zwei runde Schwimmkörper, Platte aus Tränenblech
   for (const z of [2.28, 3.72]) rohr(m.stahl, .23, [-50, 5.094, z], [-47, 5.202, z], 18);
   add(new THREE.BoxGeometry(3, .04, 1.9), m.deckel, -48.5, 5.398, 3, 0, 0, .036);
@@ -123,11 +209,55 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   const bt = new THREE.CanvasTexture(blech); bt.encoding = THREE.sRGBEncoding; bt.anisotropy = 8;
   const bp = new THREE.PlaneGeometry(2.96, 1.86); bp.rotateX(-Math.PI / 2); add(bp, new THREE.MeshLambertMaterial({map: bt}), -48.5, 5.423, 3, 0, 0, .036);
   add(new THREE.CylinderGeometry(.62, .7, 1.7, 16), m.weiss, -52.2, 3.2, 3.5);
-  bogen(m.rost, .4, [[-52.2, 3.9, 3.5], [-52.2, 5.2, 3.5], [-52.5, 5.9, 3.5], [-53.5, 6.25, 3.5]]);
-  rohr(m.stahl, .08, [-53.4, 2.4, -.5], [-53.4, 5, -.5]); add(new THREE.SphereGeometry(.62, 18, 12), m.weiss, -53.4, 5.7, -.5); add(new THREE.CylinderGeometry(.62, .5, .6, 18), m.weiss, -53.4, 5.35, -.5);
-  rohr(m.stahl, .04, [-53.4, 4.9, -4.2], [-53.4, 4.9, 3.8], 5); kiste(m.dunkel, .7, 1.2, 1.2, -52.2, 2.3, -1.6);
-  for (const z of [-4.1, -3.4, 3.2, 3.9]) add(new THREE.CylinderGeometry(.2, .2, 1.3, 10), m.stahl, -54.2, 3, z);
-  rohr(m.stahl, .04, [-52.6, 4.6, 1], [-53.6, 7.6, 1], 5); [[m.schwarz, 0], [m.rot, 1], [m.gold, 2]].forEach(([f, i]) => add(new THREE.BoxGeometry(1.5, .32, .04), f, -54.2, 7.1 - i * .32, 1));
+  const ab = new THREE.CatmullRomCurve3([[-52.2, 3.8, 3.5], [-52.2, 4.5, 3.5], [-52.42, 5.08, 3.5], [-52.95, 5.42, 3.5], [-53.45, 5.5, 3.5]].map(q => new THREE.Vector3(...q)));   // Auspuff mit schwarzer Öffnung nach achtern
+  // Rohrende schräg abgeschnitten: oben länger als unten
+  const SCHNITT = .62, rg = new THREE.TubeGeometry(ab, 26, .38, 20), rp = rg.attributes.position, et = ab.getTangent(1);
+  for (let i = 12; i <= 26; i++){ const mitte = ab.getPointAt(i / 26), w = glatt(12, 26, i) * SCHNITT; for (let k = 0; k <= 20; k++){ const n = i * 21 + k, h = (rp.getY(n) - mitte.y) * w; rp.setXYZ(n, rp.getX(n) + et.x * h, rp.getY(n) + et.y * h, rp.getZ(n)); } }
+  rg.computeVertexNormals(); add(rg, m.rost);
+  for (const [g, f, v] of [[new THREE.CircleGeometry(.33, 24), m.schwarz, .012], [new THREE.RingGeometry(.32, .385, 24), m.rost, .014]]){ const q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getY(i) * SCHNITT); g.computeVertexNormals(); const o = add(g, f, ...ab.getPoint(1).addScaledVector(ab.getTangent(1), v).toArray()); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ab.getTangent(1)); }
+  // ----- Heck unten, nach Fotos -----
+  const RY = 3.34;   // Höhe der Kästen = Oberkante Schanzkleid
+  const kasten = (z0, z1, k0, k1, kappen) => {   // Kasten am Heckspiegel, grauer Deckel, Klappe mit schwarzer Front
+    const b = z1 - z0, zm = (z0 + z1) / 2, kb = k1 - k0, km = (k0 + k1) / 2;
+    kiste(m.weiss, 1.15, RY - 2.33, b, -54.32, 2.3, zm); kiste(m.beton, 1.17, .03, b + .02, -54.32, RY - .03, zm);
+    kiste(m.beton, 1.04, .06, kb, -54.24, RY, km); kiste(m.schwarz, .03, .5, kb, -53.725, RY - .47, km);
+    for (const z of [k0 + .08, k1 - .08]) kiste(m.dunkel, .2, .05, .04, -54.66, RY + .06, z);
+    for (const z of kappen) add(new THREE.CylinderGeometry(.085, .085, .06, 14), m.stahl, -54.3, RY + .03, z);
+  };
+  kasten(.55, 3, 1.35, 2.25, [.95, 2.62]); kasten(-3, -1.35, -2.45, -1.6, [-2.72]);
+  for (const s of [-1, 1]){   // Ecken mit Pollern
+    const e = new THREE.Shape(); [[-54.93, 3], [-54.93, 4.9], [-53, 5.02], [-53, 4.55], [-53.75, 3]].forEach((q, k) => k ? e.lineTo(q[0], -s * q[1]) : e.moveTo(q[0], -s * q[1]));
+    const g = new THREE.ExtrudeGeometry(e, {depth: RY - 2.3, bevelEnabled: false}); g.rotateX(-Math.PI / 2); add(g, m.weiss, 0, 2.3, 0);
+    const d = new THREE.ShapeGeometry(e); d.rotateX(-Math.PI / 2); add(d, m.beton, 0, RY + .012, 0);
+    for (const [x, z] of [[-54.45, 3.45], [-53.7, 4.25]]){
+      add(new THREE.CylinderGeometry(.18, .18, .56, 18), m.stahl, x, RY + .28, s * z); add(new THREE.CylinderGeometry(.2, .2, .05, 18), m.weiss, x, RY + .58, s * z);
+      for (const h of [.2, .36]) rohr(m.stahl, .022, [x - .2, RY + h, s * (z + .2)], [x + .2, RY + h, s * (z - .2)], 6);
+    }
+  }
+  // Heckankerwinde zwischen den Kästen
+  kiste(m.beton, 1, .75, .3, -53.95, 2.35, .22); kiste(m.gelb, .16, .012, .14, -53.85, 3.1, .22);
+  for (const [r, z, b] of [[.42, -.3, .34], [.3, -.82, .22]]){ add(new THREE.CylinderGeometry(r * .82, r * .82, b, 18), m.dunkel, -54, 2.85, z, Math.PI / 2); for (const k of [-1, 1]) add(new THREE.CylinderGeometry(r, r, .03, 20), m.rost, -54, 2.85, z + k * b / 2, Math.PI / 2); }
+  rohr(m.stahl, .05, [-54, 2.85, -1.1], [-54, 2.85, .2]); add(new THREE.CylinderGeometry(.16, .16, .55, 14), m.orange, -53.3, 2.85, 0, 0, 0, .5); kiste(m.orange, .2, .2, .22, -53.2, 2.5, .05);
+  add(new THREE.CylinderGeometry(.13, .13, .34, 14), m.pumpe, -54.45, 2.95, -.85, Math.PI / 2);
+  // Treppe vom Dach aufs Achterdeck, an der Rückwand entlang: oben backbord, unten Mitte
+  for (let i = 0; i < 10; i++) kiste(m.dunkel, .66, .04, .24, -51.42, 2.5 + i * .23, .05 - i * .27);
+  for (const x of [-51.76, -51.08]) rohr(m.stahl, .045, [x, 2.32, .22], [x, 4.66, -2.55], 6);
+  for (const h of [.5, .95]) rohr(m.stahl, .025, [-51.78, 2.45 + h, .1], [-51.78, 4.62 + h, -2.45], 6);
+  for (const f of [0, .5, 1]) rohr(m.stahl, .03, [-51.78, 2.45 + 2.17 * f, .1 - 2.55 * f], [-51.78, 3.4 + 2.17 * f, .1 - 2.55 * f], 6);
+  // Antennenkuppel auf Vierkantpfosten, flacher Querbalken
+  kiste(m.beton, .13, 2.75, .13, -54.7, 2.3, -.5); kiste(m.beton, .16, .05, 8, -54.7, 5, -.2); kiste(m.beton, .34, .06, .34, -54.7, 5.05, -.5);
+  add(new THREE.CylinderGeometry(.42, .27, .16, 24), m.weiss, -54.7, 5.19, -.5); add(new THREE.CylinderGeometry(.41, .42, .42, 24), m.weiss, -54.7, 5.48, -.5); add(new THREE.SphereGeometry(.41, 24, 10, 0, 6.2832, 0, 1.5708), m.weiss, -54.7, 5.69, -.5);
+  // Flagge am Dachrand
+  // Stoff weht nach achtern, hängt etwas durch und wirft Falten; Normalen über die ganze Fläche, damit die Falten weich schattiert sind
+  rohr(m.stahl, .032, [-50.85, 4.8, -.1], [-52.3, 7.8, -.1], 8); add(new THREE.SphereGeometry(.06, 12, 8), m.rost, -52.32, 7.84, -.1);
+  const fu = 36, fv = 18, fp = [], fi = [[], [], []];
+  for (let j = 0; j <= fv; j++) for (let i = 0; i <= fu; i++){
+    const u = i / fu, v = j / fv, f = .965 - v * .3, welle = u * 10.5 - v * 2.2, w = Math.pow(u, .75);
+    fp.push(-50.85 - 1.45 * f - 1.3 * u + .1 * w * Math.cos(welle) - .12 * u * v, 4.8 + 3 * f - .42 * Math.pow(u, 1.35) + .05 * w * Math.sin(welle * .8 + 1) + .08 * u * v, -.1 + .17 * w * Math.sin(welle) + .06 * u * Math.sin(v * 5 + u * 4));
+    if (i < fu && j < fv){ const k = j * (fu + 1) + i, n = k + fu + 1; fi[Math.floor(j / 6)].push(k, n, k + 1, k + 1, n, n + 1); }
+  }
+  const ganz = new THREE.BufferGeometry(); ganz.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); ganz.setIndex(fi.flat()); ganz.computeVertexNormals();
+  [0x22242a, 0xd0202c, 0xf5c400].forEach((f, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', ganz.attributes.position); g.setAttribute('normal', ganz.attributes.normal); g.setIndex(fi[k]); add(g, zwei(f)); });
 
   // ----- Schriftzüge -----
   const schrift = (text, farbe, b, h) => { const k = document.createElement('canvas'); k.width = 1024; k.height = 1024 * h / b; const g = k.getContext('2d'); g.fillStyle = farbe; g.textAlign = 'center'; g.textBaseline = 'middle'; let p = k.height * .98; do { g.font = 'bold ' + p + 'px Arial, Helvetica, sans-serif'; p -= 2; } while (g.measureText(text).width > 1000 && p > 8); g.fillText(text, 512, k.height * .54);
@@ -135,6 +265,9 @@ function baueSchiff(THREE, {name = '', heimat = ''} = {}){
   if (name){
     const o = schrift(name.toUpperCase(), '#15171b', 4.6, .72); o.position.set(-55.06, 2.96, 0); o.rotation.y = -Math.PI / 2; S.add(o);
     for (const s of [-1, 1]){ const x = 46.5, y = (blauH(46.5) + dick(46.5) + oben(46.5)) / 2, z = halb(x, y), z2 = halb(x + 1.6, y); const p = schrift(name.toUpperCase(), '#15171b', 3.2, .46); p.position.set(x + .1, y, s * (z + .1)); p.rotation.y = (s > 0 ? 0 : Math.PI) + s * Math.atan2(z - z2, 1.6); S.add(p); }
+  }
+  if (name) for (const s of [-1, 1]){   // Name vorn am Beiboot
+    const v = 3.43, h = 4.15, q = schrift(name.toUpperCase(), '#15171b', .85, .17); q.position.set((v + h) / 2, (by.rand(3.8) + by.tau(3.8)) / 2 + .02, s * ((bb(v) + bb(h)) / 2 + .055)); q.rotation.y = (s > 0 ? 0 : Math.PI) + s * Math.atan2(bb(v) - bb(h), h - v); bo.add(q);
   }
   if (heimat){ const o = schrift(heimat.toUpperCase(), '#eef2f8', 4, .44); o.position.set(-55.04, blauH(-55) + .25, 0); o.rotation.y = -Math.PI / 2; S.add(o); }
   return S;
@@ -219,6 +352,6 @@ function baueSchaum(THREE){
 // Lichter in Schiffsmaßen: [x, y, z, Farbe, von, bis] – von/bis = sichtbar bei dieser Seitenpeilung (Grad, 0 = voraus, + = Steuerbord)
 const SCHIFF_LICHTER = {
   fahrt: [[50, 9.8, 0, '255,250,235', -112.5, 112.5], [-37.9, 4.4, 4.6, '60,255,120', 0, 112.5], [-37.9, 4.4, -4.6, '255,50,45', -112.5, 0], [-54.4, 4.2, 0, '255,250,235', 112.5, 247.5]],
-  still: [[50, 9.8, 0, '255,250,235', -180, 180]],
-  deck: [[41, 4.4, 0], [30, 3, 0], [18, 3, 0], [6, 3, 0], [-6, 3, 0], [-18, 3, 0], [-30, 3, 0], [-45, 5.6, 0], [-52.5, 3.4, 0]]
+  still: [],   // beim Stillliegen sind Topp- und Hecklicht aus, nur die Deckbeleuchtung brennt
+  deck: [[41, 4.4, 0], [30, 3, 0], [18, 3, 0], [6, 3, 0], [-6, 3, 0], [-18, 3, 0], [-30, 3, 0], [-45, 5.6, 0]]
 };
