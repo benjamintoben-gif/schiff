@@ -287,8 +287,10 @@
         <div class="klein">Stimmprofil wählen (verändert Tempo und Tonhöhe):</div>
         <div id="st_profile" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px"></div>
         <label class="klein">Stimme vom Handy<br><select id="st_name" style="width:100%;font-size:15px;padding:6px"></select></label><br>
-        <label class="klein">Tempo: <b id="st_tempo_w"></b><br><input type="range" id="st_tempo" min="0.6" max="1.5" step="0.05" style="width:100%"></label><br>
-        <label class="klein">Tonhöhe (tiefer ↔ höher): <b id="st_hoehe_w"></b><br><input type="range" id="st_hoehe" min="0.5" max="1.6" step="0.05" style="width:100%"></label>
+        <div class="klein">Sprechtempo: <b id="st_tempo_w" style="font-size:17px;color:var(--text)"></b></div>
+        <div style="display:flex;gap:8px;margin:6px 0"><button id="st_minus" type="button" style="flex:1;font-size:17px;padding:14px 8px;margin:0">➖ Langsamer</button><button id="st_plus" type="button" style="flex:1;font-size:17px;padding:14px 8px;margin:0">➕ Schneller</button></div>
+        <input type="range" id="st_tempo" min="0.5" max="1.8" step="0.05" aria-label="Sprechtempo" style="width:100%;height:36px"><br>
+        <label class="klein">Tonhöhe (tiefer ↔ höher): <b id="st_hoehe_w"></b><br><input type="range" id="st_hoehe" min="0.5" max="1.6" step="0.05" style="width:100%;height:36px"></label>
         <div style="text-align:center;margin-top:6px"><button id="st_test" style="font-size:16px;padding:8px 12px">🔊 Probe hören</button>
           <button id="st_standard" style="font-size:16px;padding:8px 12px">↺ Standard</button></div>
         <div class="klein">Die Stimmen selbst kommen vom Handy, nicht von der App – Chrome zeigt oft nur eine deutsche Stimme an. Andere Stimme (männlich/weiblich): Handy-Einstellungen → System → Sprache → Sprachausgabe (Text-in-Sprache) → Google ⚙️ → Deutsch → gewünschte Stimme antippen. Die App spricht dann mit dieser Stimme. Wird sofort gespeichert.</div>
@@ -383,6 +385,7 @@
       <li><b>Hochwassermarken, Risikostrecken:</b> Rheinschifffahrtspolizeiverordnung § 10.01, Rheinschiffspersonalverordnung. Tiefe Staustrecke Basel–Iffezheim: BAW.</li>
       <li><b>Bilgenentöler:</b> Streckenfahrplan der Bilgenentölungsgesellschaft mbH 2025; Bilgenentwässerungsverband (BEV).</li>
       <li><b>Bunkerstationen:</b> nach den Webseiten der Anbieter, Stand 27.11.2026.</li>
+      <li><b>Telefon Kieboom:</b> öffentliche Verzeichnisse, Stand 26.12.2026.</li>
     </ul>
     <p class="klein">Stand dieser Hinweise: 03.12.2026</p>
     </div></details>
@@ -1076,7 +1079,7 @@ function istVerkehr(e){ return e[4] !== e[5] && (e[6] !== undefined ? !!e[6] : /
 const BUNKER_STANDARD = [
   {name:'Slurink Bunkerstation Lobith', ort:'Tolkamer, Europakade 1 (Boven-Rijn)', tel:'+31316541574', kanal:'', zeiten:'Am Bunkerstation rund um die Uhr, Bunkerboot nicht 0–6 Uhr', km:null},
   {name:'Neptun Heijmen Bunkerstation', ort:'Nijmegen, Havenweg 18 (Waal)', tel:'+31243774852', kanal:'', zeiten:'Mo–Fr 8–18 Uhr, Sa 7–17 Uhr', km:null},
-  {name:'Kieboom Bunkerstation', ort:'Werkendam (Raum Gorinchem–Dordrecht–Moerdijk)', tel:'', kanal:'', zeiten:'Bunkerservice 24/6 auf Anfrage', km:null},
+  {name:'Kieboom Bunkerstation', ort:'Werkendam, Biesboschhaven Zuid 20 (Raum Gorinchem–Dordrecht–Moerdijk)', tel:'+31653396410', tel_mehr:[['Vertretung','+31644015766'],['Zentrale','+31183503300']], kanal:'', zeiten:'Bunkerservice 24/6 auf Anfrage', km:null},
   {name:'Slurink Bunkerstation Dordrecht', ort:'Dordrecht, Merwedestraat 48S', tel:'+31786133177', kanal:'', zeiten:'Am Bunkerstation rund um die Uhr, Bunkerboot nicht 0–6 Uhr', km:null},
   {name:'Bunkerstation Delta', ort:'Dordrecht, Hooikade 3', tel:'+31786135544', kanal:'82', zeiten:'Mo–Fr rund um die Uhr, Sa 0–22 Uhr', km:977, lat:51.81557, lon:4.65981},
   {name:'Oliehandel Terlouw', ort:'Puttershoek (Raum Dordrecht / Hollandsch Diep)', tel:'', kanal:'', zeiten:'Mo–Fr 7:30–21 Uhr, Sa 8:30–16:30 Uhr, So geschlossen', km:null},
@@ -1134,6 +1137,9 @@ $('vs_neu').onclick = () => {
 }
 
 let BUNKER = (()=>{ try { const g = JSON.parse(localStorage.getItem('bunker_eigen') || 'null'); if (Array.isArray(g)) return g; } catch(e) {} return BUNKER_STANDARD.map(b => ({...b})); })();
+// Eigene Liste gespeichert, bevor es die Nummern von Kieboom gab: fehlende Nummer nachtragen, eigene Eingaben bleiben
+BUNKER.forEach(b => { const s = BUNKER_STANDARD.find(x => x.tel_mehr && x.name === b.name); if (s && !b.tel){ b.tel = s.tel; b.tel_mehr = s.tel_mehr; if (b.ort === 'Werkendam (Raum Gorinchem–Dordrecht–Moerdijk)') b.ort = s.ort; } });
+function bunkerTelMehr(b){ return (b.tel_mehr || []).map(([art, nr]) => '<br><a href="tel:' + String(nr).replace(/[^+0-9]/g, '') + '">📞 ' + esc(nr) + '</a> (' + esc(tr(art)) + ')').join(''); }
 // ====================================
 
 const $ = id => document.getElementById(id);
@@ -1220,6 +1226,11 @@ Object.assign(UEBERSETZUNG_PL, {
   "bis zur max. Abladetiefe": "do maks. zanurzenia",
   "Bitte einen Tiefgang zwischen 0,50 und 5,00 m eingeben.": "Podaj zanurzenie między 0,50 a 5,00 m.",
   "Tiefe bei GlW": "Głębokość przy GlW",
+  "Vertretung": "Zastępstwo", "Zentrale": "Centrala", "Telefon Kieboom:": "Telefon Kieboom:",
+  "öffentliche Verzeichnisse, Stand 26.12.2026.": "publiczne spisy, stan na 26.12.2026.",
+  "Sprechtempo:": "Tempo mowy:", "➖ Langsamer": "➖ Wolniej", "➕ Schneller": "➕ Szybciej",
+  "Ich spreche jetzt so.": "Teraz mówię tak.",
+  "Sprachansagen sind ausgeschaltet. Unter „Funktionen“ wieder einschalten.": "Komunikaty głosowe są wyłączone. Włącz je w „Funkcje”.",
   "geschätzt, ±1 m": "szacunkowo, ±1 m",
   "Sohle lädt …": "Dno się ładuje …",
   "Sohle lädt nicht, neuer Versuch …": "Dno się nie ładuje, ponawiam …",
@@ -1335,6 +1346,7 @@ const BEFEHL_PL = [
   [/\bkiedy\b.*\b(dopłyn|przypłyn|będ|dotr)\w*|\bile jeszcze\b|\bjak daleko\b|\bprzybyci\w*/g, 'ankunft'],
   [/\bkana\w*|\bradio\w*/g, 'kanal'], [/\bwodowskaz\w*|\bstan wody\b|\bpoziom wody\b/g, 'pegel'],
   [/\bgdzie jestem\b|\bpozycj\w*|\bkt[óo]ry kilometr\b/g, 'wo bin ich'], [/\bkilometr\w*/g, 'kilometer'],
+  [/\bmów\w* wolniej\b/g, 'sprich langsamer'], [/\bmów\w* szybciej\b/g, 'sprich schneller'], [/\bmów\w* normalnie\b/g, 'sprich normal'],
   [/\bprędkoś\w*|\bjak szybko\b/g, 'geschwindigkeit'], [/\s+i\s+/g, ' und ']
 ].map(([re, ers]) => pw(re, ers));
 function befehlAufDeutsch(t){
@@ -2703,7 +2715,7 @@ function fuelleStimmen(){
     : '<option value="">Standardstimme</option>';
   if (e.name && alle.some(v => v.name === e.name)) sel.value = e.name;
   $('st_tempo').value = e.tempo; $('st_hoehe').value = e.hoehe;
-  $('st_tempo_w').textContent = String(e.tempo).replace('.', ',');
+  $('st_tempo_w').textContent = Math.round(e.tempo * 100) + ' %';
   $('st_hoehe_w').textContent = String(e.hoehe).replace('.', ',');
   zeigeStimmProfile();
 }
@@ -2725,7 +2737,7 @@ function zeigeStimmProfile(){
 }
 function stimmeSpeichern(){
   ls.set('stimme', {name: $('st_name').value, tempo: +$('st_tempo').value, hoehe: +$('st_hoehe').value});
-  $('st_tempo_w').textContent = $('st_tempo').value.replace('.', ',');
+  $('st_tempo_w').textContent = Math.round($('st_tempo').value * 100) + ' %';
   $('st_hoehe_w').textContent = $('st_hoehe').value.replace('.', ',');
   zeigeStimmProfile();
 }
@@ -2869,6 +2881,18 @@ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = fuelleStimmen
 fuelleStimmen();
 ['st_name','st_tempo','st_hoehe'].forEach(id => $(id).addEventListener('input', stimmeSpeichern));
 $('st_name').addEventListener('change', stimmeSpeichern);
+// Nach jeder Änderung gleich vorsprechen, sonst merkt man nicht, ob sich etwas getan hat
+let stProbeUhr = null;
+function stimmeProbe(){
+  clearTimeout(stProbeUhr);
+  stProbeUhr = setTimeout(() => { if (!sprichKanal('Kanal 18 auf Kanal 22 wechseln.', true)) meldung('Sprachansagen sind ausgeschaltet. Unter „Funktionen“ wieder einschalten.'); }, 350);
+}
+function sprechtempo(um){   // um = 0: zurück auf normal
+  const s = $('st_tempo'); s.value = um ? Math.min(+s.max, Math.max(+s.min, stimmeEinst().tempo + um)) : 0.95; stimmeSpeichern();
+}
+$('st_minus').onclick = () => { sprechtempo(-0.1); stimmeProbe(); };
+$('st_plus').onclick = () => { sprechtempo(0.1); stimmeProbe(); };
+['st_tempo','st_hoehe','st_name'].forEach(id => $(id).addEventListener('change', stimmeProbe));
 $('st_profile').addEventListener('click', e => {
   const b = e.target.closest('.st_prof'); if (!b) return;
   const p = STIMM_PROFILE[+b.dataset.i];
@@ -3092,7 +3116,7 @@ function zeigeBunker(){
       (b.zeiten ? '<br>' + esc(b.zeiten) : '') +
       (b.kanal ? '<br>Funk: Kanal ' + esc(b.kanal) : '') +
       (b.notiz ? '<br><i>' + esc(b.notiz) + '</i>' : '') +
-      '<br>' + (tel ? '<a href="tel:' + tel + '">📞 ' + esc(b.tel) + '</a>' : '<span class="orange">❗ Telefonnummer fehlt</span>') + '</div>';
+      '<br>' + (tel ? '<a href="tel:' + tel + '">📞 ' + esc(b.tel) + '</a>' : '<span class="orange">❗ Telefonnummer fehlt</span>') + bunkerTelMehr(b) + '</div>';
   });
   $('bunkerliste').innerHTML = html;
 }
@@ -4404,7 +4428,7 @@ function zeichneOrte(){
   BUNKER.forEach(b=>{
     if (b.lat == null) return;
     L.circleMarker([b.lat, b.lon], {radius: 7, color: '#102030', weight: 2, fillColor: '#7ee08a', fillOpacity: 1})
-      .bindPopup('<b>' + esc(b.name) + '</b><br>' + esc(b.zeiten) + (b.kanal ? '<br>Kanal ' + esc(b.kanal) : '') + (b.tel ? '<br><a href="tel:' + String(b.tel).replace(/[^+0-9]/g, '') + '">📞 ' + esc(b.tel) + '</a>' : ''))
+      .bindPopup('<b>' + esc(b.name) + '</b><br>' + esc(b.zeiten) + (b.kanal ? '<br>Kanal ' + esc(b.kanal) : '') + (b.tel ? '<br><a href="tel:' + String(b.tel).replace(/[^+0-9]/g, '') + '">📞 ' + esc(b.tel) + '</a>' : '') + bunkerTelMehr(b))
       .addTo(ortSchicht);
   });
 }
@@ -5005,6 +5029,9 @@ async function sprachBefehl(text){
     antworte(teile.length ? 'Pegel: ' + teile.join(', ') + '.' : 'Keine aktuellen Pegel geladen.'); return;
   }
   if (/wo bin ich|position|kilometer/.test(t)){ antworte(aktKm != null ? 'Du bist bei Rheinkilometer ' + zahlSprech(aktKm) + '.' : 'Deine Position ist noch nicht bekannt.'); return; }
+  if (/(sprich|sprech|rede|stimme|ansage).*(langsamer|schneller|normal)/.test(t)){
+    sprechtempo(/langsamer/.test(t) ? -0.15 : /schneller/.test(t) ? 0.15 : 0); antworte('Ich spreche jetzt so.'); return;
+  }
   if (/geschwindigkeit|wie schnell|tempo/.test(t)){ antworte(aktuelleKmh ? zahlSprech(aktuelleKmh) + ' Kilometer pro Stunde.' : 'Keine Geschwindigkeit bekannt.'); return; }
   antworte('Das habe ich nicht verstanden. Du kannst zum Beispiel sagen: Berechne eine Route von Dormagen nach Antwerpen. Wie viel Ladung kann ich mitnehmen? Wann komme ich an? Welcher Kanal? Wie ist der Pegel in Köln?');
 }
