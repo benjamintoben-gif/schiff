@@ -4724,7 +4724,7 @@ function karteStandort(la, lo, genau, tempo, gpsKurs, fern){   // fern = weit we
     posKreis = L.circle([la, lo], {radius: genau || 20, color: '#4aa3ff', weight: 1, fillOpacity: 0.15}).addTo(karte);
     posMarker = L.circleMarker([la, lo], {radius: 9, color: '#ffffff', weight: 3, fillColor: '#1e88ff', fillOpacity: 1}).addTo(karte).bindPopup('Dein Schiff');
   } else {
-    posMarker.setLatLng([la, lo]); posKreis.setLatLng([la, lo]); posKreis.setRadius(genau || 20);
+    posMarker.setLatLng([la, lo]); posKreis.setLatLng([la, lo]); posKreis.setRadius(posKreis.getRadius() * 0.85 + (genau || 20) * 0.15);
   }
   if (mitfahren){
     if (ersteFix){ karte.setView([la, lo], FAHR_ZOOM); ersteFix = false; }
@@ -5088,8 +5088,10 @@ window.addEventListener('online', ()=>{ if (gpsAktiv && Date.now() - gpsLetzterP
 // ----- GPS-Punkte prüfen und glätten -----
 // 1. Ausreißer weg: sehr ungenaue Punkte und unmögliche Sprünge (schneller als 50 km/h) zählen nicht.
 //    Nach 3 verworfenen Punkten in Folge oder 2 Minuten Pause wird der neue Punkt trotzdem genommen (Schiff war wirklich woanders).
-// 2. Glätten (einfacher Kalman-Filter): ruhiger Schiffspunkt, Kilometer und Karte springen nicht hin und her.
-const GPS_MAX_UNGENAU = 150, GPS_MAX_MS = 50 / 3.6, GPS_GLAETT_MS = 5;   // m, m/s (50 km/h), m/s Bewegungsfreiheit für den Filter
+// 2. Glätten (Kalman-Filter mit Ort und Geschwindigkeit): ein Frachtschiff ändert Tempo und Kurs nur langsam. Der Filter fährt mit dem
+//    gemessenen Tempo mit und zieht den Ort nur sanft nach. So zappelt der Punkt nicht und hinkt auch nicht hinterher.
+const GPS_MAX_UNGENAU = 150, GPS_MAX_MS = 50 / 3.6;   // m, m/s (50 km/h)
+const GPS_TRAEG = 0.02, GPS_ZAEH = 12;   // wie schnell sich das Tempo ändern darf (m²/s³) / GPS-Fehler wandern langsam, ein einzelner Punkt zählt darum nur 1/12
 let gpsGut = null, gpsVerworfen = 0, gpsFilter = null;
 function gpsPunktOk(la, lo, gen, t){
   if (gen > GPS_MAX_UNGENAU) return false;   // nur grob über Funkmasten/WLAN geortet: Schiff läge sonst an Land
@@ -5099,17 +5101,29 @@ function gpsPunktOk(la, lo, gen, t){
   const d = distanz(gpsGut.la, gpsGut.lo, la, lo);
   return !(d > 2 * (gen + gpsGut.gen) + 30 && d / Math.max(dt, 1) > GPS_MAX_MS);
 }
-function gpsGlaetten(la, lo, gen, t){
+function gpsGlaetten(la, lo, gen, t, tempo, kurs){   // -> {la, lo, vn, vo}: Ort und Geschwindigkeit nach Norden und Osten in m/s
   gen = Math.max(gen || 10, 3);
-  if (!gpsFilter || (t - gpsFilter.t) > 120000){ gpsFilter = {la, lo, v: gen * gen, t}; return gpsFilter; }
-  const dt = Math.max((t - gpsFilter.t) / 1000, 0);
-  gpsFilter.v += dt * GPS_GLAETT_MS * GPS_GLAETT_MS;
-  const k = gpsFilter.v / (gpsFilter.v + gen * gen);
-  gpsFilter.la += k * (la - gpsFilter.la);
-  gpsFilter.lo += k * (lo - gpsFilter.lo);
-  gpsFilter.v = (1 - k) * gpsFilter.v;
-  gpsFilter.t = t;
-  return gpsFilter;
+  let f = gpsFilter;
+  if (!f || t - f.t > 120000 || distanz(f.la, f.lo, la, lo) > 1000) return gpsFilter = {la, lo, vn: 0, vo: 0, p: gen * gen, k: 0, w: 9, t, weg: 0};
+  const dt = Math.max((t - f.t) / 1000, 0), mLo = 111195 * Math.cos(la * Math.PI / 180); f.t = t;
+  // weiterfahren wie bisher; p, k, w = Unsicherheit von Ort, Ort/Tempo und Tempo
+  f.la += f.vn * dt / 111195; f.lo += f.vo * dt / mLo;
+  f.p += 2 * dt * f.k + dt * dt * f.w + GPS_TRAEG * dt ** 3 / 3; f.k += dt * f.w + GPS_TRAEG * dt * dt / 2; f.w += GPS_TRAEG * dt;
+  // Ort nachziehen, weit abseits liegende Punkte zählen weniger
+  const dn = (la - f.la) * 111195, dO = (lo - f.lo) * mLo, ab = Math.hypot(dn, dO), grenze = 3 * Math.sqrt(f.p + gen * gen);
+  f.weg = ab > grenze ? f.weg + dt : 0;
+  if (f.weg > 40){ gpsFilter = null; return gpsGlaetten(la, lo, gen, t); }   // 40 s lang woanders: der Filter lag falsch
+  const R = gen * gen * Math.max(1, GPS_ZAEH / Math.max(dt, 1)) * Math.max(1, ab / grenze) ** 2, g = f.p / (f.p + R), h = f.k / (f.p + R);
+  f.la += g * dn / 111195; f.lo += g * dO / mLo; f.vn += h * dn; f.vo += h * dO;
+  f.w -= h * f.k; f.k *= 1 - g; f.p *= 1 - g;
+  // Tempo und Kurs direkt vom Satelliten sind viel genauer als der Ort
+  const steht = tempo != null && tempo < 0.4 && gen <= 50;
+  if (steht || (tempo >= 0.4 && tempo < 15 && Number.isFinite(kurs))){
+    const w = kurs * Math.PI / 180, en = (steht ? 0 : tempo * Math.cos(w)) - f.vn, eo = (steht ? 0 : tempo * Math.sin(w)) - f.vo, S = f.w + 0.5, gv = f.w / S, gp = f.k / S;
+    f.la += gp * en / 111195; f.lo += gp * eo / mLo; f.vn += gv * en; f.vo += gv * eo;
+    f.p -= gp * f.k; f.k *= 1 - gv; f.w *= 1 - gv;
+  }
+  return f;
 }
 
 // ----- Schiff bleibt auf dem Wasser und liegt still, bis es eindeutig fährt -----
@@ -5253,10 +5267,14 @@ function lgFaehrt(){
   const o = kaesten.filter(Boolean).map(lgMitte); if (o.length < 3) return null;   // noch zu kurz gemessen
   let weg = 0; for (let i = 1; i < o.length; i++) weg += distanz(o[i - 1][0], o[i - 1][1], o[i][0], o[i][1]);
   const netto = distanz(o[0][0], o[0][1], o[o.length - 1][0], o[o.length - 1][1]), gerade = weg ? netto / weg : 0;
-  const nass = P.filter(p => p.d <= 25).length / P.length, v = P.map(p => p.v).filter(x => x != null).sort((a, b) => a - b);
+  const nass = P.filter(p => p.d <= 25).length / P.length, dauerS = Math.max(1, (ende - P[0].t) / 1000), v = P.map(p => p.v).filter(x => x != null).sort((a, b) => a - b);
   const satellit = v.length < P.length / 3 ? !lgTempoDa : v[v.length >> 1] >= 0.4;   // Tempo direkt vom GPS, im Stand nahe 0, auch wenn die Position wandert
-  const genau = P.filter(p => p.gen <= 30).length >= P.length / 2, dauer = (ende - P[0].t) / 1000;
-  return netto >= 35 && gerade >= 0.7 && nass >= 0.7 && satellit && genau && netto / dauer < 9;   // über 32 km/h fährt kein Frachtschiff
+  if (v.length >= P.length / 3 && v[v.length >> 1] >= 0.8 && nass >= 0.3 && netto / dauerS < 9){   // der Satellit misst Fahrt: dann nie als liegend werten, auch wenn der Ort gerade ungenau ist
+    const soll = v[v.length >> 1] * dauerS;
+    return netto >= 35 && netto >= 0.4 * soll && netto <= 2.5 * soll ? true : null;
+  }
+  const genau = P.filter(p => p.gen <= 30).length >= P.length / 2;
+  return netto >= 35 && gerade >= 0.7 && nass >= 0.7 && satellit && genau && netto / dauerS < 9;   // über 32 km/h fährt kein Frachtschiff
 }
 function lgLiegeplatz(a){   // am Ziel mit genau bekannter Lage: dort festmachen
   const z = fahrtZiel && fahrtZiel.lage; if (!z || !fahrtZiel.liegeplatz || distanz(a.la, a.lo, z.lat, z.lon) > WA_ZIEL_M) return;
@@ -5265,8 +5283,22 @@ function lgLiegeplatz(a){   // am Ziel mit genau bekannter Lage: dort festmachen
 function lgAnkern(la, lo, gen){
   const w = aufsWasser(la, lo) || {la, lo}; lgAnker = {la: w.la, lo: w.lo, gen, v: waFenster && waFenster.k}; lgWegSeit = null; lgLiegeplatz(lgAnker);
 }
-// Aufruf bei jedem angenommenen GPS-Punkt -> {la, lo, steht, nass}
+// Wechselt die App zwischen Liegen, Fahren und Uferkante, gleitet das Schiff in etwa 20 s hinüber statt zu springen
+let lgGleit = null;   // zuletzt gezeigter Ort und Rest des Versatzes
 function lgOrt(roh, glatt, gen, t){
+  const o = lgZielOrt(roh, glatt, gen, t), g = lgGleit, dt = g ? (t - g.t) / 1000 : 0, vn = o.steht ? 0 : glatt.vn || 0, vo = o.steht ? 0 : glatt.vo || 0;
+  const neu = {t, zLa: o.la, zLo: o.lo, la: 0, lo: 0};
+  if (g && dt < 30 && distanz(g.zLa, g.zLo, o.la, o.lo) < 1000){
+    const mLo = 111195 * Math.cos(o.la * Math.PI / 180), sLa = o.la - g.zLa - vn * dt / 111195, sLo = o.lo - g.zLo - vo * dt / mLo, ab = Math.exp(-dt / 7);
+    const sprung = Math.hypot(sLa * 111195, sLo * mLo) > 3;   // mehr als die normale Bewegung
+    neu.la = (g.la - (sprung ? sLa : 0)) * ab; neu.lo = (g.lo - (sprung ? sLo : 0)) * ab;
+    if (Math.hypot(neu.la * 111195, neu.lo * mLo) < 0.3) neu.la = neu.lo = 0;
+  }
+  lgGleit = neu;
+  return {...o, la: o.la + neu.la, lo: o.lo + neu.lo};
+}
+// Aufruf bei jedem angenommenen GPS-Punkt -> {la, lo, steht, nass}
+function lgZielOrt(roh, glatt, gen, t){
   const w = aufsWasser(roh.latitude, roh.longitude);
   if (!w) { lgNeu(); return {la: glatt.la, lo: glatt.lo, steht: false, nass: false, fern: !!netz}; }
   if (lgPunkte.length && t - lgPunkte[lgPunkte.length - 1].t > 120000) lgNeu();   // lange kein GPS: neu messen
@@ -5290,7 +5322,7 @@ function lgOrt(roh, glatt, gen, t){
       if (lgStopp && distanz(lgStopp.la, lgStopp.lo, ma, mo) > 150){ ma = lgStopp.la; mo = lgStopp.lo; }   // GPS ist beim Anhalten weggewandert
       lgAnkern(ma, mo, gen);
     }
-  } else if (f) lgStehtSeit = null;
+  } else lgStehtSeit = null;
   if (lgAnker) return {la: lgAnker.la, lo: lgAnker.lo, steht: true, nass: true};
   if (f === false && lgStopp && distanz(lgStopp.la, lgStopp.lo, glatt.la, glatt.lo) > 150) return {la: lgStopp.la, lo: lgStopp.lo, steht: true, nass: true};
   const g = aufsWasser(glatt.la, glatt.lo) || w;
@@ -5348,9 +5380,9 @@ function pruefe(pos){
   }
   gpsVerworfen = 0; gpsGutZeit = Date.now();
   gpsGut = {la: roh.latitude, lo: roh.longitude, gen: accuracy, t: pos.timestamp};
-  const glatt = gpsGlaetten(roh.latitude, roh.longitude, accuracy, pos.timestamp);
+  const glatt = gpsGlaetten(roh.latitude, roh.longitude, accuracy, pos.timestamp, roh.speed, roh.heading);
   const ort = lgOrt(roh, glatt, accuracy, pos.timestamp), la = ort.la, lo = ort.lo;   // nie an Land, liegt still bis zur Abfahrt
-  const tempoGps = ort.steht ? 0 : roh.speed, kursGps = ort.steht ? null : roh.heading;
+  const tempoGps = ort.steht ? 0 : roh.speed, kursGps = ort.steht ? null : Number.isFinite(roh.heading) && Math.hypot(glatt.vn, glatt.vo) > 0.5 ? (Math.atan2(glatt.vo, glatt.vn) * 180 / Math.PI + 360) % 360 : roh.heading;   // geglätteter Kurs, sonst pendelt das Schiff
   letztePos = {latitude: la, longitude: lo, accuracy, speed: tempoGps, heading: kursGps};
   karteStandort(la, lo, accuracy, tempoGps, kursGps, ort.fern);
 
