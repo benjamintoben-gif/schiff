@@ -5417,6 +5417,14 @@ function lgFaehrt(){
   let weg = 0; for (let i = 1; i < o.length; i++) weg += distanz(o[i - 1][0], o[i - 1][1], o[i][0], o[i][1]);
   const netto = distanz(o[0][0], o[0][1], o[o.length - 1][0], o[o.length - 1][1]), gerade = weg ? netto / weg : 0;
   const nass = P.filter(p => p.d <= 25).length / P.length, dauerS = Math.max(1, (ende - P[0].t) / 1000), v = P.map(p => p.v).filter(x => x != null).sort((a, b) => a - b);
+  // Der Ort wandert Stück für Stück deutlich in eine Richtung: das ist Fahrt, auch wenn das Handy kein Tempo mitschickt oder nur ungenau ortet.
+  // Springt das GPS im Liegen, geht es dagegen hin und her oder in einem einzigen großen Satz.
+  if (o.length >= 5 && nass >= 0.3 && gerade >= 0.9 && netto / dauerS < 9){
+    const [aLa, aLo] = o[0], [bLa, bLo] = o[o.length - 1], mLo = 111195 * Math.cos(aLa * Math.PI / 180), dn = (bLa - aLa) * 111195, dO = (bLo - aLo) * mLo;
+    const schritte = o.slice(1).map((q, i) => ((q[0] - o[i][0]) * 111195 * dn + (q[1] - o[i][1]) * mLo * dO) / (netto * netto || 1));   // Anteil jedes Stücks am ganzen Weg
+    const gen = P.map(p => p.gen).sort((a, b) => a - b)[P.length >> 1];
+    if (netto >= Math.max(80, 2 * gen) && schritte.every(x => x > 0.05 && x < 0.45)) return true;
+  }
   const satellit = v.length < P.length / 3 ? !lgTempoDa : v[v.length >> 1] >= 0.4;   // Tempo direkt vom GPS, im Stand nahe 0, auch wenn die Position wandert
   if (v.length >= P.length / 3 && v[v.length >> 1] >= 0.8 && nass >= 0.3 && netto / dauerS < 9){   // der Satellit misst Fahrt: dann nie als liegend werten, auch wenn der Ort gerade ungenau ist
     const soll = v[v.length >> 1] * dauerS;
@@ -5547,7 +5555,8 @@ function pruefe(pos){
   // GPS-Genauigkeit mal mehr, mal weniger hinterher – das ließ das Tempo schwanken.
   // Danach wird die Anzeige noch sanft nachgeführt (ca. 30 Sekunden). Ungenaue Positionen (> 40 m) zählen nicht.
   const t = pos.timestamp;
-  if (!(accuracy > 40) && !(posVerlauf.length && t - posVerlauf[posVerlauf.length - 1].t < 1500))
+  // Kommt länger nichts Genaueres, zählen auch grobe Punkte, sonst bliebe die Anzeige auf „Schiff steht“ hängen.
+  if ((!(accuracy > 40) || !posVerlauf.length || t - posVerlauf[posVerlauf.length - 1].t > 10000) && !(posVerlauf.length && t - posVerlauf[posVerlauf.length - 1].t < 1500))
     posVerlauf.push({la: roh.latitude, lo: roh.longitude, t});
   while (posVerlauf.length > 2 && t - posVerlauf[1].t > TEMPO_FENSTER_MS) posVerlauf.shift();
   let v = null;
