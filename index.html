@@ -3576,21 +3576,40 @@ function sohleRechnen(d, S, m, R, bezug, stufen){
   }
   const farben = [], tiefst = Math.max(500, Math.ceil(stufen[stufen.length - 1][0] * 100));   // 0 bis mindestens 5 m Tiefe in cm-Schritten
   for (let i = 0; i <= tiefst; i++) farben.push([0, 1, 2].map(k => sohleZwischen(stufen.map(z => [z[0], z[1][k]]), 0, 1, i / 100)));
+  // Kanten glätten, sonst sieht das Ufer schräg von oben gezackt aus. Erst zählt für jeden Punkt die flachste Stelle im Umkreis rk, dann wird höchstens so weit gemittelt:
+  // So wird keine Stelle tiefer angezeigt als vorher, flache Stellen werden nur um 1 bis 2 Bildpunkte breiter.
+  const rk = m < 2.5 ? 2 : 1, sohle = new Float32Array(S * S), land = new Uint8Array(S * S);
+  for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++){
+    const b = bezug[(y / R | 0) * (S / R) + (x / R | 0)]; if (!d[j * 4 + 3] || !b) continue;
+    const q = genau[j], stufe = feld(voll, x, y, r1) / Math.max(1, feld(gruen, x, y, r1));
+    land[j] = zuHoehe(q) > b.ufer ? 1 : 0;
+    sohle[j] = zuHoehe(Math.max(q, Math.min(q + stufe, weich[j])));   // q kleiner = tiefer
+  }
+  let flach = sohle;
+  for (const [dx, dy] of [[1, 0], [0, 1]]){   // flachste Stelle, erst quer, dann längs
+    const alt = flach; flach = new Float32Array(S * S);
+    for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++){
+      let h = alt[j];
+      for (let k = -rk; k <= rk; k++){ const u = x + k * dx, v = y + k * dy; if (u >= 0 && v >= 0 && u < S && v < S && alt[v * S + u] > h) h = alt[v * S + u]; }
+      flach[j] = h;
+    }
+  }
+  const mitteln = (f, r) => { const s = summe(i => d[i + 3] ? f[i / 4] : 0), neu = new Float32Array(S * S); for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++) if (d[j * 4 + 3]) neu[j] = feld(s, x, y, r) / feld(voll, x, y, r); return neu; };
+  for (let n = 0; n < rk; n++) flach = mitteln(flach, 1);
+  const uferAnteil = mitteln(mitteln(land, rk), rk).map(a => Math.max(0, Math.min(1, (a - 0.25) * 2)));   // 0 = Fluss, 1 = Ufer, dazwischen läuft die Farbe weich aus
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
     const i = (y * S + x) * 4; if (!d[i + 3]) continue;
     const b = bezug[(y / R | 0) * (S / R) + (x / R | 0)];
     let c = SOHLE_UNBEKANNT;
     if (b){
-      const q = genau[i / 4], stufe = feld(voll, x, y, r1) / Math.max(1, feld(gruen, x, y, r1));
-      if (zuHoehe(q) > b.ufer){ d[i + 3] = 0; continue; }   // Ufer: Karte frei lassen
-      const sohle = zuHoehe(Math.max(q, Math.min(q + stufe, weich[i / 4])));   // q kleiner = tiefer
-      c = farben[Math.max(0, Math.min(tiefst, Math.floor((b.spiegel - sohle) * 100)))];
+      if (uferAnteil[i / 4] > 0.995){ d[i + 3] = 0; continue; }   // Ufer: Karte frei lassen
+      d[i + 3] = Math.round(d[i + 3] * (1 - uferAnteil[i / 4]));
+      c = farben[Math.max(0, Math.min(tiefst, Math.floor((b.spiegel - flach[i / 4]) * 100)))];
     }
-    const s = Math.max(0.35, Math.min(1.6, 1 + 1.6 * (hell(i) / Math.max(1, feld(licht, x, y, r2) / feld(voll, x, y, r2)) - 1)));
+    const s = Math.max(0.35, Math.min(1.6, 1 + 1.6 * (feld(licht, x, y, 1) / feld(voll, x, y, 1) / Math.max(1, feld(licht, x, y, r2) / feld(voll, x, y, r2)) - 1)));
     for (let k = 0; k < 3; k++) d[i + k] = s < 1 ? c[k] * s : c[k] + (255 - c[k]) * (s - 1);
   }
 }
-// Zwei Helfer im Hintergrund, damit Karte und Schiff beim Einfärben nicht stocken. Klappt das nicht, wird hier gerechnet.
 let sohleHelfer = null, sohleHelferNr = 0;
 const sohleAuftraege = new Map();
 function sohleHelferAus(){
@@ -3712,7 +3731,8 @@ async function sohleKachelBauen(z, x, y, signal){
   g.drawImage(roh, 0, 0);
   if (roh.close) roh.close();
   await sohleFaerben(g, T, m, (fx, fy) => [la(y0 + fy * T / S), lo(x0 + fx * T / S)]);
-  if (linien){ g.globalAlpha = 0.5; g.drawImage(linien, 0, 0); g.globalAlpha = 1; if (linien.close) linien.close(); }
+  // Höhenlinien nur im Fluss, nicht an Land
+  if (linien){ g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.5; g.drawImage(linien, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (linien.close) linien.close(); }
   const f = bild.getContext('2d');
   f.drawImage(gross, -SOHLE_RAND, -SOHLE_RAND);
   if (streifen){
