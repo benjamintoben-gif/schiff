@@ -3553,8 +3553,8 @@ function sohleBezug(la, lo, pegel){
   const glw = sohleZwischen(SOHLE_GLW, 0, 1, k), mehr = pegel ? sohleUeberGlw(pegel, k) : 0;
   return mehr === null ? null : {spiegel: glw + mehr, ufer: Math.max(glw + SOHLE_UFER_M, glw + mehr + 0.5)};
 }
-// Rechnet die Farben direkt in die Bilddaten d. Läuft im Hintergrund (Worker) und darf darum nur seine Angaben, sohleZwischen, SOHLE_HOEHE, SOHLE_RAND und SOHLE_UNBEKANNT benutzen.
-function sohleRechnen(d, S, m, R, bezug, stufen){
+// Rechnet aus den Bilddaten d das fertige Farbbild, F-mal so fein wie die Vorlage, und gibt es zurück. Läuft im Hintergrund (Worker) und darf darum nur seine Angaben, sohleZwischen, SOHLE_HOEHE, SOHLE_RAND und SOHLE_UNBEKANNT benutzen.
+function sohleRechnen(d, S, m, R, bezug, stufen, F){
   const W = S + 1;
   const summe = f => { const s = new Float64Array(W * W); for (let y = 0; y < S; y++) for (let x = 0, z = 0; x < S; x++){ z += f((y * S + x) * 4); s[(y + 1) * W + x + 1] = s[y * W + x + 1] + z; } return s; };
   const hell = i => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
@@ -3596,19 +3596,36 @@ function sohleRechnen(d, S, m, R, bezug, stufen){
   }
   const mitteln = (f, r) => { const s = summe(i => d[i + 3] ? f[i / 4] : 0), neu = new Float32Array(S * S); for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++) if (d[j * 4 + 3]) neu[j] = feld(s, x, y, r) / feld(voll, x, y, r); return neu; };
   for (let n = 0; n < rk; n++) flach = mitteln(flach, 1);
-  const uferAnteil = mitteln(mitteln(land, rk), rk).map(a => Math.max(0, Math.min(1, (a - 0.25) * 2)));   // 0 = Fluss, 1 = Ufer, dazwischen läuft die Farbe weich aus
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){
-    const i = (y * S + x) * 4; if (!d[i + 3]) continue;
-    const b = bezug[(y / R | 0) * (S / R) + (x / R | 0)];
-    let c = SOHLE_UNBEKANNT;
-    if (b){
-      if (uferAnteil[i / 4] > 0.995){ d[i + 3] = 0; continue; }   // Ufer: Karte frei lassen
-      d[i + 3] = Math.round(d[i + 3] * (1 - uferAnteil[i / 4]));
-      c = farben[Math.max(0, Math.min(tiefst, Math.floor((b.spiegel - flach[i / 4]) * 100)))];
-    }
-    const s = Math.max(0.35, Math.min(1.6, 1 + 1.6 * (feld(licht, x, y, 1) / feld(voll, x, y, 1) / Math.max(1, feld(licht, x, y, r2) / feld(voll, x, y, r2)) - 1)));
-    for (let k = 0; k < 3; k++) d[i + k] = s < 1 ? c[k] * s : c[k] + (255 - c[k]) * (s - 1);
+  const uferAnteil = mitteln(mitteln(land, rk), rk);   // 0 = Fluss, 1 = Ufer; geschnitten wird scharf bei der Hälfte
+  // Schatten des Reliefs: im Fluss scharf, nur dicht am Ufer etwas ruhiger, sonst wirkt die Kante wieder gezackt
+  const nah = mitteln(land, 3 * rk), schatten = new Float32Array(S * S);
+  for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j++){
+    if (!d[j * 4 + 3]) continue;
+    const t = Math.min(1, nah[j] * 4), l = hell(j * 4) * (1 - t) + feld(licht, x, y, 1) / feld(voll, x, y, 1) * t;
+    schatten[j] = Math.max(0.35, Math.min(1.6, 1 + 1.6 * (l / Math.max(1, feld(licht, x, y, r2) / feld(voll, x, y, r2)) - 1)));
   }
+  // Feiner als die Vorlage ausgeben: Höhe, Ufer und Schatten zwischen den Bildpunkten berechnen und erst dann einfärben. So bleibt die Kante glatt und trotzdem scharf.
+  const Z = S * F, aus = new Uint8ClampedArray(Z * Z * 4), steil = 5 * F;
+  for (let v = 0; v < Z; v++){
+    const fy = Math.max(0, Math.min(S - 1, (v + 0.5) / F - 0.5)), y0 = Math.min(S - 2, fy | 0), ty = fy - y0, y = v / F | 0;
+    for (let u = 0; u < Z; u++){
+      const x = u / F | 0, j = y * S + x; if (!d[j * 4 + 3]) continue;
+      const fx = Math.max(0, Math.min(S - 1, (u + 0.5) / F - 0.5)), x0 = Math.min(S - 2, fx | 0), tx = fx - x0, o = y0 * S + x0;
+      const ganz = d[o * 4 + 3] && d[o * 4 + 7] && d[(o + S) * 4 + 3] && d[(o + S) * 4 + 7];   // am Rand der Daten nichts dazwischenrechnen
+      const wert = f => ganz ? (f[o] * (1 - tx) + f[o + 1] * tx) * (1 - ty) + (f[o + S] * (1 - tx) + f[o + S + 1] * tx) * ty : f[j];
+      const b = bezug[(y / R | 0) * (S / R) + (x / R | 0)], i = (v * Z + u) * 4;
+      let c = SOHLE_UNBEKANNT, a = d[j * 4 + 3];
+      if (b){
+        a *= Math.max(0, Math.min(1, 0.5 + (0.5 - wert(uferAnteil)) * steil));   // Ufer: Karte frei lassen
+        if (a < 1) continue;
+        c = farben[Math.max(0, Math.min(tiefst, Math.floor((b.spiegel - wert(flach)) * 100)))];
+      }
+      const s = wert(schatten);
+      for (let k = 0; k < 3; k++) aus[i + k] = s < 1 ? c[k] * s : c[k] + (255 - c[k]) * (s - 1);
+      aus[i + 3] = a;
+    }
+  }
+  return aus;
 }
 let sohleHelfer = null, sohleHelferNr = 0;
 const sohleAuftraege = new Map();
@@ -3622,7 +3639,7 @@ function sohleHelferAn(){
   if (sohleHelfer) return sohleHelfer;
   try {
     const text = 'const SOHLE_HOEHE = ' + JSON.stringify(SOHLE_HOEHE) + ', SOHLE_UNBEKANNT = ' + JSON.stringify(SOHLE_UNBEKANNT) + ', SOHLE_RAND = ' + SOHLE_RAND + ';\n' + sohleZwischen + '\n' + sohleRechnen
-      + '\nonmessage = e => { const a = e.data; sohleRechnen(a.d, a.S, a.m, a.R, a.bezug, a.stufen); postMessage({nr: a.nr, d: a.d}, [a.d.buffer]); };';
+      + '\nonmessage = e => { const a = e.data, d = sohleRechnen(a.d, a.S, a.m, a.R, a.bezug, a.stufen, a.F); postMessage({nr: a.nr, d}, [d.buffer]); };';
     const url = URL.createObjectURL(new Blob([text], {type: 'text/javascript'}));
     sohleHelfer = [0, 1].map(() => {
       const w = new Worker(url);
@@ -3633,7 +3650,7 @@ function sohleHelferAn(){
   } catch(e) { sohleHelfer = []; }
   return sohleHelfer;
 }
-async function sohleFaerben(g, S, m, ort){
+async function sohleFaerben(g, S, m, ort, F){
   // Wasserspiegel alle 32 Bildpunkte bestimmen, das reicht
   const R = 32, bezug = [], pegel = sohleMitPegel() ? sohlePegel() : null, stufen = sohleFarben();
   for (let y = 0; y < S; y += R) for (let x = 0; x < S; x += R) bezug.push(sohleBezug(...ort((x + R / 2) / S, (y + R / 2) / S), pegel));
@@ -3641,13 +3658,11 @@ async function sohleFaerben(g, S, m, ort){
   if (helfer.length){
     try {
       const nr = ++sohleHelferNr, d = new Uint8ClampedArray(daten.data);
-      const fertig = await new Promise((ok, nein) => { sohleAuftraege.set(nr, {ok, nein}); helfer[nr % helfer.length].postMessage({nr, d, S, m, R, bezug, stufen}, [d.buffer]); });
-      g.putImageData(new ImageData(fertig, S, S), 0, 0);
-      return;
+      const fertig = await new Promise((ok, nein) => { sohleAuftraege.set(nr, {ok, nein}); helfer[nr % helfer.length].postMessage({nr, d, S, m, R, bezug, stufen, F}, [d.buffer]); });
+      return new ImageData(fertig, S * F, S * F);
     } catch(e) { sohleHelferAus(); }
   }
-  sohleRechnen(daten.data, S, m, R, bezug, stufen);
-  g.putImageData(daten, 0, 0);
+  return new ImageData(sohleRechnen(daten.data, S, m, R, bezug, stufen, F), S * F, S * F);
 }
 // Ein Bild vom Dienst holen: höchstens 20 s warten, bei einem Fehler noch zweimal probieren
 async function sohleHolen(url, signal){
@@ -3665,7 +3680,7 @@ async function sohleHolen(url, signal){
   }
 }
 // Fertige Kacheln merken: 2D und 3D teilen sie sich, und nach einem Fehler muss nur das Fehlende neu geholt werden
-const SOHLE_MERKEN = 40, sohleFertig = new Map();
+const SOHLE_MERKEN = 24, sohleFertig = new Map();
 let sohleOffen = 0, sohleFehlt = false, sohleNochmalUhr = null;
 async function sohleKachel(z, x, y, signal){
   const name = [z, x, y, sohleStand()].join('/'), da = sohleFertig.get(name);
@@ -3706,7 +3721,8 @@ function sohleLage(){
 }
 async function sohleKachelBauen(z, x, y, signal){
   const S = SOHLE_PX, n = 2 ** z, lo = i => i / n * 360 - 180, la = i => Math.atan(Math.sinh(Math.PI * (1 - 2 * i / n))) * 180 / Math.PI;
-  const bild = document.createElement('canvas'); bild.width = bild.height = S;
+  const F = z >= SOHLE_BIS ? 2 : 1;   // die feinste Stufe wird beim Reinzoomen vergrößert, darum doppelt so fein
+  const bild = document.createElement('canvas'); bild.width = bild.height = S * F;
   // Rundum etwas Rand mitrechnen, sonst entstehen durch das Glätten Kanten zwischen den Kacheln
   const T = S + 2 * SOHLE_RAND, rd = SOHLE_RAND / S, x0 = x - rd, y0 = y - rd, x1 = x + 1 + rd, y1 = y + 1 + rd;
   const nw = utm32(la(y0), lo(x0)), no = utm32(la(y0), lo(x1)), sw = utm32(la(y1), lo(x0)), so = utm32(la(y1), lo(x1));
@@ -3730,11 +3746,16 @@ async function sohleKachelBauen(z, x, y, signal){
   g.setTransform(d / det, -b / det, -c / det, a / det, (c * p0[1] - d * p0[0]) / det, (b * p0[0] - a * p0[1]) / det);
   g.drawImage(roh, 0, 0);
   if (roh.close) roh.close();
-  await sohleFaerben(g, T, m, (fx, fy) => [la(y0 + fy * T / S), lo(x0 + fx * T / S)]);
+  const farbig = await sohleFaerben(g, T, m, (fx, fy) => [la(y0 + fy * T / S), lo(x0 + fx * T / S)], F);
+  const dreh = g.getTransform();
+  gross.width = gross.height = T * F;   // leert das Bild und setzt die Drehung zurück
+  g.putImageData(farbig, 0, 0);
+  g.setTransform(dreh.a * F, dreh.b * F, dreh.c * F, dreh.d * F, dreh.e * F, dreh.f * F);
   // Höhenlinien nur im Fluss, nicht an Land
   if (linien){ g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.5; g.drawImage(linien, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (linien.close) linien.close(); }
   const f = bild.getContext('2d');
-  f.drawImage(gross, -SOHLE_RAND, -SOHLE_RAND);
+  f.drawImage(gross, -SOHLE_RAND * F, -SOHLE_RAND * F);
+  f.scale(F, F);
   if (streifen){
     f.globalCompositeOperation = 'destination-in';
     f.lineWidth = streifen.breite; f.lineCap = f.lineJoin = 'round'; f.stroke(streifen.weg);
@@ -3783,7 +3804,7 @@ function sohleNeuerPegel(){
 function baueSohle(){
   const Sohle = L.GridLayer.extend({createTile(k, fertig){
     const box = document.createElement('div');
-    sohleKachel(k.z, k.x, k.y).then(q => { const b = document.createElement('canvas'); b.width = b.height = SOHLE_PX; b.getContext('2d').drawImage(q, 0, 0); b.style.width = b.style.height = '100%'; box.appendChild(b); fertig(null, box); }).catch(e => fertig(e, box));
+    sohleKachel(k.z, k.x, k.y).then(q => { const b = document.createElement('canvas'); b.width = b.height = q.width; b.getContext('2d').drawImage(q, 0, 0); b.style.width = b.style.height = '100%'; box.appendChild(b); fertig(null, box); }).catch(e => fertig(e, box));
     return box;
   }});
   return new Sohle({minZoom: SOHLE_VON, maxZoom: 18, maxNativeZoom: SOHLE_BIS, zIndex: 13, opacity: 0.85, bounds: SOHLE_GRENZEN});
