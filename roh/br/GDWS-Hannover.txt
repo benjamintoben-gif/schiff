@@ -1,0 +1,232 @@
+Binnenwasserstraßen der Bundesrepublik Deutschland                                                                                     ABSCHNITT III
+
+                                                        WASSERSTRASSE                                               SCHIFFFAHRT
+         - +)     mit Einschränkung                                Daten in Meter                                      Daten in Meter                    K
+         - w      wasserstandsabhängig                                                                                                                   A
+         - Zeilendaten: oben... Ist-Stand 2015
+                                                       Schleuse                  Fahr- Brü-                    maximal zugelassen:
+ km
+                        unten... Planung                                                                                                                 R
+                                                                                 rinne cken               (nach Schifffahrtspolizeiverordnung)
+         -  u.  Daten gelten für angezeigte                                                                                                            T
+                    Wasserstraßenrichtung               Nutz-                          höhe
+                                                                       Fall - Tiefe x Breite                                                  Tief-      E
+                                                    Länge x Breite /
+                                                                                                           Schiff            Verband
+                                                       Torbreite       höhe                               Länge x Breite     Länge x Breite   gang
+
+  1                           2                            3             4          5            6              7                  8            9       10
+
+
+
+
+ GDWS – Hannover
+ ALLER (Al)                                                                                                                                              A
+  0,25   Celle                                                                   wx           4,04      58 x 9,5          58 x 9,5         w
+ 14,80   Schleuse Oldau                               159 x 10         3,43                     4,5 
+ 26,90   Schleuse Bannetze                            159 x 10          2,2                     4,5 
+ 38,30   Schleuse Marklendorf                         159 x 10          3,2                     4,3 
+ 49,70   Schleuse Hademstorf                          159 x 10         1,23                     4,4 
+ 52,27   Anschluss Leine
+         km 110,0 bis 112,08 (Aller) Bundes-WS
+110,70   Eisenbahnbrücke Verden                                                 2,2 x                    67 x 9,5           67 x 9,5         w
+117,17   Anschluss Weser
+
+ ELBE-SEITENKANAL (ESK)                                                                                                                                  B
+  0,00   Anschluss Mittellandkanal                                                             5,25     110 x 11,45      185 x 11,45       2,8 
+         Schleuse Uelzen I                            185 x 12         23,0
+ 60,62
+         Schleuse Uelzen II                         190 x 12,50        23,0
+100,23   Hafen Lüneburg                                                                                  100 x 11,45      185 x 11,45       2,8 
+106,16   Hebewerk Lüneburg         Westtrog           100 x 12         38,0
+                                   Osttrog            100 x 12
+
+115,18   Anschluss Elbe
+         Anschluss GDWS – Magdeburg
+
+ MITTELLANDKANAL (MLK)                                                                                                                                 A, B
+  0,00   Anschluss GDWS - Münster                                               4,0 x                   110 x 11,45        185 x 11,45      2,8 
+         Anschluss Dortmund-Ems-Kanal                                                            5,25
+         Beginn GDWS - Hannover
+  3,90   Anschluss Stichkanal nach Ibbenbüren
+
+         STICHKANAL nach IBBENBÜREN                                                              4,94      85 x 9,6            85 x 9,6         2,0      A
+                                                                                                           85 x 9,0            85 x 9,0         2,2
+                                  Länge 1,1 km                                                                                91 x 8,25         2,2
+ 12,60                                                                                         5,25     110 x 11,45      185 x 11,45          
+                                                                                                                                                2,8
+ 30,40   Anschluss Stichkanal Osnabrück
+         STICHKANAL OSNABRÜCK
+                       km 0,00 – 12,25
+                                                                                                                                                         A
+                                                                                                           82 x 9,6           82 x 9,6          2,8
+                       km 0,00 – 13,01                                                                     82 x 9,6           82 x 9,6          2,3
+         Länge 13,0 km Schleuse Hollage                                                          4,44
+                                                       82 x 10         4,75                      4,40
+                       Schleuse Haste
+                                                       82 x 10         4,75                      4,18
+                       Brücke Hafen Osnabrück
+101,56   Anschl. Verbindungsk. Nord zur Weser                                                  5,25     110 x 11,45      185 x 11,45          
+                                                                                                                                                2,8
+
+         VERBINDUNGSKANAL NORD                                                                 4,50 1)     85 x 9,6           85 x 9,6          2,5      A
+         zur Weser                Länge 1,21 km
+         Schleuse Minden:         Schachtschleuse      85 x 10
+                                  Weserschleuse     140 x 12,50        13,3
+102,90   Anschl. Verbindungsk. Süd zur Weser                                                     5,25    110 x 11,45      185 x 11,45       2,8 
+                                                                                                                                                 2,8
+
+
+                                                                                                                    GDWS – Hannover                    III - 1
+Binnenwasserstraßen der Bundesrepublik Deutschland                                                                                           ABSCHNITT III
+
+                                                            WASSERSTRASSE                                                 SCHIFFFAHRT
+             - +)     mit Einschränkung                                Daten in Meter                                        Daten in Meter                     K
+             - w      wasserstandsabhängig                                                                                                                      A
+             - Zeilendaten: oben... Ist-Stand 2015
+                                                           Schleuse                  Fahr- Brü-                      maximal zugelassen:
+     km
+                            unten... Planung                                                                                                                    R
+                                                                                     rinne cken                 (nach Schifffahrtspolizeiverordnung)
+             -  u.  Daten gelten für angezeigte                                                                                                               T
+                        Wasserstraßenrichtung               Nutz-                          höhe
+                                                                           Fall - Tiefe x Breite                                                    Tief-       E
+                                                        Länge x Breite /
+                                                                                                                 Schiff            Verband
+                                                           Torbreite       höhe                                 Länge x Breite     Länge x Breite   gang
+
+     1                            2                            3             4          5                6            7                  8            9        10
+
+              VERBINDUNGSKANAL SÜD                                                                               82 x 9,6           82 x 9,6           2,5      A
+              zur Weser         Länge 1,37 km
+              Schleusen Minden: Oberschleuse              82 x 10           6,0        2,8          5,15 1)
+                                Unterschleuse            82 x 12,5          7,3                     3,87 1)
+150,30        Anschluss Stichkanal Hannover-Linden                                                 5,25       110 x 11,45      110 x 11,45           
+                                                                                                                                                       2,8
+              STICHKANAL HANNOVER-LINDEN                                                                 4,0     82 x 9,6           82 x 9,6        2,3        A
+              Länge 11,2 km           Hafenschleuse        83 x 10          7,0       3,5 x
+              VERBINDUNGSKANAL zur LEINE                                                                                                            je nach
+                                                                                                                                                    Wasser
+              Länge 1,77 km Leineabstiegsschl.             73 x 10          2,0                                  73 x 9,5           73 x 9,5          stand
+
+ 171,40       Anschluss Stichkanal nach Misburg                                        4,0                    110 x 11,45        185 x 11,45      2,8 
+                                                                                                      5,25
+              STICHKANAL MISBURG                                                                      5,25      110 x 11,45        185 x 11,45         2,8      A
+              km 0,0 bis 0,92
+ 174,20       Schleuse Anderten                           220 x 12         14,7                    5,25        110 x 11,45        185 x 11,45      2,8 
+                                                          220 x 12
+ 183,20       Anschluss Stichkanal nach Hildesheim                                  4,0 x         5,75       110 x 11,4        185 x 11,4           
+                                                                                                                                                       2,8
+                                                                                       3,0            4,24       110 x 9,6          135 x 9,6        2,3        A
+              STICHKANAL HILDESHEIM
+                                                                                                                110 x 10,60        135 x 10,60       2,1
+              km 0,0 bis 14,62        Schleuse Bolzum   139 x 12,50         8,0
+                                                                                                                110 x 11,45        150 x 11,45      2,0/1,9
+ 187,00                                                                                            5,75       110 x 11,45      185 x 11,45           
+                                                                                                                                                       2,8
+ 213,50       Anschluss Stichkanal nach Salzgitter                                     4,0            5,25      110 x 11,45        185 x 11,45         2,8
+              STICHKANAL SALZGITTER                                                    3,3                       110 x 9,6          185 x 9,6         2,8       A
+                                                                                                                                   185 x 10,60       2,65
+              km 0,0 bis 17,97 Schleuse Wedtlenstedt      223 x 12          9,3                       4,10      110 x 10,60
+                                                          220 x 12                                    5,00                         185 x 11,45       2,50
+                                                                                                                110 x 11,45
+                                 Schleuse Üfingen         223 x 12          9,0                       3,80
+                                                          220 x 12                                    5,00
+ 233,60       Anschluss Elbe-Seitenkanal                                                              5,25      110 x 11,45       185 x 11,45
+ 235,90                                                                              3,5           4,0         85 x 9,6            85 x 9,6       2,0        B
+                                                                                      4,0            5,25        85 x 9,0            85 x 9,0          2,2
+              *)                                                                                                                    91 x 8,25          2,2
+              zusätzlich km 235,9 – 318,4                                                                                          147 x 9,00          2,1
+ 236,90       Schleuse Sülfeld Nordkammer                 223 x 12          9,0        3,0         4,0
+ 236,90       Schleuse Sülfeld Südkammer                225 x 12,50         9,0        4,0         5,25
+ 318,40       Ende GDWS - Hannover
+              Anschluss GDWS - Magdeburg
+ 319,80       Anschluss
+              Rothenseer Verbindungskanal
+              siehe GDWS - Magdeburg
+ 321,37       Anschluss Elbe
+
+
+1)
+         Lichte Höhe über HSW der Weser
+
+*)       Mit schifffahrtspolizeilicher Anordnung der GDWS Hannover werden auf dem Mittellandkanal zwischen dem oberen Vorhafen der Schleuse
+         Sülfeld (MLK-km 235,9) und dem oberen Vorhafen der Schleuse Rothensee (MLK-km 318,4) größere Fahrzeugabmessungen und Ablade-
+         tiefen zugelassen.
+         Die jeweils gültige Anordnung finden Sie in ELWIS unter:
+         Informationen für die Binnenschifffahrt > Verkehrsinformationen > Mittellandkanal und Elbe Seitenkanal
+
+
+
+
+                                                                                                                          GDWS – Hannover                     III - 2
+Binnenwasserstraßen der Bundesrepublik Deutschland                                                                                    ABSCHNITT III
+
+                                                        WASSERSTRASSE                                              SCHIFFFAHRT
+            - +)     mit Einschränkung                             Daten in Meter                                     Daten in Meter                   K
+            - w      wasserstandsabhängig                                                                                                              A
+            - Zeilendaten: oben... Ist-Stand 2009
+                                                       Schleuse                  Fahr- Brü-                   maximal zugelassen:
+     km
+                           unten... Planung                                                                                                            R
+                                                                                 rinne cken              (nach Schifffahrtspolizeiverordnung)
+            -  u.  Daten gelten für angezeigte                                                                                                       T
+                       Wasserstraßenrichtung            Nutz-                          höhe
+                                                                       Fall - Tiefe x Breite                                                 Tief-     E
+                                                    Länge x Breite /
+                                                                                                          Schiff            Verband
+                                                       Torbreite       höhe                              Länge x Breite     Länge x Breite   gang
+
+     1                        2                            3             4          5            6             7                  8           9       10
+
+     WESER (We)                                                                                                                                        A
+     0,00   Anschluss Fulda und Werra                                            wx            4,3     85 x 11           85 x 11          w
+            Münden
+134,80      Schleuse Hameln                         222 x 11,50        3,37                    4,36 
+204,47      Anschl. Verbindungskanal Süd z. MLK                                 2,5 x          4,5    85 x 11,45         85 x 11,45
+                                                                                                                             91 x 8,25
+206,20      Anschl. Verbindungskanal Nord z. MLK
+            Anschl. Schleusenkanal Petershagen
+213,49      Länge: 7,9 km; Schleuse Petershagen:
+            km 6,96
+223,10      Schleuse Petershagen                    215 x 12,3          6,0
+224,08      Anschl. Stauhaltung Schlüsselburg
+            Anschl. Schleusenkanal Schlüsselburg
+231,41      Länge: 3,19 km; Schleuse
+            Schlüsselburg: km 2,81
+238,40      Schleuse Schlüsselburg                  214,5 x 12,4        4,5
+238,82      Anschl. Stauhaltung Landesbergen
+            Anschl. Schleusenkanal Landesbergen
+250,92      Länge: 1,5 km; Schleuse
+            Landesbergen: km 1,52
+251,80      Schleuse Landesbergen                   221 x 12,3          5,5
+254,59      Anschl. Stauhaltung Drakenburg
+            Anschl. Schleusenkanal Drakenburg                                                            *)
+275,61      Länge: 4,13 km; Schleuse
+            Drakenburg: km 3,21
+284,90      Schleuse Drakenburg                     223 x 12,3          6,4
+286,29      Anschl. Stauhaltung Dörverden
+308,39      Anschl. Schleusenkanal Dörverden
+            Länge: 2,35 km; Schleuse
+            Dörverden: km 1,99
+313,90      Schleuse Dörverden                      139 x 12,3          4,6
+                                                     85 x 12,3
+314,36      Anschl. Stauhaltung Langwedel
+            Anschl. Schleusenkanal Langwedel
+327,66      Länge; 7,84 m; Schleuse
+            Langwedel: km 5,56
+326,40      Anschluss Aller
+332,60      Schleuse Langwedel                      214 x 12,3          5,5
+339,90      Anschl. Stauhaltung Hemelingen
+354,20      Ende GDWS - Hannover, Aurich
+
+*)   Laut Binnenschifffahrtsstraßen-Ordnung (BinSchStrO) vom 16.12.2011 gemäß § 16.02 beträgt die Fahrrinnentiefe auf der Mittelweser zwi-
+     schen der Einmündung des Verbindungskanals Süd des Mittellandkanals zur Weser (Weser-km 204,47) bis Fuldahafen Bremen (Weser-km
+     360,70) eine Fahrrinnentiefe von mindestens 2,80 m, jedoch in den Flussabschnitten unterhalb der Wehre (untere Wehrarme) bis zur Ein-
+     mündung des zugehörigen Schleusenkanals je nach Wasserstand.
+
+
+
+
+                                                                                                                   GDWS – Hannover                   III - 3
+

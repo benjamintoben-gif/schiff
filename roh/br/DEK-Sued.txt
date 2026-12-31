@@ -1,0 +1,127 @@
+     GDWS                                                                            Münster, 31.03.2020
+
+     Brücken/Sicherheitstore:
+     Durchfahrtshöhen im Zuge des Dortmund-Ems-Kanals (DEK) - Süd*
+
+       DEK-km                                Benennung                           hL, Normal-     hL,GWo *
+                                                                                 wasserstand *
+
+         1,986   Straßenbrückenanlage Deusener-Brücke Nr.1                           5,49 m      5,19 m
+         3,175   Rohrbrückenanlage Hansa-Rohrbrücke Nr.2                             6,03 m      5,73 m
+         3,198   Bahnbrückenanlage Hardenberger Bundesbahn-Brücke Nr.3-1-2           5,77 m      5,47 m
+         3,509   Straßenbrückenanlage Lindenhorster-Brücke Nr.4                      5,79 m      5,49 m
+         3,854   Bahnbrückenanlage IKEA-Brücke Nr.4a                                 5,96 m      5,66 m
+         6,606   Straßenbrückenanlage Schwieringhauser-Brücke Nr.7                   5,02 m      4,72 m
+         7,141   Bahnbrückenanlage Zechenbahn-Brücke Minister Achenbach Nr.9         5,69 m      5,39 m
+         7,468   Straßenbrückenanlage Bundesautobahn-Brücke (A2) Nr.9a-1-2           5,55 m      5,25 m
+         7,823   Straßenbrückenanlage Groppenbrucher-Brücke Nr.10                    5,97 m      5,67 m
+         8,825   Straßenbrückenanlage Drucksbrücke Nr.11                             7,30 m      7,00 m
+        10,533   Sicherheitstoranlage Groppenbruch                                   6,09 m      5,79 m
+        10,562   Straßenbrückenanlage Waltroper Hafenbrücke Nr.13                    5,28 m      4,98 m
+        12,216   Straßenbrückenanlage Schülken-Brücke Nr.14                          5,99 m      5,69 m
+        13,335   Straßenbrückenanlage Oberwieser-Brücke Nr.15                        5,09 m      4,79 m
+        15,591   Wegebrückenanlage Betriebsbrücke Henrichenburg/Waltrop Nr.28b       7,94 m      7,49 m
+        15,616   Straßenbrückenanlage Recklinghäuser Straßen-Brücke Nr.28a           5,94 m      5,49 m
+        15,652   Straßenbrückenanlage Lukas-Brücke Nr.30                             5,53 m      5,08 m
+        16,675   Bahnbrückenanlage Dattelner Bundesbahn-Brücke Nr.31-1-2             6,41 m      5,96 m
+        16,960   Kabelbrückenanlage E.ON Rohrbrücke Nr.31a                           5,60 m      5,15 m
+        17,688   Rohrbrückenanlage E.ON Rohrbrücke Nr.31b                            9,20 m      8,85 m
+        17,747   Rohrbrückenanlage Emscher-Lippe Rohrbrücke Nr.32                    6,18 m      5,83 m
+        18,390   Straßenbrückenanlage Löringhoff-Brücke Nr.32a                       5,22 m      4,92 m
+        20,330   Straßenbrückenanlage Datteln Waltroper-Brücke Nr.34                 6,04 m      5,74 m
+        20,736   Straßenbrückenanlage Dattelner Hafen-Brücke Nr.35                   6,06 m      5,76 m
+        21,714   Sicherheitstoranlage Datteln N                                      7,98 m      7,68 m
+        24,383   Straßenbrückenanlage Olfen Vinnumer-Brücke Nr.37N                   6,68 m      6,38 m
+        29,389   Sicherheitstoranlage Schlieker N                                    5,50 m      5,20 m
+        29,420   Straßenbrückenanlage Schlieker-Brücke Nr.38N                        5,78 m      5,48 m
+        32,169   Straßenbrückenanlage Grube-Brücke Nr.40                             5,65 m      5,35 m
+        33,034   Straßenbrückenanlage Karl von Hartmann-Brücke Nr.41                 5,58 m      5,28 m
+        34,738   Straßenbrückenanlage Seppenrader-Brücke Nr.42                       5,65 m      5,35 m
+        36,238   Bahnbrückenanlage Lüdinghausen Nr.45N                               4,84 m      4,54 m
+        36,807   Straßenbrückenanlage Ondruper-Brücke Nr.44                          5,68 m      5,38 m
+        39,318   Sicherheitstoranlage Lüdinghausen                                   5,58 m      5,28 m
+        39,909   Straßenbrückenanlage Berenbrocker-Brücke Nr.47N                     5,72 m      5,42 m
+        43,195   Straßenbrückenanlage Hiddingseler-Brücke Nr.50N                     5,58 m      5,23 m
+        46,307   Straßenbrückenanlage Schölling-Brücke Nr.53N                        5,60 m      5,25 m
+        47,200   Fußgängerbrückenanlage Sicherheitstor Senden Nr.54                  6,88 m      6,48 m
+        47,200   Sicherheitstoranlage Senden                                         5,56 m      5,21 m
+        48,424   Straßenbrückenanlage Sendener-Brücke Nr.55                          5,63 m      5,28 m
+        49,964   Straßenbrückenanlage Schulze Tomberge-Brücke Nr.57                  5,62 m      5,27 m
+        52,985   Straßenbrückenanlage Venner Moor-Brücke Nr.58                       5,74 m      5,39 m
+        54,470   Straßenbrückenanlage Haus Kannener-Brücke Nr.59                     5,85 m      5,45 m
+        55,192   Straßenbrückenanlage Bundesautobahn-Brücke Nr.59a-1-2               5,99 m      5,59 m
+        55,805   Straßenbrückenanlage Börger-Brücke Nr.60                            5,65 m      5,25 m
+        57,067   Bahnbrückenanlage Amelsbüren Nr.61                                  6,26 m      5,86 m
+        57,248   Straßenbrückenanlage Amelsbürener-Brücke Nr.62                      5,74 m      5,34 m
+        58,670   Straßenbrückenanlage Inkmann-Brücke Nr.63                           5,75 m      5,35 m
+        60,460   Straßenbrückenanlage Hiltruper-Brücke Nr.64N                        5,73 m      5,33 m
+        61,570   Bahnbrückenanlage Hiltrup Nr.65N                                    5,82 m      5,42 m
+        62,405   Straßenbrückenanlage Prinz-Brücke Nr.66                             4,53 m      4,13 m
+
+
+ohne Gewähr                                                                                      1/2
+     GDWS                                                                                 Münster, 31.03.2020
+
+     Brücken/Sicherheitstore:
+     Durchfahrtshöhen im Zuge des Dortmund-Ems-Kanals (DEK) - Süd*
+
+       DEK-km                                  Benennung                              hL, Normal-     hL,GWo *
+                                                                                      wasserstand *
+
+        62,455   Straßenbrückenanlage Osttor-Brücke Nr.67                               10,29 m        9,89 m
+        64,725   Bahnbrückenanlage Umgehungsbahn-Brücke Nr.68                            5,30 m        4,90 m
+        64,979   Straßenbrückenanlage Loddenheide-Brücke Nr.71-1-2                       5,32 m        4,92 m
+        66,370   Straßenbrückenanlage Umgehungsstraßen-Brücke Nr.72                      5,76 m        5,31 m
+        66,693   Bahnbrückenanlage Westfälische Landeseisenbahn-Brücke Nr.73             4,56 m        4,11 m
+        67,295   Straßenbrückenanlage Brücke des 17. Juni Nr.74-1-2                      5,87 m        5,42 m
+        67,981   Straßenbrückenanlage Schillerstraßen-Brücken Nr.75                      5,85 m        5,40 m
+        68,509   Straßenbrückenanlage Wolbecker Straßen-Brücke Nr.76                     4,70 m        4,25 m
+        68,993   Straßenbrückenanlage Laerer Landweg-Brücke Nr.77 (in Bau)               5,73 m        5,28 m
+        69,648   Straßenbrückenanlage Pleistermühlenweg-Brücke Nr.78                     4,54 m        4,09 m
+        70,070   Fußgängerbrückenanlage Prozessionsweg-Brücke Nr.79                      4,45 m        4,00 m
+        70,270   Bahnbrückenanlage Mauritzer Bundesbahn-Brücke Nr.80                     4,57 m        4,12 m
+        70,288   Straßenbrückenanlage Warendorfer Straßen-Brücke Nr.81                   4,65 m        4,20 m
+        71,631   Straßenbrückenanlage 2.Dingstiegen-Brücke Nr.84 (li. Schl.-Kammer)       6,26 m       5,66 m
+        71,631   Straßenbrückenanlage 3.Dingstiegen-Brücke Nr.85 (re. Schl.-Kammer)       6,23 m       5,63 m
+        71,673   Bahnbrückenanlage Neue Schleusen Eisenbahnbrücke Nr.83                   5,89 m       5,29 m
+        72,404   Straßenbrückenanlage Schiffahrter Damm-Brücke Nr.88                      5,96 m       5,36 m
+        73,431   Straßenbrückenanlage Kleimann-Brücke Nr.89                               5,87 m       5,27 m
+        76,373   Straßenbrückenanlage Hessenweg-Brücke Nr.90                              5,89 m       5,34 m
+        77,965   Straßenbrückenanlage Gelmer-Brücke Nr.91N                                5,40 m       4,85 m
+        78,214   Sicherheitstoranlage Gelmer N                                            4,53 m       3,98 m
+        79,140   Sicherheitstoranlage Fuestrup N                                          4,55 m       4,00 m
+        79,264   Straßenbrückenanlage Fuestruper-Brücke Nr.92N                            5,07 m       4,52 m
+        79,423   Straßenbrückenanlage Landesstraßen-Brücke Nr.92aN                        5,27 m       4,72 m
+        80,599   Straßenbrückenanlage Bockholter-Brücke Nr.93                             5,55 m       5,00 m
+        81,553   Straßenbrückenanlage Topphoffs Mühlen-Brücke Nr.95                       5,57 m       5,02 m
+        82,643   Straßenbrückenanlage Guntruper-Brücke Nr.96                              5,60 m       5,05 m
+        84,224   Straßenbrückenanlage Beverner-Brücke Nr.97                               5,85 m       5,30 m
+        85,630   Straßenbrückenanlage Schmedehausener-Brücke Nr.98                        5,85 m       5,30 m
+        87,260   Straßenbrückenanlage Ladbergener Grenz-Brücke Nr.99                      5,90 m       5,40 m
+        88,078   Straßenbrückenanlage Ladbergener Bundesautobahn-Brücke Nr.99a-1-2        5,86 m       5,36 m
+        88,749   Straßenbrückenanlage Schulze Farwick-Brücke Nr.100                       5,72 m       5,22 m
+        90,885   Straßenbrückenanlage Westladbergener-Brücke Nr.101N                      5,36 m       4,86 m
+        92,200   Sicherheitstoranlage Ladbergen                                           5,57 m       5,07 m
+        94,485   Straßenbrückenanlage Lengericher Damm-Brücke Nr.102                      5,83 m       5,38 m
+        96,200   Straßenbrückenanlage Brochterbecker-Brücke Nr.103                        5,85 m       5,40 m
+        98,440   Straßenbrückenanlage Daßmann-Brücke Nr.104                               5,37 m       4,92 m
+        99,423   Straßenbrückenanlage Dörenther-Brücke Nr.105                             5,79 m       5,34 m
+       101,355   Straßenbrückenanlage Loismann Brücke Nr.106                              5,75 m       5,30 m
+       102,462   Straßenbrückenanlage Birgter-Brücke Nr.107                               5,71 m       5,31 m
+       103,699   Straßenbrückenanlage Kapellen-Brücke Nr.108                              5,65 m       5,25 m
+       105,197   Straßenbrückenanlage Riesenbecker Hafen-Brücke Nr.109                    5,64 m       5,24 m
+       105,954   Straßenbrückenanlage Riesenbecker Dorf-Brücke Nr.110                     5,71 m       5,31 m
+       107,010   Straßenbrückenanlage Bergeshöveder-Brücke Nr.111-A-B                     6,41 m       6,01 m
+
+                                                                                          Min hL        Min hL
+       * WADABA-Daten (SfrD), Stand: 03/2020; hL = Lichte Höhe in
+         Fahrrinnenbreite/Breitenbegrenzung (ohne Berücksichtigung max.                   2-kl. hL     2-kl. hL
+         Durchbiegungen aus Verkehr)                                                      3-kl. hL     3-kl. hL
+                                                                                        hL<4,75 m     hL<4,75 m
+                                                                                        hL<5,00 m     hL<5,00 m
+                                                                                       hL=>5,00 m     hL=>5,00 m
+
+
+
+ohne Gewähr                                                                                            2/2
+
