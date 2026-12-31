@@ -1,0 +1,459 @@
+|
+|
+|
+|
+|
+|
+/* Vor dem ersten Malen anwenden. Ein Skript im Fuss würde die helle Seite
+ kurz aufblitzen lassen, bevor es umschaltet — genau das, was nachts an
+ Bord blendet. */
+(function () {
+ try {
+ var w = window.localStorage.getItem('nautic.nacht');
+ if (w === 'an' | w === 'aus') {
+ document.documentElement.setAttribute('data-nacht', w);
+ }
+ } catch (e) { /* kein Speicher: dann entscheidet die Systemeinstellung */ }
+})();
+|
+|Brücken über die Mosel — Durchfahrtshöhen | nautic.lu|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|[{"@context":"https://schema.org","@type":"WebSite","@id":"https://nautic.lu/#website","url":"https://nautic.lu/","name":"nautic.lu","alternateName":"nautic Luxembourg","inLanguage":"de-LU","description":"Brücken über die Mosel mit Kilometrierung und Durchfahrtshöhe. Auf der ganzen Strecke sind mindestens 6 m bei Höchstwasserstand frei.","publisher":{"@id":"https://nautic.lu/#organization"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://nautic.lu/suche?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@context":"https://schema.org","@type":"Organization","@id":"https://nautic.lu/#organization","name":"nautic.lu","url":"https://nautic.lu/","logo":{"@type":"ImageObject","url":"https://nautic.lu/assets/img/logo-full.png","width":780,"height":605},"slogan":"Luxembourg | Maritime Solutions","email":"info@nautic.lu","areaServed":[{"@type":"Country","name":"Luxemburg"},{"@type":"Country","name":"Deutschland"},{"@type":"Country","name":"Frankreich"},{"@type":"Country","name":"Belgien"}],"address":{"@type":"PostalAddress","addressCountry":"LU"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://nautic.lu/"},{"@type":"ListItem","position":2,"name":"Revier Mosel","item":"https://nautic.lu/revierinfo"},{"@type":"ListItem","position":3,"name":"Brücken"}]}]|
+|
+|
+|Zum Inhalt springen|
+|
+ |
+ |
+ <img class="brand__mark brand__mark--dunkel" src="https://nautic.lu/assets/img/logo-mark.png?v=1787128532"
+ alt="" width="52" height="40" loading="eager" decoding="async">
+ <img class="brand__mark brand__mark--hell" src="https://nautic.lu/assets/img/logo-mark-light.png?v=1787164670"
+ alt="" width="52" height="40" loading="eager" decoding="async" aria-hidden="true">
+ |
+ |nautic|.lu|
+ |Luxembourg · Maritime Solutions|
+ |
+ |
+ <button class="burger" type="button" aria-expanded="false" aria-controls="hauptnav"
+ aria-label="Menü öffnen"
+ data-label-open="Menü öffnen"
+ data-label-close="Menü schließen">
+ |
+ |
+ |
+ |
+ |Boote|
+ |Vermietung|
+ |Liegeplätze|
+ |Gesuche|
+ |
+ |Mosel|
+ |
+ |Unterwegs|
+ |Karte|
+ |Schleusen &amp; Staustufen|
+ |Brücken &amp; Durchfahrtshöhen|
+ |Häfen, Marinas &amp; Anleger|
+ |Ankern &amp; Liegestellen|
+ |Wasserstände &amp; Hochwasser|
+ |Vor der Fahrt|
+ |Rausfahren?|
+ |App|
+ |Bootsprofil|
+ |Reiseplaner|
+ |Können &amp; Regeln|
+ |Regeln, Funk &amp; Führerschein|
+ |Funk &amp; UKW-Kanäle|
+ |Funk-Assistent|
+ |Knoten|
+ |Bootsführerschein (MYCL)|
+ |
+ |Notfall|
+ |
+ |
+ |
+ |Kalender|
+ |Forum|
+ |So funktioniert es|
+ |Über uns|
+ |Kontakt|
+ |
+ |
+ |
+ <a class="langswitch__item is-current"
+ href="https://nautic.lu/bruecken" hreflang="de"
+ lang="de" aria-current="true" rel="alternate">DE|
+ <a class="langswitch__item"
+ href="https://nautic.lu/fr/ponts" hreflang="fr"
+ lang="fr" rel="alternate">FR|
+ <a class="langswitch__item"
+ href="https://nautic.lu/en/bridges" hreflang="en"
+ lang="en" rel="alternate">EN|
+ |
+ <!-- Das Konto liegt in der Fußzeile, das Inserieren im Band am
+ Seitenende. Oben bleibt damit nur die Tageseinschätzung —
+ der Inserieren-Knopf stand auf der Startseite zweimal da
+ und hat die Leiste unnötig eng gemacht. -->
+ <a class="btn btn--ghost btn--sm heute" href="https://nautic.lu/rausfahren"
+ data-label-normal="Heute rausfahren?"
+ data-label-short="Rausfahren?"
+ data-label-loading="Wird geholt …">
+ |Heute rausfahren?|
+ |
+ <!-- Törn live: gehört in die Kopfleiste, weil man ihn an Bord
+ sofort braucht — nicht erst nach dem Scrollen zur Kachel
+ oder über die Kartenlegende. Die Leiste ist fest, der Knopf
+ also auf jeder Seite ohne Scrollen erreichbar. -->
+ <a class="btn btn--ghost btn--sm livebtn" href="https://nautic.lu/unterwegs"
+ aria-label="Törn live starten — Aufzeichnung an Bord"
+ data-label-normal="Törn live starten"
+ data-label-short="Törn live">
+ |Törn live starten|
+ |
+ <!-- CORVNI: der Funk-Assistent. Er steht als dritter Knopf oben,
+ weil man ihn genau dann braucht, wenn keine Zeit zum Suchen
+ ist — vor der Schleuse, beim Anruf einer Marina, bei einer
+ Begegnung in einer Engstelle. Über das Revier-Menü wären es
+ drei Handgriffe, hier ist es einer.
+ Die Beschriftung bleibt in allen drei Sprachen "CORVNI": Das
+ ist der Name des Zeugnisses (Certificat restreint de
+ radiotéléphoniste pour la navigation intérieure), kein Wort,
+ das man übersetzt. Was der Knopf tut, sagt das aria-label —
+ und das kommt aus der Sprachdatei. -->
+ <a class="btn btn--ghost btn--sm corvnibtn" href="https://nautic.lu/funk-assistent"
+ aria-label="Funk-Assistent"
+ title="Funk-Assistent"
+ data-label-normal="CORVNI"
+ data-label-short="CORVNI">
+ |CORVNI|
+ |
+ |
+ |
+ |
+|
+<!-- Abdunklung hinter dem Mobilmenü. Liegt unter der Kopfleiste,
+ schließt das Menü beim Tippen daneben. -->
+<button class="navscrim" type="button" hidden tabindex="-1"
+ aria-label="Menü schließen">|
+|
+ |
+ |
+ |Startseite|
+ |Revier Mosel|
+ |Brücken|
+ |
+ |
+|
+|
+|
+ |
+ |Revier Mosel|
+ |Brücken und Durchfahrtshöhen|
+ |Für die meisten Sportboote ist die Mosel unkritisch: Auf der ganzen Strecke sind mindestens 6 m über dem höchsten Schifffahrtswasserstand freigehalten. Kritisch wird es nur für Segler mit stehendem Mast und für Hausboote mit hohem Aufbau bei Hochwasser.|
+ |Karte|Schleusen &amp; Staustufen|Häfen, Marinas &amp; Anleger|Brücken &amp; Durchfahrtshöhen|Ankern &amp; Liegestellen|Wasserstände &amp; Hochwasser|Regeln, Funk &amp; Führerschein| |
+|
+|
+ |
+ |
+ |Wichtig: Die Höhe schrumpft mit dem Wasserstand|
+ |Angegebene Durchfahrtshöhen beziehen sich in der Regel auf den höchsten Schifffahrtswasserstand. Steigt der Pegel darüber, wird die Schifffahrt ohnehin eingestellt. Bei Mittelwasser hast du deutlich mehr Luft, bei ablaufendem Hochwasser deutlich weniger. Vor der Fahrt gehören der aktuelle Pegel und die Bekanntmachungen für die Schifffahrt zur Pflichtlektüre — nicht diese Tabelle.|
+ |
+ |Zu den Wasserständen|
+ |
+ |
+ |
+|
+|
+ |
+ |
+ |
+ |Brücken über die Mosel mit Durchfahrtshöhen|
+ |
+ |
+ |km|
+ |Brücke|
+ |Ort|
+ |Art|
+ |Durchfahrtshöhe|
+ |
+ |
+ |
+ |
+ |241,96|
+ |Moselbrücke Schengen – Perl|
+ |Schengen|
+ |Straßenbrücke|
+ |6,63 m über HSW|
+ |
+ |
+ |241,10|
+ |Viadukt von Schengen|
+ |Schengen|
+ |Autobahnbrücke|
+ |23,70 m über HSW *|
+ |
+ |
+ |233,43|
+ |Moselbrücke Remich – Nennig|
+ |Remich|
+ |Straßenbrücke|
+ |6,70 m über HSW *|
+ |
+ |
+ |229,86|
+ |Brücke über die Staustufe Stadtbredimus – Palzem|
+ |Stadtbredimus|
+ |Brücke über Wehr und Schleuse|
+ |keine Durchfahrt|
+ |
+ |
+ |222,15|
+ |Moselbrücke Wormeldange – Wincheringen|
+ |Wormeldange|
+ |Straßenbrücke|
+ |7,58 m über HSW|
+ |
+ |
+ |212,33|
+ |Moselbrücke Grevenmacher – Wellen|
+ |Grevenmacher|
+ |Straßenbrücke|
+ |8,39 m über HSW|
+ |
+ |
+ |200,34|
+ |Konzer Moselbrücke|
+ |Konz|
+ |Eisenbahnbrücke|
+ |6,71 m über HSW *|
+ |
+ |
+ |194,56|
+ |Konrad-Adenauer-Brücke Trier|
+ |Trier|
+ |Straßenbrücke|
+ |8,00 m über HSW *|
+ |
+ |
+ |193,15|
+ |Römerbrücke Trier|
+ |Trier|
+ |Straßenbrücke|
+ |6,00 m über HSW *|
+ |
+ |
+ |191,69|
+ |Kaiser-Wilhelm-Brücke Trier|
+ |Trier|
+ |Straßenbrücke|
+ |7,50 m über HSW *|
+ |
+ |
+ |187,56|
+ |Eisenbahnbrücke Trier-Pfalzel|
+ |Trier|
+ |Eisenbahnbrücke|
+ |6,00 m über HSW *|
+ |
+ |
+ |183,87|
+ |Moselbrücke Ehrang|
+ |Trier|
+ |Autobahnbrücke|
+ |7,77 m über HSW *|
+ |
+ |
+ |178,10|
+ |Moselbrücke Schweich|
+ |Schweich|
+ |Straßenbrücke|
+ |—|
+ |
+ |
+ |
+ |
+ |* Höhe aus nur einer Fundstelle — unbestätigt.|
+ |Die Liste deckt die Strecke von Schengen bis Trier-Ehrang ab — dort liegen die Brücken, für die uns belastbare Angaben vorliegen. Weiter flussabwärts bis Koblenz folgen noch etliche Bauwerke. |Ein Fehler entdeckt? Sag uns Bescheid — wir korrigieren zeitnah.|
+ |
+|
+|
+ |
+ |
+ |km 241,96|Brücke|Moselbrücke Schengen – Perl|Schengen · LU/DE|Grenzbrücke am Dreiländereck, kurz unterhalb der Schleuse Apach.|Durchfahrtshöhe|6,63 m über HSW|Art|Straßenbrücke|Auf der Karte|Position|km 241,10|Brücke|Viadukt von Schengen|Schengen · LU/DE|Hohe Autobahnquerung der A13/A8 zwischen Schengen und Perl, gut acht Kilometer unterhalb der Schleuse Apach. Kein Hindernis für die Sportschifffahrt.|Durchfahrtshöhe|23,70 m über HSW *|Art|Autobahnbrücke|Auf der Karte|Position|km 233,43|Brücke|Moselbrücke Remich – Nennig|Remich · LU/DE|Grenzbrücke unmittelbar oberhalb der Anlegestellen von Remich.|Durchfahrtshöhe|6,70 m über HSW *|Art|Straßenbrücke|Auf der Karte|Position|km 229,86|Brücke|Brücke über die Staustufe Stadtbredimus – Palzem|Stadtbredimus · LU/DE|Straßenverbindung über Wehr und Schleuse. Die Durchfahrt erfolgt ausschließlich durch die Schleusenkammern.|Durchfahrtshöhe|keine Durchfahrt|Art|Brücke über Wehr und Schleuse|Hinweis|Wehrfeld nicht befahrbar|Auf der Karte|Position|ungeprüft|km 222,15|Brücke|Moselbrücke Wormeldange – Wincheringen|Wormeldange · LU/DE|Grenzbrücke im Rieslinggebiet.|Durchfahrtshöhe|7,58 m über HSW|Art|Straßenbrücke|Auf der Karte|Position|km 212,33|Brücke|Moselbrücke Grevenmacher – Wellen|Grevenmacher · LU/DE|Grenzbrücke im Bereich der Staustufe Grevenmacher.|Durchfahrtshöhe|8,39 m über HSW|Art|Straßenbrücke|Auf der Karte|Position|km 200,34|Brücke|Konzer Moselbrücke|Konz · DE|Eisenbahnbrücke der Strecke Trier–Wasserbillig, mit Fuß- und Radweg. Erste feste Querung oberhalb der Schleuse Trier.|Durchfahrtshöhe|6,71 m über HSW *|Art|Eisenbahnbrücke|Auf der Karte|Position|km 194,56|Brücke|Konrad-Adenauer-Brücke Trier|Trier · DE|Südliche Stadtbrücke von Trier, knapp einen Kilometer unterhalb der Schleuse Trier.|Durchfahrtshöhe|8,00 m über HSW *|Art|Straßenbrücke|Auf der Karte|Position|km 193,15|Brücke|Römerbrücke Trier|Trier · DE|Die älteste noch befahrene Brücke Deutschlands — römische Pfeiler aus dem 2. Jahrhundert, UNESCO-Welterbe. Zugleich die niedrigste Durchfahrt des Reviers: Der Wert liegt genau auf…|Durchfahrtshöhe|6,00 m über HSW *|Art|Straßenbrücke|Auf der Karte|Position|km 191,69|Brücke|Kaiser-Wilhelm-Brücke Trier|Trier · DE|Nördliche Stadtbrücke von Trier zwischen Trier-Nord und Trier-West.|Durchfahrtshöhe|7,50 m über HSW *|Art|Straßenbrücke|Auf der Karte|Position|km 187,56|Brücke|Eisenbahnbrücke Trier-Pfalzel|Trier · DE|Bahnbrücke von 1878 mit Fuß- und Radweg. Zweite Stelle im Revier, an der nur das Mindestmaß der Wasserstraße frei ist.|Durchfahrtshöhe|6,00 m über HSW *|Art|Eisenbahnbrücke|Auf der Karte|Position|km 183,87|Brücke|Moselbrücke Ehrang|Trier · DE|Autobahnquerung der A64a am nördlichen Stadtrand von Trier, kurz oberhalb der Mündung der Kyll.|Durchfahrtshöhe|7,77 m über HSW *|Art|Autobahnbrücke|Auf der Karte|Position|km 178,10|Brücke|Moselbrücke Schweich|Schweich · DE|Straßenbrücke der L 141 zwischen Schweich und Longuich-Kirsch, 1948 nach der Sprengung der Vorgängerbrücke von 1906 wieder in Betrieb genommen. Die Bögen sind eng und die Brücke…|Art|Straßenbrücke|Bauwerk|L 141|Baujahr|1948|Auf der Karte|Position| |
+ |
+|
+|
+ |
+ |Was Segler wissen sollten|
+ |Die Mosel ist ein Motorbootrevier. Wer mit stehendem Mast unterwegs ist, kommt praktisch nicht durch — die feste Durchfahrtshöhe von rund sechs Metern lässt keinen Spielraum. Segelyachten werden für die Passage abgeriggt; auf der Strecke gibt es dafür Kranstellen, etwa in den größeren Häfen. Wer nur den Mast legen will, sollte das vorher mit dem Hafen absprechen und die Fahrtzeit großzügig kalkulieren: Mit dreizehn Schleusen dauert die Strecke Koblenz–Schengen mehrere Tage.|
+ |Die engste Stelle|
+ |Nicht die Brücken sind die eigentliche Herausforderung, sondern der Bremmer Bogen, Mosel-km 75,4 mit einem Kurvenradius von rund 350 m. Dort ist die Sicht knapp und Begegnungsverkehr mit großen Fahrzeugen unangenehm. Frühzeitig Funk mithören und rechts halten.|
+ |Ohne Gewähr — bitte gegenprüfen|Alle Angaben ohne Gewähr. Verbindlich sind ausschließlich die amtlichen Bekanntmachungen für die Rhein-, Mosel- und Saarschifffahrt (ELWIS), die Nachrichten für die Binnenschifffahrt sowie die Anordnungen der Wasserstraßen- und Schifffahrtsverwaltung, der Moselkommission und des Service de la navigation Luxembourg.|Amtliche Quellen:| WSA Mosel-Saar-Lahn (wsa-mosel-saar-lahn.wsv.de) · ELWIS — Elektronischer Wasserstraßen-Informationsservice (elwis.de) · Service de la navigation, Luxembourg (transports.public.lu) · VNF — Voies navigables de France (vnf.fr) · Moselkommission (moselkommission.org)|Ein Fehler entdeckt? |Sag uns Bescheid — wir korrigieren zeitnah.| |
+|
+|
+|
+ |
+ |Teilen|Teilen|WhatsApp|Facebook|LinkedIn|E-Mail|Link kopieren| |
+|
+|
+ |
+ |
+ |Etwas anzubieten?|
+ |Boot, Liegeplatz oder Mietangebot — kostenlos, ohne Konto, in zwei Minuten ausgefüllt. Freigeschaltet meist innerhalb eines Tages.|
+ |
+ |Gratis inserieren|
+ |
+|
+|
+ |
+ |
+ |
+ |
+ |
+ |
+ |
+ |
+ |Der Treffpunkt für alles, was auf der Mosel schwimmt. Anzeigen aufgeben, Liegeplatz finden, Revier verstehen.|
+ |Kostenlos. Ohne Sternchen.|
+ Inserieren, suchen und Kontakt aufnehmen kosten nichts — heute nicht und später auch nicht.|
+ |App|
+ |Jetzt bei|Google Play|Laden im|App Store| |
+ |
+ |Anzeigen|
+ |
+ |Boot kaufen|
+ |Boot mieten|
+ |Liegeplätze|
+ |Gesuche|
+ |Anzeige aufgeben|
+ |Suchen|
+ |
+ |
+ |
+ |Mosel|
+ |
+ |Karte|
+ |Reiseplaner|
+ |Schleusen &amp; Staustufen|
+ |Häfen, Marinas &amp; Anleger|
+ |Yachthafen Schwebsange|
+ |Brücken &amp; Durchfahrtshöhen|
+ |Ankern &amp; Liegestellen|
+ |Wasserstände &amp; Hochwasser|
+ |Pegel-Warnung|
+ |Regeln, Funk &amp; Führerschein|
+ |
+ |
+ |
+ |Seite|
+ |
+ |Kalender|
+ |Forum|
+ |Bootsführerschein (MYCL)|
+ |So funktioniert es|
+ |Kontakt|
+ |Über nautic.lu|
+ |Impressum|
+ |Datenschutz|
+ |Nutzungsbedingungen|
+ |
+ <!-- Konto und Verwaltung stehen bewusst hier unten und nicht mehr
+ in der Kopfleiste: Sie betreffen nur angemeldete Nutzer und
+ haben die obere Leiste unnötig breit gemacht. -->
+ |Konto|
+ |
+ |Anmelden|
+ |Konto anlegen|
+ |
+ |
+ |
+ |Amtliche Quellen|
+ |Für Wasserstände, Sperrungen und Schleusenzeiten gilt immer die amtliche Auskunft:|
+ |
+ |ELWIS — Wasserstraßen-Infoservice|
+ |WSA Mosel-Saar-Lahn|
+ |inondations.lu — Wasserstände Luxemburg|
+ |Moselkommission|
+ |
+ |
+ |
+ |
+ |
+ |© 2026 nautic.lu · Alle Revierangaben ohne Gewähr — verbindlich sind ausschließlich die amtlichen Bekanntmachungen.|
+ <button type="button" class="nachtschalter" id="nachtschalter" hidden
+ aria-pressed="false">
+ |Dunkle Darstellung|
+ |
+ |
+ |
+ |KI-unterstützt|
+ Drei Funktionen dieser Seite arbeiten mit einem Sprachmodell. |Welche, und was es nicht entscheidet &rarr;|
+ |
+ <!-- Wer die Seite gebaut hat. Bewusst zurückhaltend: in der
+ Basisleiste, in derselben Größe wie das Kleingedruckte.
+ Das Logo ist weiß auf durchsichtigem Grund und sitzt damit
+ auf dem Marineblau, nicht in einem schwarzen Kasten. -->
+ |
+ |Gebaut von|
+ |
+ <img src="https://nautic.lu/assets/img/central-intelligence-300.png?v=1787241620"
+ srcset="https://nautic.lu/assets/img/central-intelligence-300.png?v=1787241620 300w,
+ https://nautic.lu/assets/img/central-intelligence-600.png?v=1787241620 600w"
+ sizes="132px"
+ alt="Central Intelligence — AI Systems Engineering und Data Infrastructure" width="300" height="224"
+ loading="lazy" decoding="async">
+ |
+ |
+ | Gemaach zu Lëtzebuerg|
+ |
+ |
+|
+<a class="sosknopf"
+ href="https://nautic.lu/notfall"
+ aria-label="Notfall">
+ |SOS|
+|
+|window.NAUTIC_NACHT_TEXTE={"an":"an","aus":"aus"};|
+|window.NAUTIC_OFFLINE_TEXTE={"band":"Aus dem Speicher deines Geräts, :alter alt. Wasserstände und Meldungen können überholt sein.","min":":n Minuten","h":":n Stunden","d":":n Tage"};|
+|
+|{"store":"nautic.boot.v1","store_alt":"nautic.funk.profile.v1","lang":"de","dez":",","t":{"fits":"passt","tight":"knapp","no":"passt nicht","unknown":"keine Angabe","clear":"frei","short":"fehlt","hsw_ok":":m Luft — unter dieser Brücke sind mindestens :m_h frei.","hsw_no":"Es fehlen :m. Mindestens frei sind hier :m_h.","today_ok":"Nach dem heutigen Pegelstand rund :m Luft (:m_h frei).","today_no":"Auch nach dem heutigen Pegelstand fehlen :m (:m_h frei).","unconfirmed":"Die Höhe dieser Brücke stammt aus einer einzigen Fundstelle.","lock_big":"Grosse Kammer :l m × :b m.","lock_sport":"Sportbootschleuse :l m × :b m.","lock_none":"Hier gibt es keine Sportbootschleuse — es wird in der grossen Kammer geschleust.","draft_over":"Dein Tiefgang liegt über den zulässigen :m.","reserve":"Dein Sicherheitszuschlag von :m ist eingerechnet.","edit":"Bootsprofil ändern","set_up":"Bootsprofil anlegen"},"url_profil":"https://nautic.lu/bootsprofil"}|
+|

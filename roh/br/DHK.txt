@@ -1,0 +1,63 @@
+Wasser- und Schifffahrtsdirektion West
+
+Brückendurchfahrtshöhen des DHK                                                     Stand: 01/2010
+
+                                                                     Höhe bei        Höhe bei
+   DHK-km        Brücken-Nr.       Brückenname                     Normalwasser-   oberem Grenz-
+                                                                       stand        wasserstand
+      1,713          447           Waltroper Brücke                     5,29 m          4,94 m
+      3,435          448           Eickelweg-Brücke                     5,68 m          5,33 m
+      4,659          449           Borker Straßen-Brücke                5,65 m          5,30 m
+      5,480          450           Kanalstraßen-Brücke                  6,11 m          5,76 m
+      7,289          451           Oberlipper Straßen-Brücke            6,29 m          5,94 m
+      7,556          452-1         Wilbringer DB-Brücke                 5,60 m          5,25 m
+      7,565          452-2         Wilbringer DB-Brücke                 5,60 m          5,25 m
+      8,929          456           Fußweg-Br. Minister Achenbach        5,66 m          5,31 m
+     10,205          457           Brunnenstraßen-Brücke                5,65 m          5,30 m
+     11,089          458-1         Dortmunder Straßen-Brücke            5,65 m          5,30 m
+     11,104          458-2         Dortmunder Straßen-Brücke            5,65 m          5,30 m
+     12,560          459           Berg-Straßen-Brücke                  4,46 m          4,11 m
+     12,955          460           Gahmener Straßen-Brücke              5,83 m          5,48 m
+     14,147          462           Bebelstraßen-Brücke                  5,76 m          5,41 m
+     14,385          463-1         DB-Brücke Preußen                    5,60 m          5,25 m
+     14,391          463-2         DB-Brücke Preußen                    5,60 m          5,25 m
+     15,069          464           Schwansbell-Brücke                   7,32 m          6,97 m
+     16,078          466-1         Oberadener DB-Brücke                 6,91 m          6,56 m
+     16,086          466-2         Oberadener DB-Brücke                 6,97 m          6,62 m
+     16,563          467           Kamener Straßen-Brücke               5,94 m          5,59 m
+     17,315          468           Kreuzstraßen-Brücke                  5,96 m          5,56 m
+     17,849          469           Heiler Kirchweg-Brücke               6,10 m          5,70 m
+     19,725          470           Landwehr-Brücke                      7,27 m          6,87 m
+     21,645          471a          Bekohlungsband-Brücke               12,06 m         11,66 m
+     22,046          472           Fußg.-Br. Sicherh.-tor Bergk.        6,88 m          6,48 m
+     23,766          473           Werner Straßenbrücke                 5,78 m          5,33 m
+     24,510          475           Rünther Brücke                       6,10 m          5,65 m
+     24,794          475a          Rünther Landstraßen-Brücke           5,48 m          5,03 m
+     25,257          476           Evenkamp-Brücke                      6,09 m          5,64 m
+     26,876          476a-1        BAB-A1-Brücke                       10,67 m         10,22 m
+     26,894          476a-2        BAB-A1-Brücke                       10,67 m         10,22 m
+     27,074          477           Sandbochumer Brücke                  5,76 m          5,31 m
+     28,108          478           Mühlenweg-Brücke                     4,91 m          4,46 m
+     30,339          480           Nordherringer Brücke                 6,92 m          6,37 m
+     33,785          482           Radbod-Brücke                        5,37 m          4,82 m
+     35,833          483-1         Hammer DB-Brücke                     6,76 m          6,21 m
+     35,858          483-2         Hammer DB-Brücke                     6,73 m          6,18 m
+     35,892          483-3         Hammer DB-Brücke                     5,99 m          5,44 m
+     36,441          484           Hammer Kanalstraßen-Brücke           5,28 m          4,68 m
+     38,564          485           Kanal-Fährweg-Brücke                 5,08 m          4,23 m
+     40,297          486           Werries-Brücke                       5,08 m          4,23 m
+     40,629          487           Schulweg-Steg                        4,96 m          4,71 m
+     41,495          488           Ostwennemarstraßen-Brücke            5,59 m          5,34 m
+     43,023          489           Maximilian-Brücke                    5,50 m          5,25 m
+     43,594          490           Haarener Kleinbahn-Brücke            4,24 m          3,99 m
+     43,984          491           Haarener Wege-Brücke                 5,69 m          5,44 m
+     45,263          492           Holsträter Brücke                    5,72 m          5,47 m
+     45,959          493           Uentroper Brücke                     5,56 m          5,31 m
+     46,650          493a-1        BAB-A2-Brücke                        5,59 m          5,34 m
+     46,671          493a-2        BAB-A2-Brücke                        5,61 m          5,36 m
+     46,744          494           Heideweg-Brücke                      5,75 m          5,50 m
+
+
+
+                                                 1/1
+
