@@ -1,4 +1,4 @@
-name: Rohdaten 4
+name: Rohdaten 5
 on:
   push:
     branches: [daten-roh]
@@ -14,6 +14,6 @@ jobs:
           T: ${{ secrets.EURIS_TOKEN }}
         run: node roh/euris.mjs
       - run: |
-          gzip -9 roh/euris.json
+          gzip -9f roh/euris.json
           git config user.name roh-bot; git config user.email roh-bot@users.noreply.github.com
           git add roh; git commit -qm "EuRIS Bauwerke [skip ci]" || exit 0; git push
