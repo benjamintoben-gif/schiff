@@ -1,7 +1,7 @@
 sudo apt-get -qq install -y poppler-utils >/dev/null
-mkdir -p roh/br; U=https://www.elwis.de; A='Mozilla/5.0'
-for s in DE/Service/Daten-und-Fakten/Technische-Daten/Technische-Daten-node.html DE/Service/Daten-und-Fakten/Daten-und-Fakten-node.html DE/dynamisch/Brueckenhoehen; do curl -sSL -m 60 -A "$A" "$U/$s" | grep -oE 'href="[^"]+"' | grep -iE 'technische-daten|bruecken|Brueck|durchfahrt|pdf' | sort -u | sed "s#^#LINK $s #"; done | tee roh/br/links.txt | cut -c1-260
-grep -oE '[^" ]*\.pdf[^"]*' roh/br/links.txt | sort -u | while read p; do p=${p//&amp;/&}; n=$(basename "${p%%\?*}" .pdf); case "$p" in http*) u="$p";; /*) u="$U$p";; *) u="$U/$p";; esac; curl -sSL -m 60 -A "$A" -o /tmp/x.pdf "$u" && pdftotext -layout /tmp/x.pdf "roh/br/$n.txt" 2>/dev/null && echo "PDF $n $(wc -l < roh/br/$n.txt)"; done
-for n in Mosel MOSEL Main MAIN Neckar NECKAR MLK DEK DHK RHK WDK ESK KueK KUEK Weser WESER Elbe Saar; do [ -s roh/br/$n.txt ] || { curl -sSL -m 40 -A "$A" -o /tmp/x.pdf "$U/DE/Service/Daten-und-Fakten/Technische-Daten/$n.pdf?__blob=publicationFile"; pdftotext -layout /tmp/x.pdf "roh/br/$n.txt" 2>/dev/null && echo "PDF2 $n $(wc -l < roh/br/$n.txt)" || rm -f roh/br/$n.txt; }; done
-curl -sSL -m 60 -A "$A" -o /tmp/m.pdf https://waterways.cz/documents/Streckenatlas_Main_II.pdf && pdftotext -layout /tmp/m.pdf roh/br/main2.txt && echo "PDF main2"
-curl -sSL -m 60 -A "$A" https://nautic.lu/bruecken | sed 's/<[^>]*>/|/g' | tr -s '|\n ' > roh/br/mosel-nautic.txt; wc roh/br/mosel-nautic.txt
+U=https://www.elwis.de/DE/Service/Daten-und-Fakten/Technische-Daten; A='Mozilla/5.0'; mkdir -p roh/br
+for n in Brueckentafeln-Elbe-neu Brueckenuebersicht-Elbe DEK-Nord DEK-Sued DHK GDWS-Hannover GDWS-Magdeburg GDWS-Mainz GDWS-Muenster GDWS-Wuerzburg Main RHK WDK Zulassung-Fahrzeuge-West; do
+ curl -sSL -m 60 -A "$A" -o /tmp/x "$U/$n"; t=$(file -b /tmp/x | cut -c1-30)
+ case "$t" in PDF*) pdftotext -layout /tmp/x roh/br/$n.txt;; *) sed 's/<\/t[dh]>/ | /g; s/<\/tr>/\n/g; s/<br[^>]*>/ /g; s/<[^>]*>//g' /tmp/x | tr -s ' \t' | grep -vE '^\s*$' > roh/br/$n.txt; curl -sSL -m 60 -A "$A" -o /tmp/y "$U/$n.pdf?__blob=publicationFile"; file -b /tmp/y | grep -q ^PDF && pdftotext -layout /tmp/y roh/br/$n.txt;; esac
+ echo "ERG $n $t $(wc -l < roh/br/$n.txt)"; grep -oE 'href="[^"]*(pdf|xls)[^"]*"' /tmp/x | sort -u | head -12 | sed 's/^/   L /'
+done
