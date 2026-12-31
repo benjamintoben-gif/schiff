@@ -1,0 +1,23 @@
+name: Rohdaten Fluesse
+on:
+  push:
+    branches: [daten-roh]
+    paths: ['roh/holen.mjs', '.github/workflows/roh.yml']
+permissions:
+  contents: write
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: node roh/holen.mjs
+      - run: |
+          sudo apt-get -qq install -y poppler-utils >/dev/null
+          l(){ curl -sSL -m 120 -A 'Mozilla/5.0' -o /tmp/x.pdf "$2" && pdftotext -layout /tmp/x.pdf roh/$1.txt && wc roh/$1.txt || echo "FEHLT $1"; }
+          l funk-de 'https://www.binnenvaartkennis.nl/wp-content/uploads/2022/11/Handbuch_BSF-Deutschland_2023.pdf'
+          l funk-rhein 'https://ccr-zkr.org/files/documents/reglementRP/rp41de_pr_032026.pdf'
+          l binschstro2 'https://www.elwis.de/DE/Schifffahrtsrecht/Verzeichnis-Rechtsverordnungen-Gesetze-Richtlinien/BinSchStrO-Zweiter-Teil.pdf?__blob=publicationFile&v=7'
+      - run: |
+          git config user.name roh-bot; git config user.email roh-bot@users.noreply.github.com
+          git add roh; git commit -qm "Rohdaten" || exit 0; git push
