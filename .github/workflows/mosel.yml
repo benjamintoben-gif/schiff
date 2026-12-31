@@ -1,0 +1,28 @@
+name: Mosel holen
+# Fahrwasser-Linie, Tonnen und Tafeln der Mosel (Koblenz – Apach) aus OpenStreetMap, einmal pro Woche -> mosel.json
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/mosel.yml', 'holen-mosel.mjs']
+  schedule:
+    - cron: '20 4 * * 1'
+permissions:
+  contents: write
+jobs:
+  mosel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrufen
+        env:
+          ZEIGEN: ${{ github.event_name != 'schedule' && '1' || '' }}
+        run: node holen-mosel.mjs
+      - name: Speichern
+        run: |
+          git config user.name mosel-bot
+          git config user.email mosel-bot@users.noreply.github.com
+          git add mosel.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Mosel aktualisiert"
+          git pull --rebase -q || true
+          git push
