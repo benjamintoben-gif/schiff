@@ -1,0 +1,10 @@
+name: Messung Sohle Mosel
+on:
+  push:
+    branches: [mosel-messung]
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow numpy && python messung/messen.py
