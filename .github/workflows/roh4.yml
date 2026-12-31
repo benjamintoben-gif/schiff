@@ -1,18 +1,17 @@
-name: Rohdaten 5
+name: Rohdaten 6
 on:
   push:
     branches: [daten-roh]
 permissions:
   contents: write
 jobs:
-  euris:
+  kueste:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - env:
-          T: ${{ secrets.EURIS_TOKEN }}
-        run: bash roh/elwis.sh
-      - run: |
+      - run: node roh/kueste.mjs
+      - if: always()
+        run: |
           git config user.name roh-bot; git config user.email roh-bot@users.noreply.github.com
-          git add roh; git commit -qm "EuRIS Bauwerke [skip ci]" || exit 0; git push
+          git add roh; git commit -qm "Küste, Hamburg, Bremen [skip ci]" || exit 0; git push
