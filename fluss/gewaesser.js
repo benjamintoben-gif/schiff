@@ -358,7 +358,7 @@ function gwAnNetz(lat, lon, kanten){
 // Meldungen: Lage aus den ISRS-Codes, die der Abruf mitliefert („MO12.3“)
 function gwMeldungWasser(e){   // welche der neuen Gewässer nennt die Meldung?
   if (!/^(DE|LU)$/.test(e.land || '')) return [];
-  const t = (e.wasser || '') || (e.titelOrig || ''); return GW.filter(g => g && !/Verbindungskanal/.test(g.name) && new RegExp('(^|[^\\p{L}-])' + g.name + '($|[^\\p{L}-])', 'iu').test(t));
+  const t = (e.wasser || '') || (e.titelOrig || ''); return GW.filter(g => g && !/Verbindungskanal/.test(g.name) && new RegExp('(^|[^\\p{L}-])' + (g.id === 'SE' ? '(S(ü|ue)derelbe|K(ö|oe)hlbrand)' : g.name) + '($|[^\\p{L}-])', 'iu').test(t));
 }
 const gwEinfach = t => String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/st\.[- ]/g, 'sankt ').replace(/[^a-z0-9]+/g, ' ').trim();
 const GW_ALLGEMEIN = /^(strassen|eisenbahn|bahn|fussgaenger|rad|weg|wege)?bruecken?(anlage)?$|^(schleuse|schleusengebiet|schleusengruppe|kammer|nordkammer|suedkammer|ostkammer|westkammer|grosse|kleine|neue|alte|hafen|blockage|clearance|height|special|caution|changed|service|partial|obstruction|limitations|announcement|multiple|waterways|berthing|anchoring|traffic|direction|passing|alternate|others|wash|waves|sankt|stadthafen|schutzhafen|kanal|elbe|weser|unterweser|hunte|ems|unterems|jade|main|mosel|neckar)$/;
