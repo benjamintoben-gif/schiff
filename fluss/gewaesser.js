@@ -17,14 +17,23 @@ const GW = [null,
   {id: 'RVK', name: 'Rothenseer Verbindungskanal', von: 0, bis: 5.6, auf: true,  kanal: true},
   {id: 'VKN', name: 'Verbindungskanal Nord (Minden)', von: 0, bis: 1.29, auf: false, kanal: true},
   {id: 'WE',  name: 'Weser',                 von: 0,    bis: 366.7,  auf: false},
-  {id: 'EL',  name: 'Elbe',                  von: 0,    bis: 629,    auf: false},
-  {id: 'ESK', name: 'Elbe-Seitenkanal',      von: 0.04, bis: 115.18, auf: false, kanal: true}
+  {id: 'EL',  name: 'Elbe',                  von: 0,    bis: 760.57,  auf: false},
+  {id: 'ESK', name: 'Elbe-Seitenkanal',      von: 0.04, bis: 115.18, auf: false, kanal: true},
+  // Hinten angehängt, damit die Nummern der anderen Gewässer gleich bleiben. „Zu Tal“ heißt hier immer Richtung See.
+  {id: 'SE',  name: 'Süderelbe/Köhlbrand',   von: 608,  bis: 624.55, auf: false},
+  {id: 'UW',  name: 'Unterweser',            von: 0,    bis: 136.21, auf: false},
+  {id: 'HU',  name: 'Hunte',                 von: 0,    bis: 24.96,  auf: false},
+  {id: 'UE',  name: 'Unterems',              von: 0,    bis: 109.59, auf: false},
+  {id: 'JA',  name: 'Jade',                  von: 1.5,  bis: 56.66,  auf: false},
+  {id: 'EJ',  name: 'Ems-Jade-Kanal',        von: 0,    bis: 72.3,   auf: false, kanal: true}
 ];
 const GW_NR = {}; GW.forEach((g, i) => { if (g) GW_NR[g.id] = i; });
 // Wo die Gewässer zusammenkommen; 'RH' = Rhein
 const GW_KNOTEN = [['MO', 0, 'RH', 592.2], ['MA', 0, 'RH', 496.6], ['NE', 0, 'RH', 428.2], ['RHK', 0.16, 'RH', 780.2], ['WDK', 0.24, 'RH', 813.2],
   ['RHK', 45.6, 'DEK', 15.45], ['WDK', 60.23, 'DEK', 21.33], ['DHK', 0.06, 'DEK', 19.51], ['MLK', 0.01, 'DEK', 108.36], ['KUK', 69.63, 'DEK', 202.55],
-  ['VKN', 0, 'MLK', 101.56], ['VKN', 1.29, 'WE', 206.2], ['ESK', 0.04, 'MLK', 233.65], ['ESK', 115.18, 'EL', 572.97], ['RVK', 0, 'MLK', 319.8], ['RVK', 5.6, 'EL', 332.8]];
+  ['VKN', 0, 'MLK', 101.56], ['VKN', 1.29, 'WE', 206.2], ['ESK', 0.04, 'MLK', 233.65], ['ESK', 115.18, 'EL', 572.97], ['RVK', 0, 'MLK', 319.8], ['RVK', 5.6, 'EL', 332.8],
+  ['SE', 608, 'EL', 608], ['SE', 624.55, 'EL', 625.7], ['UW', 0, 'WE', 366.7], ['HU', 0, 'KUK', 0], ['HU', 24.96, 'UW', 32.4], ['UE', 0, 'DEK', 225.8], ['EJ', 0, 'UE', 40.5], ['EJ', 72.3, 'JA', 4.9]];
+// Über die offene See wird absichtlich nichts verbunden: Elbe, Weser und Ems hängen nur über Flüsse und Kanäle zusammen, die Jade nur über den Ems-Jade-Kanal.
 const GW_KMH_KANAL = 10;   // Schätzwert auf Kanälen, wenn kein Tempo eingetippt ist
 
 // Zulässige Größe (Länge × Breite) je Abschnitt nach BinSchStrO. f = Fahrzeug, v = Verband, dritte Zahl = Abladetiefe für genau diese Größe.
@@ -49,7 +58,12 @@ const GW_MASSE = {
   VKN: [{von: 0, bis: 1.29, f: [[110, 11.45]], v: [[135, 11.45]], abl: 2.8}],
   WE: [{von: 0, bis: 204.47, f: [[85, 11]], v: [[85, 11]], wasser: true}, {von: 204.47, bis: 360.7, f: [[85, 11.45], [91, 8.25]], v: [[85, 11.45], [91, 8.25]], ft: 2.8}, {von: 360.7, bis: 366.7, f: [[135, 11.45]], v: [[172, 11.45]], ft: 2.8}],
   EL: [{von: 0, bis: 454.8, f: [[110, 11.45]], v: [[137, 11.45]], wasser: true}, {von: 454.8, bis: 559.5, f: [[110, 11.45]], v: [[190, 24]], wasser: true}, {von: 559.5, bis: 607.5, f: [[110, 22.9]], v: [[190, 24]], wasser: true}],
-  ESK: [{von: 0.04, bis: 100.23, f: [[110, 11.45]], v: [[185, 11.45]], abl: 2.8}, {von: 100.23, bis: 115.18, f: [[100, 11.45]], v: [[185, 11.45]], abl: 2.8}]
+  ESK: [{von: 0.04, bis: 100.23, f: [[110, 11.45]], v: [[185, 11.45]], abl: 2.8}, {von: 100.23, bis: 115.18, f: [[100, 11.45]], v: [[185, 11.45]], abl: 2.8}],
+  // Seeschifffahrtsstraßen: Bekanntmachung zur SeeSchStrO (Höchstmaße und Tiefgang). abl = unabhängig von der Tide, tide = Hinweis, was mit der Flut geht
+  UW: [{von: 0, bis: 3.5, f: [[135, 15]], v: [[135, 15]], abl: 2.5, tide: '2,50 m gehen bei jedem Wasserstand, bis 5,50 m nur mit der Flut'}],
+  HU: [{von: 0, bis: 1, f: [[100, 10.5]], v: [], abl: 2.5}, {von: 1, bis: 21, f: [[100, 10.5]], v: [], abl: 3.5, tide: 'bis 1,60 m bei jedem Wasserstand, tiefer nur mit Mindestwasserstand am Pegel Elsfleth-Ohrt bzw. Oldenburg-Osthafen, je nach Breite und Tiefgang'},
+    {von: 21, bis: 25, f: [[105, 14]], v: [], abl: 3, tide: '3,00 m gehen bei jedem Wasserstand, bis 6,00 m nur mit der Flut'}],
+  EJ: [{von: 0, bis: 72.3, f: [[33, 6.2]], v: [], abl: 1.7}]
 };
 // Hochwassermarken mit Richtpegel (cm). Ortsgrenzen ohne amtlichen Kilometer sind ungefähr.
 const GW_MARKEN = [
@@ -79,8 +93,14 @@ const GW_ORTE = {
   MLK: [[4.2, 'Ibbenbüren, Hafen'], [12.9, 'Recke'], [32.1, 'Bramsche'], [71.3, 'Getmold, Hafen'], [79.9, 'Lübbecke/Espelkamp, Hafen'], [89.4, 'Hille, Hafen'], [100.6, 'Minden (Kanal)'], [135.2, 'Idensermoor'], [151.3, 'Seelze, Hafen'], [155.7, 'Hannover, Nordhafen'], [161, 'Hannover, Hafen Brink'], [183.3, 'Sehnde, Hafen'], [192.4, 'Mehrum, Ölhafen'], [202.1, 'Peine, Hafen'], [219.6, 'Braunschweig, Hafen'], [240.8, 'Fallersleben, Hafen'], [246.7, 'Wolfsburg'], [295.8, 'Bülstringen, Hafen'], [300.6, 'Haldensleben, Hafen'], [307.5, 'Vahldorf, Hafen'], [325, 'Hohenwarthe']],
   RVK: [[3.3, 'Magdeburg, Hansehafen'], [3.9, 'Magdeburg, Kanalhafen']],
   WE: [[0, 'Hann. Münden'], [45.5, 'Bad Karlshafen'], [69.6, 'Höxter'], [110.7, 'Bodenwerder'], [134.5, 'Hameln, Hafen'], [163.2, 'Rinteln'], [184, 'Vlotho'], [204.6, 'Minden (Weser)'], [243.5, 'Stolzenau, Hafen'], [248.9, 'Landesbergen, Kraftwerk'], [268.4, 'Nienburg'], [304.9, 'Hoya'], [355.8, 'Dreye'], [361.2, 'Bremen, Hemelinger Hafen']],
-  EL: [[2, 'Schöna (Grenze Tschechien)'], [33.5, 'Pirna'], [57.3, 'Dresden-Neustadt, Hafen'], [60.8, 'Dresden, Alberthafen'], [83.3, 'Meißen, Hafen'], [109.4, 'Riesa, Hafen'], [154.2, 'Torgau, Hafen'], [216.4, 'Lutherstadt Wittenberg, Hafen'], [220.1, 'Piesteritz, Hafen'], [261.5, 'Roßlau, Hafen'], [277.3, 'Aken, Hafen'], [295.5, 'Barby, Schutzhafen'], [326.7, 'Magdeburg (Strombrücke)'], [388.2, 'Tangermünde, Hafen'], [454.9, 'Wittenberge, Hafen'], [474.7, 'Schnackenburg, Hafen'], [522.6, 'Hitzacker'], [559.5, 'Boizenburg, Hafen'], [569, 'Lauenburg/Hohnstorf'], [584.4, 'Geesthacht, Hafen'], [607.1, 'Oortkaten, Hafen'], [623, 'Hamburg']],
-  ESK: [[38.5, 'Wittingen, Hafen'], [71, 'Uelzen, Hafen'], [100.3, 'Lüneburg, Hafen']]
+  EL: [[2, 'Schöna (Grenze Tschechien)'], [33.5, 'Pirna'], [57.3, 'Dresden-Neustadt, Hafen'], [60.8, 'Dresden, Alberthafen'], [83.3, 'Meißen, Hafen'], [109.4, 'Riesa, Hafen'], [154.2, 'Torgau, Hafen'], [216.4, 'Lutherstadt Wittenberg, Hafen'], [220.1, 'Piesteritz, Hafen'], [261.5, 'Roßlau, Hafen'], [277.3, 'Aken, Hafen'], [295.5, 'Barby, Schutzhafen'], [326.7, 'Magdeburg (Strombrücke)'], [388.2, 'Tangermünde, Hafen'], [454.9, 'Wittenberge, Hafen'], [474.7, 'Schnackenburg, Hafen'], [522.6, 'Hitzacker'], [559.5, 'Boizenburg, Hafen'], [569, 'Lauenburg/Hohnstorf'], [584.4, 'Geesthacht, Hafen'], [607.1, 'Oortkaten, Hafen'], [623, 'Hamburg'], [618, 'Hamburg, Billwerder Bucht', 53.51427, 10.07129], [618.1, 'Hamburg, Peutehafen', 53.52563, 10.035], [618.4, 'Hamburg, Müggenburger Zollhafen', 53.52155, 10.02653], [620.6, 'Hamburg, Moldauhafen', 53.53004, 10.01473], [620.6, 'Hamburg, Saalehafen', 53.52343, 10.01], [621.3, 'Hamburg, Hansahafen', 53.52451, 10.00889], [621.3, 'Hamburg, Südwesthafen', 53.53369, 9.98923], [621.7, 'Hamburg, Steinwerder Hafen', 53.53187, 9.98429], [622.2, 'Hamburg, Ellerholzhafen', 53.52581, 9.9711], [624.6, 'Hamburg, Kaiser-Wilhelm-Hafen', 53.52811, 9.96621], [624.6, 'Hamburg, Kuhwerder Hafen', 53.5328, 9.9664], [624.6, 'Hamburg, Oderhafen', 53.52308, 9.96406], [625.8, 'Hamburg, Waltershofer Hafen', 53.52468, 9.92786], [627.5, 'Hamburg, Parkhafen', 53.53408, 9.90746], [629.4, 'Hamburg, Dradenauhafen', 53.52035, 9.89969], [629.4, 'Hamburg, Köhlfleet / Finkenwerder', 53.52925, 9.89105], [629.4, 'Hamburg, Petroleumhafen Waltershof', 53.53828, 9.8805], [654.9, 'Stadersand, Hafen', 53.6297, 9.5266], [674.4, 'Glückstadt', 53.78436, 9.40943], [696, 'Brunsbüttel, Einfahrt Nord-Ostsee-Kanal', 53.8885, 9.137], [722.9, 'Cuxhaven, Hafen', 53.8594, 8.7292], [634.8, 'Este-Mündung'], [727, 'Cuxhaven, Kugelbake']],
+  ESK: [[38.5, 'Wittingen, Hafen'], [71, 'Uelzen, Hafen'], [100.3, 'Lüneburg, Hafen']],
+  SE: [[615.2, 'Harburg, Schleuse zum Binnenhafen', 53.47096, 9.99035], [615.6, 'Reiherstieg (Süd)', 53.48, 9.984], [616, 'Harburg, Seehafen 1', 53.47306, 9.97638], [616.4, 'Harburg, Seehafen 2', 53.47474, 9.97028], [616.9, 'Harburg, Seehafen 3', 53.47668, 9.96432], [617.4, 'Harburg, Seehafen 4', 53.4786, 9.95757], [618.6, 'Hohe-Schaar-Hafen', 53.49362, 9.95685], [620.5, 'Altenwerder, Containerterminal (CTA)', 53.50685, 9.9378], [621.7, 'Blumensandhafen', 53.50251, 9.95528], [621.7, 'Kattwykhafen', 53.50319, 9.94965], [621.7, 'Neuhöfer Hafen', 53.51013, 9.95446], [621.7, 'Sandauhafen', 53.5128, 9.93076], [622.3, 'Roßhafen', 53.52032, 9.95327], [623.2, 'Tollerort, Containerterminal', 53.53257, 9.94725]],
+  UW: [[0, 'Bremen, Wilhelm-Kaisen-Brücke'], [2.2, 'Bremen, Hohentorshafen', 53.0813, 8.7773], [3.5, 'Bremen, Europahafen', 53.0918, 8.77], [5.5, 'Bremen, Neustädter Hafen', 53.10168, 8.73854], [5.7, 'Bremen, Getreidehafen', 53.10752, 8.75436], [5.7, 'Bremen, Holz- und Fabrikenhafen', 53.10276, 8.76483], [8.4, 'Bremen, Industriehafen (Schleuse Oslebshausen)', 53.12017, 8.71121], [9.3, 'Bremen, Osterort / Mittelsbüren', 53.121, 8.6997], [17.3, 'Lemwerder, Hafen', 53.1638, 8.6217], [17.7, 'Bremen-Vegesack, Hafen', 53.1679, 8.6234], [40.5, 'Brake, Hafen', 53.3302, 8.4848], [58.2, 'Nordenham, Midgard', 53.4877, 8.4935], [62.1, 'Blexen', 53.5154, 8.5332], [65.3, 'Bremerhaven, Fischereihafen', 53.5322, 8.577], [65.6, 'Bremerhaven, Geestevorhafen', 53.5354, 8.5774], [68.3, 'Bremerhaven, Kaiserhafen', 53.5601, 8.5613], [71.8, 'Bremerhaven, Containerterminal', 53.58482, 8.52919], [115, 'Leuchtturm Alte Weser']],
+  HU: [[0, 'Oldenburg'], [0.5, 'Oldenburg, Hafen', 53.1402, 8.234], [17.8, 'Huntebrück', 53.2003, 8.4474], [22.4, 'Elsfleth, Stadthafen', 53.23469, 8.46494]],
+  UE: [[0.1, 'Papenburg, Seeschleuse', 53.10179, 7.36481], [7.7, 'Weener, Hafen', 53.1681, 7.3678], [15.1, 'Leer, Seeschleuse', 53.21553, 7.44916], [41, 'Emden, Außenhafen / Borkumanleger', 53.34334, 7.18653], [41, 'Emden, Große Seeschleuse', 53.33708, 7.18856], [71.2, 'Eemshaven']],
+  JA: [[4.9, 'Wilhelmshaven, Vierte Einfahrt', 53.54097, 8.16964], [7.1, 'Wilhelmshaven, NWO-Ölhafen', 53.55858, 8.16748], [9.8, 'Wilhelmshaven, Niedersachsenbrücke', 53.58488, 8.15528], [10.6, 'Wilhelmshaven, JadeWeserPort', 53.59203, 8.14731], [23.8, 'Schillig']],
+  EJ: [[22.44, 'Aurich, Hafen', 53.4641, 7.4747], [64.54, 'Sande / Mariensiel', 53.5122, 8.06], [69.03, 'Wilhelmshaven, Großer Hafen', 53.51216, 8.12536]]
 };
 // Funkkanäle nach Handbuch Binnenschifffahrtsfunk 2026: Name, Kanal, gilt von km, bis km, amtliche Reichweite.
 // Die Reichweiten überlappen. Gewechselt wird etwa in der Mitte zwischen zwei Stationen, dort wo beide zu hören sind. Gleiche km = einzelne Stelle.
@@ -96,9 +116,13 @@ const GW_FUNK = {
   WE: [["Hameln Schleuse", "20", 134.8, 134.8, ""], ["Minden Schleuse", "22", 204, 209.6, "204–232,3"], ["Petershagen Schleuse", "20", 209.6, 222.1, "208,1–233"], ["Schlüsselburg Schleuse", "18", 222.1, 242, "213,9–255,2"], ["Landesbergen Schleuse", "21", 242, 262.8, "242–280,7"], ["Drakenburg Schleuse", "62", 262.8, 291.9, "257,3–301,1"], ["Dörverden Schleuse", "61", 291.9, 317.7, "271,7–333,6"], ["Langwedel Schleuse", "60", 317.7, 354, "314–355"], ["Hemelingen Schleuse", "20", 354, 366.7, "354–366,7"]],
   ESK: [["Revierzentrale Minden (Wittingen)", "63", 35.4, 43.7, "35,4–43,7"], ["Uelzen Schleuse", "65", 43.7, 92, "38,6–92"], ["Lüneburg Hebewerk", "64", 93.8, 115, "93,8–115"]],
   MLK: [["Hollage und Haste Schleuse", "78", 9, 40, "9–40"], ["Revierzentrale Minden (Bad Essen)", "01", 40, 83.3, "39,6–90,1"], ["Minden Schleuse", "22", 83.3, 115.6, "60,4–136,2"], ["Revierzentrale Minden (Nienbrügge)", "81", 115.6, 136.4, "108–150,9"], ["Hannover-Linden", "82", 136.4, 160.3, "122,9–163,9"], ["Seelze Nord", "14", 151.16, 151.16, ""], ["Anderten Schleuse", "18", 160.3, 183.3, "160,3–193,8"], ["Bolzum Schleuse", "78", 183.3, 205.9, "176,1–208,7"], ["Wedtlenstedt Schleuse", "79", 205.9, 228.1, "202,1–236,7"], ["Sülfeld Schleuse", "20", 228.1, 262.9, "226,6–268,7"], ["Revierzentrale Minden (Velsdorf)", "04", 262.9, 307, "257,7–320"], ["Hohenwarthe Schleuse", "01", 307, 325, "300–325"]],
-  EL: [["Revierzentrale Magdeburg (Prossen, Rathen)", "22", 0, 22.5, "0–24,2"], ["Meldestelle Prossen", "19", 6.4, 6.4, ""], ["Revierzentrale Magdeburg (Pirna)", "78", 22.5, 46.4, "19,3–46,4"], ["Revierzentrale Magdeburg (Dresden)", "79", 46.4, 73.2, "40,1–88,2"], ["Revierzentrale Magdeburg (Meißen)", "81", 73.2, 103.9, "58,6–106,1"], ["Revierzentrale Magdeburg (Mühlberg)", "82", 103.9, 142.6, "91,5–159,6"], ["Revierzentrale Magdeburg (Torgau)", "18", 142.6, 185.1, "122,8–196,6"], ["Revierzentrale Magdeburg (Wittenberg)", "20", 185.1, 233.4, "172,6–248,4"], ["Revierzentrale Magdeburg (Dessau)", "22", 233.4, 279.4, "227,6–285,1"], ["Revierzentrale Magdeburg (Barby)", "78", 279.4, 318, "271,7–333,4"], ["Rothensee Schleuse", "79", 318, 364.8, "302,1–364,8"], ["Wahrschauer Magdeburg", "18", 340, 340, ""], ["Revierzentrale Magdeburg (Tangermünde)", "81", 369.8, 414.4, "369,8–414,4"], ["Revierzentrale Magdeburg (Wittenberge)", "82", 414.4, 479, "412,2–481"], ["Revierzentrale Magdeburg (Hitzacker)", "18", 479, 550, "472,6–550"], ["Lauenburg Schleuse / Revierzentrale Magdeburg", "22", 550, 571, "550–571"], ["Geesthacht Schleuse", "02", 571, 607.5, "571–607,5"]],
+  EL: [["Revierzentrale Magdeburg (Prossen, Rathen)", "22", 0, 22.5, "0–24,2"], ["Meldestelle Prossen", "19", 6.4, 6.4, ""], ["Revierzentrale Magdeburg (Pirna)", "78", 22.5, 46.4, "19,3–46,4"], ["Revierzentrale Magdeburg (Dresden)", "79", 46.4, 73.2, "40,1–88,2"], ["Revierzentrale Magdeburg (Meißen)", "81", 73.2, 103.9, "58,6–106,1"], ["Revierzentrale Magdeburg (Mühlberg)", "82", 103.9, 142.6, "91,5–159,6"], ["Revierzentrale Magdeburg (Torgau)", "18", 142.6, 185.1, "122,8–196,6"], ["Revierzentrale Magdeburg (Wittenberg)", "20", 185.1, 233.4, "172,6–248,4"], ["Revierzentrale Magdeburg (Dessau)", "22", 233.4, 279.4, "227,6–285,1"], ["Revierzentrale Magdeburg (Barby)", "78", 279.4, 318, "271,7–333,4"], ["Rothensee Schleuse", "79", 318, 364.8, "302,1–364,8"], ["Wahrschauer Magdeburg", "18", 340, 340, ""], ["Revierzentrale Magdeburg (Tangermünde)", "81", 369.8, 414.4, "369,8–414,4"], ["Revierzentrale Magdeburg (Wittenberge)", "82", 414.4, 479, "412,2–481"], ["Revierzentrale Magdeburg (Hitzacker)", "18", 479, 550, "472,6–550"], ["Lauenburg Schleuse / Revierzentrale Magdeburg", "22", 550, 571, "550–571"], ["Geesthacht Schleuse", "02", 571, 607.5, "571–607,5"], ["Hamburg Port Traffic", "74", 607.5, 638.98, "607,5–639"], ["Hamburg Port Traffic (Anmeldung ab 100 m Länge)", "14", 607.5, 607.5, ""], ["Schleuse Tiefstack", "11", 618, 618, ""], ["Hamburg Port Traffic (Anmeldung ab 100 m Länge)", "14", 638.9, 638.9, ""], ["Brunsbüttel Elbe Traffic", "68", 638.98, 703.6, "639–703,6"], ["Kiel Kanal I (Schleuse Brunsbüttel)", "13", 696.9, 696.9, ""], ["Cuxhaven Elbe Traffic", "71", 703.6, 760.57, "703,6 bis See"], ["Cuxhaven Port", "69", 724, 724, ""]],
   RVK: [["Rothensee Schleuse", "79", 0, 5.6, "0–5,6"], ["Niedrigwasserschleuse Magdeburg", "63", 4.8, 4.8, ""]],
-  VKN: [["Minden Schleuse", "22", 0, 1.3, "0–1,29"]]
+  VKN: [["Minden Schleuse", "22", 0, 1.3, "0–1,29"]],
+  SE: [["Hamburg Port Traffic", "74", 608, 624.55, "608–624,5"], ["Harburg Lock", "13", 615.2, 615.2, ""], ["Kattwyk Bridge", "13", 618.9, 618.9, ""], ["Rethe Bridge", "13", 621.7, 621.7, ""]],
+  UW: [["Bremen Weser Traffic", "81", 1.37, 15, "1,4–15"], ["Bremen Weser Traffic", "78", 15, 25.2, "15–25,2"], ["Bremen Weser Traffic", "19", 25.2, 36.3, "25,2–36,3"], ["Bremerhaven Weser Traffic", "21", 36.3, 48, "36,3–48"], ["Bremerhaven Weser Traffic", "82", 48, 60.6, "48–60,6"], ["Bremerhaven Weser Traffic", "05", 60.6, 64.9, "60,6–64,9"], ["Fischereihafen Lock", "10", 65.6, 65.6, ""], ["Bremerhaven Weser Traffic", "07", 64.9, 77.8, "64,9–77,8"], ["Bremerhaven Weser Traffic", "04", 77.8, 86.5, "77,8–86,5"]],
+  HU: [["Hunte Traffic", "63", 0, 20.7, "0–Eisenbahnbrücke Elsfleth-Ohrt"], ["Bremen Weser Traffic", "19", 20.7, 24.96, "Elsfleth-Ohrt bis Weser"]],
+  UE: [["Papenburg Lock", "13", 0.1, 0.1, ""], ["Ems Traffic", "15", 0, 38.9, "0–39"], ["Weener Bridge", "15", 6.9, 6.9, ""], ["Leer Bridge", "15", 15.1, 15.1, ""], ["Emden Lock", "13", 40.5, 40.5, ""], ["Ems Traffic", "74", 38.9, 109.59, "39 bis See"]]
 };
 // Schleusen: km, Name, Kammern (nutzbare Länge und Breite nach EuRIS, auf ganze Meter gerundet; leer = nicht bekannt)
 const GW_SCHLEUSEN = {
@@ -115,7 +139,8 @@ const GW_SCHLEUSEN = {
   RHK: [[0.8, "Duisburg-Meiderich", [[190, 12]]], [5.7, "Oberhausen", [[190, 12]]], [23.3, "Gelsenkirchen", [[190, 12]]], [31.3, "Wanne-Eickel", [[163, 10], [190, 12]]], [37.1, "Herne-Ost", [[190, 12]]]],
   RVK: [[0.7, "Rothensee", [[190, 12]]]],
   MLK: [[174.2, "Anderten", [[220, 12]]], [236.9, "Sülfeld", [[223, 12], [225, 12]]], [325.1, "Hohenwarthe", [[190, 12]]]],
-  EL: [[585.9, "Geesthacht", [[221, 24]]]]
+  EL: [[585.9, "Geesthacht", [[221, 24]]]],
+  EJ: [[0.19, "Emden, Kesselschleuse", [[33, 6.2]]], [20.04, "Rahe", [[33, 6.2]]], [29.96, "Wiesens", [[33, 6.2]]], [41.51, "Upschört", [[33, 6.2]]], [43.52, "Wiesede", [[33, 6.2]]], [65.23, "Mariensiel", [[33, 6.2]]], [72.1, "Wilhelmshaven, Seeschleuse", []]]
 };
 // ----- Rechnen mit Kilometern über mehrere Gewässer -----
 const gwIst = k => k != null && k > 5000;
@@ -190,7 +215,7 @@ const GW_SCHLEUSEN_LISTE = Object.entries(GW_SCHLEUSEN).flatMap(([id, l]) => l.m
 function gwOrteListe(){
   const o = [];
   GW.forEach(g => { if (!g) return;
-    const l = (GW_ORTE[g.id] || []).map(([km, name]) => ({name, km: gwKm(g.id, km), gw: g.id})).concat((GW_SCHLEUSEN[g.id] || []).map(([km, name]) => ({name: 'Schleuse ' + name.replace(/ Hebewerk$/, ' (Hebewerk)'), km: gwKm(g.id, km), gw: g.id})));
+    const l = (GW_ORTE[g.id] || []).map(([km, name, lat, lon]) => ({name, km: gwKm(g.id, km), gw: g.id, ...(lat ? {lat, lon} : {})})).concat((GW_SCHLEUSEN[g.id] || []).map(([km, name]) => ({name: 'Schleuse ' + name.replace(/ Hebewerk$/, ' (Hebewerk)'), km: gwKm(g.id, km), gw: g.id})));
     o.push(...l.sort((a, b) => gwEcht(a.km) - gwEcht(b.km))); });
   return o;
 }
@@ -218,8 +243,47 @@ const GW_BEGEGNUNG = [
   ['MO', 0, 242.2, 'tafel', 'Mosel'], ['NE', 0, 201.5, 'tafel', 'Neckar'], ['MA', 0, 83.5, 'kanal', 'Main bis Hafen Aschaffenburg'], ['MA', 83.5, 387.4, 'tafel', 'Main ab Hafen Aschaffenburg'],
   ['RHK', 0, 45.6, 'kanal', 'Rhein-Herne-Kanal'], ['WDK', 0, 60.23, 'kanal', 'Wesel-Datteln-Kanal'], ['DHK', 0, 47.2, 'kanal', 'Datteln-Hamm-Kanal'], ['DEK', 0, 164, 'kanal', 'Dortmund-Ems-Kanal'], ['DEK', 164, 225.8, 'tafel', 'Ems unterhalb Meppen'],
   ['KUK', 0, 69.63, 'kanal', 'Küstenkanal'], ['MLK', 0, 325.7, 'kanal', 'Mittellandkanal'], ['RVK', 0, 5.6, 'kanal', 'Rothenseer Verbindungskanal'], ['VKN', 0, 1.29, 'kanal', 'Verbindungskanal Nord'], ['ESK', 0, 115.18, 'kanal', 'Elbe-Seitenkanal'],
-  ['WE', 0, 366.7, 'tafel', 'Weser'], ['EL', 0, 607.5, 'tafel', 'Elbe']
+  ['WE', 0, 366.7, 'tafel', 'Weser'], ['EL', 0, 607.5, 'tafel', 'Elbe'],
+  ['EL', 607.5, 760.57, 'see', 'Elbe ab Hamburg'], ['SE', 608, 624.55, 'see', 'Süderelbe und Köhlbrand'], ['UW', 0, 136.21, 'see', 'Unterweser'], ['HU', 0, 24.96, 'see', 'Hunte'], ['UE', 0, 109.59, 'see', 'Unterems'], ['JA', 1.5, 56.66, 'see', 'Jade'], ['EJ', 0, 72.3, 'kanal', 'Ems-Jade-Kanal']
 ].map(([id, a, b, art, ort]) => ({...gwAbschnitt(id, a, b), art, ort}));
+
+// ----- Seeschifffahrtsstraßen und Hafen Hamburg -----
+const GW_SEE = {EL: 607.5, SE: 608, UW: 0, HU: 0, UE: 0, JA: 1.5};   // ab diesem Kilometer Ebbe und Flut
+// Fahrtgebiete nach BinSchUO Anhang I: [Gewässer, von, bis, Zone]. Kilometer der Grenzlinien aus der Karte, auf etwa 1 km genau.
+const GW_ZONEN = [['EL', 638.98, 727, '2'], ['EL', 727, 760.57, '1'], ['UW', 1.3, 82, '2'], ['UW', 82, 136.21, '1'], ['HU', 0, 24.96, '2'], ['UE', 0, 71, '2'], ['UE', 71, 109.59, '1'], ['JA', 1.5, 24, '2'], ['JA', 24, 56.66, '1']];
+// Pegel mit Ebbe und Flut: [Gewässer, km, Name bei PEGELONLINE, Anzeige, mittleres Hochwasser, mittleres Niedrigwasser in cm]
+const GW_TIDE = [['EL', 623.1, 'HAMBURG ST. PAULI', 'Hamburg St. Pauli', 711, 347], ['EL', 654.9, 'STADERSAND', 'Stadersand', 684, 368], ['EL', 674, 'GLÜCKSTADT', 'Glückstadt', 662, 375], ['EL', 724, 'CUXHAVEN STEUBENHÖFT', 'Cuxhaven', 655, 363], ['UW', 0, 'GROSSE WESERBRÜCKE', 'Bremen, Große Weserbrücke', 758, 335], ['UW', 17.8, 'VEGESACK', 'Vegesack', 739, 340], ['UW', 39.2, 'BRAKE', 'Brake', 712, 316], ['UW', 66.6, 'BHV ALTER LEUCHTTURM', 'Bremerhaven', 686, 308], ['HU', 0.5, 'OLDENBURG-DRIELAKE', 'Oldenburg-Drielake', 722, 447], ['HU', 17.8, 'HUNTEBRÜCK', 'Huntebrück', 716, 365], ['UE', 0.4, 'PAPENBURG', 'Papenburg', 692, 325], ['UE', 14.8, 'LEERORT', 'Leerort', 682, 325], ['UE', 40.5, 'EMDEN NEUE SEESCHLEUSE', 'Emden', 650, 320], ['JA', 4.1, 'WHV NEUER VORHAFEN', 'Wilhelmshaven', 679, 308]];
+// Wasserstand jetzt und das nächste Hoch-/Niedrigwasser, geschätzt aus der letzten gemessenen Tide
+async function gwTide(name){
+  const r = await fetch('https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/' + encodeURIComponent(name) + '/W/measurements.json?start=P1DT3H', {cache: 'no-store'}); if (!r.ok) throw new Error(r.status);
+  return gwTideAus((await r.json()).map(x => ({t: Date.parse(x.timestamp), w: x.value})).filter(x => x.t && isFinite(x.w)), Date.now());
+}
+function gwTideAus(l, jetzt){
+  const letzte = l[l.length - 1]; if (!letzte || jetzt - letzte.t > 3 * 36e5) throw new Error('veraltet');
+  const TIDE = 745 * 60000, F = 3 * 36e5;
+  // Hoch- bzw. Niedrigwasser: höchster/niedrigster Wert im Umkreis von 3 Stunden, der danach auch wirklich gedreht hat
+  const extrem = v => { let e = null; for (const x of l){ if (x.t - l[0].t < F || letzte.t - x.t < 36e5) continue; if (l.every(y => Math.abs(y.t - x.t) > F || v * y.w <= v * x.w)) e = x; }
+    if (!e) return null; let t = e.t; while (t < jetzt) t += TIDE; return new Date(t); };
+  const vor = l.filter(x => letzte.t - x.t >= 14 * 60000).pop() || l[0];
+  return {w: Math.round(letzte.w), trend: Math.sign(Math.round(letzte.w - vor.w)), hw: extrem(1), nw: extrem(-1)};
+}
+const gwSeeTeile = teile => (teile || []).map(([a, b]) => { const g = GW[gwNr(a)]; return g && GW_SEE[g.id] != null ? gwSchnitt([[a, b]], gwKm(g.id, GW_SEE[g.id]), gwKm(g.id, g.bis)) : null; }).filter(Boolean);
+// Hinweise für die berechnete Strecke: Zone, Tiefe, Wasserstände
+async function gwSeeHtml(teile){
+  const see = gwSeeTeile(teile); if (!see.length) return '';
+  const zone = z => GW_ZONEN.filter(x => x[3] === z).map(([id, a, b]) => gwSchnitt(teile, gwKm(id, a), gwKm(id, b))).filter(Boolean).map(t => kmWo(t[0], t[1]));
+  const z1 = zone('1'), z2 = zone('2');
+  const tide = [], ohne = see.map(t => { const g = GW[gwNr(t[0])], M = GW_MASSE[g.id] || [];
+    M.forEach(x => { const u = x.tide && gwSchnitt([t], gwKm(g.id, x.von), gwKm(g.id, x.bis)); if (u) tide.push(kmWo(u[0], u[1]) + ': ' + x.tide); });
+    const ab = Math.max(GW_SEE[g.id], ...M.map(x => x.bis)); return ab >= g.bis - 0.2 ? null : gwSchnitt([t], gwKm(g.id, ab), gwKm(g.id, g.bis)); }).filter(Boolean);
+  let h = '<br><b>🌊 Ebbe und Flut</b>' + tide.map(t => '<br><span class="orange">⚠️ Tiefgang ' + t + '.</span>').join('') + (!ohne.length ? '' : '<br><span class="orange">❗ Wassertiefe hier nicht eingerechnet: ' + ohne.map(t => kmWo(t[0], t[1])).join(', ') + '. Tide vorher prüfen (<a href="https://www.bsh.de" target="_blank" rel="noopener">BSH</a>, <a href="https://www.elwis.de" target="_blank" rel="noopener">ELWIS</a>).</span>');
+  if (z1.length) h += '<br><span class="rot">⛔ Zone 1 (See): ' + z1.join(', ') + '. Nur mit Schiffsattest für Zone 1.</span>';
+  if (z2.length) h += '<br><span class="orange">⚠️ Zone 2: ' + z2.join(', ') + '. Schiffsattest muss Zone 2 abdecken, beim Patent die Berechtigung für diese Strecke prüfen.</span>';
+  const P = GW_TIDE.filter(p => see.some(([a, b]) => { const k = gwKm(p[0], p[1]); return k >= Math.min(a, b) - 2 && k <= Math.max(a, b) + 2; }));
+  const w = (await Promise.all(P.map(async p => { try { return [p, await gwTide(p[2])]; } catch(e) { return null; } }))).filter(Boolean);
+  if (w.length) h += w.map(([p, x]) => '<div class="zeile" style="font-size:15px"><span>' + p[3] + ' (' + kmWo(gwKm(p[0], p[1])) + ')</span><span>' + x.w + ' cm ' + (x.trend > 0 ? '↗ steigt' : x.trend < 0 ? '↘ fällt' : '→') + '</span></div><div class="klein">' + (x.hw ? 'Nächstes Hochwasser ca. ' + zeitText(x.hw) + ', ' : '') + (x.nw ? 'Niedrigwasser ca. ' + zeitText(x.nw) + '. ' : '') + 'Im Mittel ' + p[4] + ' / ' + p[5] + ' cm.</div>').join('') + '<div class="klein">Zeiten geschätzt aus der letzten gemessenen Tide (plus 12 Std. 25 Min.), Wind kann sie verschieben. Amtlich ist die Vorhersage des BSH.</div>';
+  return h;
+}
 
 // ----- Karte: Linien und Lage (gewaesser.json) -----
 let gwDaten = null, gwRaster = null, gwLauf = null;
@@ -250,9 +314,19 @@ function gwSuche(la, lo){
   }
   return best;
 }
+// Unterläufe und See: dort ist das Wasser breit und Häfen liegen weiter weg, darum bis 4 km neben der Linie
+function gwSucheSee(la, lo){
+  if (!gwDaten || la < 53.05 || lo < 6.3 || lo > 10.2) return null;
+  const c = Math.cos(la * Math.PI / 180); let best = null;
+  for (const g of GW){
+    const s = g && GW_SEE[g.id]; if (s == null) continue;
+    for (const p of gwDaten.wasser[g.id].p){ if (gwEcht(p.km) < s) continue; const d = Math.hypot(p.lat - la, (p.lon - lo) * c) * 111195; if (d < 4000 && (!best || d < best.d)) best = {km: p.km, d}; }
+  }
+  return best;
+}
 // Kilometer am Standort, wenn er auf einem der neuen Gewässer liegt; sonst null (dann gilt der Rhein)
 function gwHier(la, lo){
-  const g = gwSuche(la, lo); if (!g || g.d > 700) return null;
+  let g = gwSuche(la, lo); if (!g || g.d > 700) g = gwSucheSee(la, lo); if (!g) return null;
   if (typeof netz !== 'undefined' && netz && netz.rhein){   // nahe der Mündung: Ist der Rhein näher?
     const c = Math.cos(la * Math.PI / 180), nah = 1500 / 111195;
     for (let k = 0; k < netz.rhein.length; k += 2){
@@ -287,7 +361,7 @@ function gwMeldungWasser(e){   // welche der neuen Gewässer nennt die Meldung?
   const t = (e.wasser || '') || (e.titelOrig || ''); return GW.filter(g => g && !/Verbindungskanal/.test(g.name) && new RegExp('(^|[^\\p{L}-])' + g.name + '($|[^\\p{L}-])', 'iu').test(t));
 }
 const gwEinfach = t => String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/st\.[- ]/g, 'sankt ').replace(/[^a-z0-9]+/g, ' ').trim();
-const GW_ALLGEMEIN = /^(strassen|eisenbahn|bahn|fussgaenger|rad|weg|wege)?bruecken?(anlage)?$|^(schleuse|schleusengebiet|schleusengruppe|kammer|nordkammer|suedkammer|ostkammer|westkammer|grosse|kleine|neue|alte|hafen|blockage|clearance|height|special|caution|changed|service|partial|obstruction|limitations|announcement|multiple|waterways|berthing|anchoring|traffic|direction|passing|alternate|others|wash|waves|sankt|stadthafen|schutzhafen|kanal|elbe|weser|main|mosel|neckar)$/;
+const GW_ALLGEMEIN = /^(strassen|eisenbahn|bahn|fussgaenger|rad|weg|wege)?bruecken?(anlage)?$|^(schleuse|schleusengebiet|schleusengruppe|kammer|nordkammer|suedkammer|ostkammer|westkammer|grosse|kleine|neue|alte|hafen|blockage|clearance|height|special|caution|changed|service|partial|obstruction|limitations|announcement|multiple|waterways|berthing|anchoring|traffic|direction|passing|alternate|others|wash|waves|sankt|stadthafen|schutzhafen|kanal|elbe|weser|unterweser|hunte|ems|unterems|jade|main|mosel|neckar)$/;
 function gwMeldungKm(e){
   if (e.gw && e.gw.length) return e.gw.map(s => { const m = /^([A-Z]+)([\d.]+)$/.exec(s); return m && GW_NR[m[1]] ? gwKm(m[1], +m[2]) : null; }).filter(k => k != null);
   // ohne Code: Kilometer aus der Meldung, sonst Name der Schleuse, Brücke oder des Hafens
@@ -370,7 +444,7 @@ function gwPasstHtml(teile, s, mehr, tiefgang){
   return '<div class="gruen" style="margin:8px 0">✅ ' + (p.gw ? 'Länge, Breite und Brückenhöhen passen' : 'Die Brückenhöhen passen') + (p.tiefste ? '. Niedrigste Brücke: ' + esc(p.tiefste.was) : '') + '.</div>' + gwPasstNote(p);
 }
 function gwPasstNote(p){
-  return '<div class="klein">Brückenhöhen über dem höchsten Schifffahrtswasserstand bzw. oberen Kanalstand (ELWIS, EuRIS), an der Elbe über dem Bemessungswasserstand. Gerechnet mit ' + (p.hoehe ? gwZahl2(p.hoehe) + ' m Höhe über Wasser (' + (p.tiefer ? 'bei deinem aktuellen Tiefgang' : 'leeres Schiff') + ').' : 'der Höhe aus den Schiffsdaten.') + (p.rhein ? ' Am Rhein auf den heutigen Pegel umgerechnet (Näherung).' : '') +
+  return '<div class="klein">Brückenhöhen über dem höchsten Schifffahrtswasserstand bzw. oberen Kanalstand (ELWIS, EuRIS), an der Elbe über dem Bemessungswasserstand. In Hamburg, Bremen, an Hunte und Unterems nennt EuRIS den Bezug nicht, dort mit Ebbe und Flut rechnen. Gerechnet mit ' + (p.hoehe ? gwZahl2(p.hoehe) + ' m Höhe über Wasser (' + (p.tiefer ? 'bei deinem aktuellen Tiefgang' : 'leeres Schiff') + ').' : 'der Höhe aus den Schiffsdaten.') + (p.rhein ? ' Am Rhein auf den heutigen Pegel umgerechnet (Näherung).' : '') +
     (p.rhein ? ' Für den Rhein sind Länge, Breite und Schleusen nicht hinterlegt.' : '') + (p.nl ? ' Brücken in Holland und Belgien fehlen.' : '') + ' Maßgeblich sind BinSchStrO und die aktuellen Meldungen.</div>';
 }
 // ----- Zulässige Abladung auf den neuen Gewässern -----
