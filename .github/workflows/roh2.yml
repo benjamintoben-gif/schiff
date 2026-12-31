@@ -1,0 +1,21 @@
+name: Rohdaten 2
+on:
+  push:
+    branches: [daten-roh]
+permissions:
+  contents: write
+jobs:
+  funk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -qq install -y poppler-utils >/dev/null
+          curl -sSL -m 120 -A 'Mozilla/5.0' -o /tmp/x.pdf 'https://www.abvt.wsv.de/Webs/WSA/ABVT/DE/SharedDocs/Downloads/Handbuch_BSF-Deutschland_2026.pdf?__blob=publicationFile&v=2'
+          file /tmp/x.pdf; pdftotext -layout /tmp/x.pdf roh/funk-de.txt; wc roh/funk-de.txt
+          curl -sSL -m 120 -A 'Mozilla/5.0' -o /tmp/y.pdf 'https://ccr-zkr.org/files/documents/reglementRP/rp41de_pr_032026.pdf' || true
+          file /tmp/y.pdf; pdftotext -layout /tmp/y.pdf roh/funk-rhein.txt || true
+          pip install pillow numpy >/dev/null
+          python roh/messen.py > roh/messung.txt || true; tail -c 300 roh/messung.txt
+          git config user.name roh-bot; git config user.email roh-bot@users.noreply.github.com
+          git add roh; git commit -qm "Rohdaten 2 [skip ci]" || exit 0; git push
