@@ -1,0 +1,26 @@
+name: NfB für Fluss-Navigation holen
+on:
+  schedule:
+    - cron: '7-59/15 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fluss-nfb.yml', 'fluss/holen-nfb.mjs']
+permissions:
+  contents: write
+concurrency: fluss-nfb
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd fluss && node holen-nfb.mjs
+        env:
+          EURIS_TOKEN: ${{ secrets.EURIS_TOKEN }}
+      - run: |
+          git config user.name nfb-bot
+          git config user.email nfb-bot@users.noreply.github.com
+          git add fluss/nfb.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Fluss-NfB aktualisiert"
+          git pull --rebase -q || true
+          git push
