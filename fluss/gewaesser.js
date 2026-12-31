@@ -373,6 +373,7 @@ function gwMeldungKm(e){
   const alsBruecke = /bruecke/.test(t), br = alsBruecke && woerter.length && gwDaten && gwDaten.wasser[g.id].br.find(b => { const n = gwEinfach(b[1]); return woerter.every(x => n.includes(x)); });
   if (br) return [gwKm(g.id, br[0])];
   if (sch) return [gwKm(g.id, sch[0])];
+  if (GW_SEE[g.id] != null && g.id !== 'EL') return [];   // Hafenstädte sind viele Kilometer lang: lieber auf dem ganzen Gewässer zeigen als am falschen Kilometer
   const ort = woerter.length && (GW_ORTE[g.id] || []).find(x => woerter.includes(gwEinfach(x[1]).split(' ')[0])); return ort ? [gwKm(g.id, ort[0])] : [];
 }
 function gwWetterpunkte(teile){
