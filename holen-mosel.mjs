@@ -46,8 +46,16 @@ const bauwerke = await hole('[out:json][timeout:200][bbox:' + GEBIET + '];(nwr["
 const mosel = wege.filter(w => /Mosel|Musel/.test((w.tags || {}).name || ''));
 const punkte = mosel.flatMap(w => w.geometry);
 const nah = (lat, lon, m) => { const c = Math.cos(lat * Math.PI / 180); return punkte.some(p => Math.hypot((p.lat - lat) * 111195, (p.lon - lon) * 111195 * c) < m); };
-const linien = wege.filter(w => mosel.includes(w) || w.geometry.every(p => nah(p.lat, p.lon, 500)));
+// nur die Großschifffahrtsrinne (Klasse Vb) mit den großen Schleusen, keine Wehrarme und Bootsschleusen
+const linien = mosel.filter(w => (w.tags || {}).CEMT === 'Vb');
 const z = [];
+// Mosel-km: volle Kilometer aus den Kilometerpunkten auf dem Fluss (auch die gedachten ohne Tafel)
+const km = new Map();
+for (const e of knoten){
+  const t = e.tags || {}, k = parseFloat(String(t['seamark:distance_mark:distance'] || t.distance || '').replace(',', '.'));
+  if (!(t['seamark:type'] === 'distance_mark' || t.waterway === 'milestone') || !(k >= 0 && k <= 243) || k % 1 || !nah(e.lat, e.lon, 150)) continue;
+  if (!km.has(k) || t['seamark:distance_mark:category'] === 'not_installed') km.set(k, [k, +e.lat.toFixed(5), +e.lon.toFixed(5)]);
+}
 for (const e of knoten){
   const t = e.tags || {};
   if (!ARTEN.has(t['seamark:type']) || t['seamark:distance_mark:category'] === 'not_installed' || !nah(e.lat, e.lon, 400)) continue;
@@ -55,7 +63,7 @@ for (const e of knoten){
   if (extra) eintrag.push(extra);
   z.push(eintrag);
 }
-console.log('Linien', linien.length, 'Zeichen', z.length);
+console.log('Linien', linien.length, 'Zeichen', z.length, 'Kilometer', km.size);
 if (process.env.ZEIGEN){
   console.log('WEGE ' + JSON.stringify(linien.map(w => [w.tags, w.geometry.length, w.geometry[0], w.geometry.at(-1)])));
   for (const b of bauwerke){ const la = b.lat ?? b.center?.lat, lo = b.lon ?? b.center?.lon; if (la && nah(la, lo, 500)) console.log('BAU ' + JSON.stringify([+la.toFixed(5), +lo.toFixed(5), b.tags])); }
@@ -63,6 +71,6 @@ if (process.env.ZEIGEN){
   for (const u of ['https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json?waters=MOSEL&includeTimeseries=true&includeCurrentMeasurement=true&includeCharacteristicValues=true'])
     console.log('PEGEL ' + await (await fetch(u)).text());
 }
-if (linien.length < 5 || z.length < 50) throw new Error('zu wenig Daten');
+if (linien.length < 5 || z.length < 50 || km.size < 150) throw new Error('zu wenig Daten');
 z.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-fs.writeFileSync('mosel.json', JSON.stringify({quelle: '© OpenStreetMap-Mitwirkende, ODbL', linien: linien.map(w => w.geometry.flatMap(p => [+p.lat.toFixed(5), +p.lon.toFixed(5)])), z}));
+fs.writeFileSync('mosel.json', JSON.stringify({quelle: '© OpenStreetMap-Mitwirkende, ODbL', linien: linien.map(w => w.geometry.flatMap(p => [+p.lat.toFixed(5), +p.lon.toFixed(5)])), km: [...km.values()].sort((a, b) => a[0] - b[0]), z}));
