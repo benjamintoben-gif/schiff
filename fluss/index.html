@@ -1655,11 +1655,11 @@ const m = v => v.toLocaleString(LOC, {maximumFractionDigits:2}) + ' m';
 
 // ----- Schiffsdaten (werden auf dem Handy gespeichert) -----
 // ----- Eichwerte (Tiefgang m, Ladung t) für das eigene Schiff -----
-// Werden nicht angezeigt, nur zum Rechnen der Ladung benutzt. Gelten nur, wenn der Schiffsname passt.
+// Werden nicht angezeigt, nur zum Rechnen der Ladung benutzt. Gelten nur, wenn Schiffsname und ENI-Nummer passen.
 // Aus der amtlichen Eichtabelle (Verdrängung je Eintauchung, Süßwasser), abzüglich 67 t für alles, was außer der Ladung an Bord ist (Mittel aus den eigenen Reisen).
 // Ab 3,00 m steigt der Abzug, damit der feste Punkt 3,20 m = 2400 t genau stimmt. Mehr als „max“ wird nie geladen.
-const EICHWERTE = {name: /angelika/i, max: 2400, paare: [[1.10,12],[1.20,122],[1.30,233],[1.40,345],[1.50,459],[1.60,572],[1.70,686],[1.80,801],[1.90,915],[2.00,1030],[2.10,1146],[2.20,1261],[2.30,1377],[2.40,1493],[2.50,1609],[2.60,1726],[2.70,1843],[2.80,1960],[2.90,2077],[3.00,2195],[3.10,2297],[3.20,2400]]};
-function eichPaare(){ return eichEigen() ? eichEigen().paare : schiff && schiff.name && EICHWERTE.name.test(schiff.name) ? EICHWERTE.paare : null; }
+const EICHWERTE = {name: /angelika/i, eni: '04803930', max: 2400, paare: [[1.10,12],[1.20,122],[1.30,233],[1.40,345],[1.50,459],[1.60,572],[1.70,686],[1.80,801],[1.90,915],[2.00,1030],[2.10,1146],[2.20,1261],[2.30,1377],[2.40,1493],[2.50,1609],[2.60,1726],[2.70,1843],[2.80,1960],[2.90,2077],[3.00,2195],[3.10,2297],[3.20,2400]]};
+function eichPaare(){ return eichEigen() ? eichEigen().paare : schiff && EICHWERTE.name.test(schiff.name || '') && schiff.eni === EICHWERTE.eni ? EICHWERTE.paare : null; }   // Name und ENI müssen stimmen, sonst bekäme ein anderes Schiff gleichen Namens fremde Werte
 function eichMax(){ return eichEigen() ? eichEigen().max : EICHWERTE.max; }
 function ladungNachEichung(tg){
   const p = eichPaare();
