@@ -1,0 +1,17 @@
+name: Rohdaten 3
+on:
+  push:
+    branches: [daten-roh]
+permissions:
+  contents: write
+jobs:
+  euris:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          T: ${{ secrets.EURIS_TOKEN }}
+        run: |
+          for d in Bridge_v1 BridgeArea_v1 Locks_v2 Sublock_v1 RISIndex_v2; do curl -sS -m 60 "https://www.eurisportal.eu/swagger/docs/$d" -o roh/sw-$d.json; wc -c roh/sw-$d.json; done
+          git config user.name roh-bot; git config user.email roh-bot@users.noreply.github.com
+          git add roh; git commit -qm "EuRIS Beschreibung [skip ci]" || exit 0; git push
